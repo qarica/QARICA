@@ -4,8 +4,10 @@ import { VnDateInput } from "@/components/vn-date-input";
 import { readHisSheets } from "@/lib/bhyt-file-read";
 import { parseStaffRegistrationRows, type StaffRegistration } from "@/lib/bhyt-staff-registration";
 import { adaptRosterRows, parseDeptMapText } from "@/lib/bhyt-staff-roster-adapter";
+import { adaptContractAppendix, type DeptRef } from "@/lib/bhyt-staff-contract-appendix";
 
-// Danh sách nhân sự đăng ký KCB BHYT với BHXH (file Excel có cột MA_KHOA, MA_BHXH, MACCHN, THOIGIAN_NGAY, THOIGIAN_TUAN…).
+// Danh sách nhân sự đăng ký KCB BHYT với BHXH: nạp thẳng file Phụ lục hợp đồng KCB BHYT (Phụ lục 04 người hành nghề + Phụ lục 02 khoa),
+// hoặc file Excel có cột MA_KHOA, MA_BHXH, MACCHN, THOIGIAN_NGAY, THOIGIAN_TUAN…
 // Chỉ gửi lên mã định danh nghề nghiệp; họ tên và cột cá nhân khác bị bỏ ngay ở trình duyệt.
 export function BhytStaffRegistrationPanel() {
   const [info, setInfo] = useState<{ available: boolean; count: number; completeness?: string } | null>(null);
@@ -15,14 +17,28 @@ export function BhytStaffRegistrationPanel() {
   const [completeness, setCompleteness] = useState<"FULL" | "PARTIAL" | "UNKNOWN">("UNKNOWN");
   const [asOf, setAsOf] = useState("");
   const [deptText, setDeptText] = useState("");
+  const [depts, setDepts] = useState<DeptRef[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
   const reload = () => fetch("/api/bhyt-review/staff-registrations").then((r) => r.json()).then((j) => setInfo({ available: !!j.available, count: j.count ?? 0, completeness: j.completeness })).catch(() => setInfo({ available: false, count: 0 }));
-  useEffect(() => { void reload(); }, []);
+  useEffect(() => {
+    void reload();
+    // Mã khoa HIS đã lưu ở Cấu hình (mã thật trong file XML) để đổi tên khoa trong phụ lục hợp đồng sang mã khoa.
+    fetch("/api/bhyt-review/department-codes").then((r) => r.json()).then((j) => setDepts(((j.items ?? []) as { his_code: string; his_name?: string | null; kind?: string | null }[]).filter((d) => d.his_name).map((d) => ({ code: d.his_code, name: String(d.his_name), kind: d.kind })))).catch(() => setDepts([]));
+  }, []);
   const loadFile = async (file: File | undefined) => {
     if (!file) return;
     setMsg(null);
     try {
       const sheets = await readHisSheets(file);
+      // Phụ lục hợp đồng KCB BHYT (Phụ lục 04/HĐ): đọc trực tiếp, khoa đổi sang mã HIS đã lưu (ô ánh xạ bên dưới được ưu tiên nếu có khai).
+      const apx = adaptContractAppendix(sheets, { savedDepts: depts, manualMap: parseDeptMapText(deptText) });
+      if (apx.found) {
+        const sk = apx.issues.filter((i) => i.severity === "SKIP");
+        setPending(apx.items.length ? apx.items : null);
+        setMsg({ tone: apx.items.length ? "success" : "error", text: `Phụ lục hợp đồng (${apx.sheet}): ${apx.summary.people} người, ${apx.items.length} khung giờ đăng ký${apx.summary.deptFromAppendix ? `; ${apx.summary.deptFromAppendix} dòng lấy mã khoa theo Phụ lục 02 vì chưa có trong mã khoa đã lưu` : ""}. Bỏ ${sk.length} dòng${sk.length ? ` (${sk.slice(0, 3).map((i) => `dòng ${i.row}: ${i.reason}`).join("; ")}${sk.length > 3 ? "…" : ""})` : ""}${apx.summary.warnings ? `, ${apx.summary.warnings} cảnh báo` : ""}.${apx.unmappedDepts.length ? ` Khoa chưa khớp: ${apx.unmappedDepts.slice(0, 5).join(", ")} (khai ở ô ánh xạ rồi nạp lại nếu cần).` : ""} Bấm Lưu để thay danh sách hiện tại.` });
+        if (fileRef.current) fileRef.current.value = "";
+        return;
+      }
       const all = sheets.map((s) => parseStaffRegistrationRows(s.rows));
       if (!all.some((p) => p.headerFound)) {
         // Mẫu "Quản lý người hành nghề" (khoa bằng tên, lịch bằng chữ): chuyển đổi qua bảng ánh xạ tên khoa → mã khoa HIS do tổ chức khai.
@@ -52,7 +68,7 @@ export function BhytStaffRegistrationPanel() {
   };
   return (
     <div>
-      <p className="subline">Danh sách nhân sự đã đăng ký KCB BHYT với cơ quan BHXH (mã khoa, mã BHXH/CCHN, khung giờ, thứ làm việc, hiệu lực). Dùng để kiểm tra người thực hiện có đăng ký đúng khoa và khung giờ không. Chưa nạp thì các quy tắc này được ghi là “chưa đánh giá được”, không phải đạt.</p>
+      <p className="subline">Danh sách nhân sự đã đăng ký KCB BHYT với cơ quan BHXH (mã khoa, mã BHXH/CCHN, khung giờ, thứ làm việc, hiệu lực). Nạp thẳng file phụ lục hợp đồng KCB BHYT đã ký (sheet Phụ lục 04 người hành nghề): hệ thống tự đổi tên khoa sang mã khoa đã lưu và chỉ giữ số CCHN/GPHĐ. Dùng để kiểm tra người thực hiện có đăng ký đúng khoa và khung giờ không. Chưa nạp thì các quy tắc này được ghi là “chưa đánh giá được”, không phải đạt.</p>
       <p className="subline">{info === null ? "Đang tải…" : !info.available ? "Chức năng chưa được kích hoạt trên môi trường này." : `Hiện có ${info.count} dòng đăng ký${info.completeness ? ` (mức đầy đủ: ${info.completeness === "FULL" ? "đầy đủ" : info.completeness === "PARTIAL" ? "một phần" : "chưa xác định"})` : ""}.`}{pending ? ` Chờ lưu: ${pending.length} dòng.` : ""}</p>
       <div className="field-row">
         <label>Mức đầy đủ của danh sách
@@ -65,7 +81,7 @@ export function BhytStaffRegistrationPanel() {
         <label>Ngày chốt danh sách<VnDateInput value={asOf} onChange={(e) => setAsOf(e.target.value)} /></label>
       </div>
       <p className="subline">Chỉ chọn “Đầy đủ” khi chắc chắn danh sách đủ: khi đó nhân sự vắng trong danh sách, sai khoa hoặc ngoài khung giờ THỰC HIỆN (NGAY_TH_YL; không dùng giờ chỉ định) mới được đưa ra để đối chiếu. Ngoại lệ trực/tăng cường/luân chuyển: thêm cột LOAI_DANG_KY (Trực / Tăng cường / Luân chuyển) và TU_NGAY–DEN_NGAY cho các dòng đó; hệ thống chỉ áp dụng ngoại lệ do bệnh viện khai.</p>
-      <label>Ánh xạ tên khoa → mã khoa HIS (chỉ cần khi nạp mẫu “Quản lý người hành nghề”; mỗi dòng “Tên khoa = MÃ”)
+      <label>Ánh xạ tên khoa → mã khoa HIS (chỉ cần khi khoa trong file không khớp mã khoa đã lưu; mỗi dòng “Tên khoa = MÃ”)
         <textarea rows={3} value={deptText} onChange={(e) => setDeptText(e.target.value)} placeholder="Khoa Nội = K01" />
       </label>
       <div className="tc-actions">
