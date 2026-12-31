@@ -19,7 +19,7 @@ export function BhytStaffRegistrationPanel() {
   const [deptText, setDeptText] = useState("");
   const [depts, setDepts] = useState<DeptRef[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
-  const reload = () => fetch("/api/bhyt-review/staff-registrations").then((r) => r.json()).then((j) => setInfo({ available: !!j.available, count: j.count ?? 0, completeness: j.completeness })).catch(() => setInfo({ available: false, count: 0 }));
+  const reload = () => fetch("/api/bhyt-review/staff-registrations", { cache: "no-store" }).then((r) => r.json()).then((j) => setInfo({ available: !!j.available, count: j.count ?? 0, completeness: j.completeness })).catch(() => setInfo({ available: false, count: 0 }));
   useEffect(() => {
     void reload();
     // Mã khoa HIS đã lưu ở Cấu hình (mã thật trong file XML) để đổi tên khoa trong phụ lục hợp đồng sang mã khoa.
@@ -63,7 +63,7 @@ export function BhytStaffRegistrationPanel() {
     const res = await fetch("/api/bhyt-review/staff-registrations", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ items: pending, list_completeness: completeness, as_of_date: asOf || undefined }) });
     const j = await res.json().catch(() => ({}));
     setBusy(false);
-    if (res.ok) { setPending(null); void reload(); }
+    if (res.ok) { setPending(null); setInfo({ available: true, count: Number(j.count ?? 0), completeness }); void reload(); }
     setMsg(res.ok ? { tone: "success", text: `Đã lưu ${j.count} dòng đăng ký.` } : { tone: "error", text: j.error ?? "Không lưu được." });
   };
   return (

@@ -3,6 +3,7 @@ import { bhytApiContext, bhytAudit } from "@/lib/bhyt-review-server";
 
 // Danh sách nhân sự đăng ký KCB BHYT (chỉ mã định danh nghề nghiệp, không họ tên). Đọc: bhyt_review.view; ghi: bhyt_review.manage.
 // GET chỉ trả số lượng tổng hợp (không liệt kê mã nhân sự) để giảm phơi bày dữ liệu nhân sự.
+export const dynamic = "force-dynamic";
 export async function GET() {
   const ctx = await bhytApiContext("bhyt_review.view");
   if (!ctx.ok) return ctx.response;
@@ -10,7 +11,7 @@ export async function GET() {
   if (error) return NextResponse.json({ ok: true, available: false, count: 0, note: "Bảng đăng ký nhân sự KCB BHYT chưa được áp dụng trên môi trường này." });
   const meta = await ctx.admin.from("bhyt_kcb_staff_registrations").select("list_completeness,as_of_date").eq("organization_id", ctx.organizationId).limit(1);
   const m = meta.error ? null : ((meta.data ?? [])[0] as { list_completeness?: string; as_of_date?: string | null } | undefined);
-  return NextResponse.json({ ok: true, available: true, count: count ?? 0, completeness: m?.list_completeness ?? "UNKNOWN", as_of_date: m?.as_of_date ?? null, kinds_supported: !meta.error });
+  return NextResponse.json({ ok: true, available: true, count: count ?? 0, completeness: m?.list_completeness ?? "UNKNOWN", as_of_date: m?.as_of_date ?? null, kinds_supported: !meta.error }, { headers: { "Cache-Control": "no-store" } });
 }
 
 const MAX_ITEMS = 20000;
