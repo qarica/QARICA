@@ -70,11 +70,11 @@ export async function GET(request: Request) {
     const techniques = pageRows.filter((t) => { const r = icd.get(t.id); return !r || (!r.allow.length && !r.deny.length); });
 
     // (2) Thuốc có điều kiện thanh toán nhưng chưa có mẫu ICD.
-    // Ghi chú chỉ dành cho trạm y tế xã, phòng khám đa khoa, bệnh viện hạng III, IV không áp cho bệnh viện: không tính là thuốc có điều kiện.
+    // Ghi chú không nói về bệnh (chỉ trạm y tế xã/phòng khám đa khoa, chỉ hạng bệnh viện, chỉ tỷ lệ thanh toán, chỉ tên được thanh toán): không tính là thuốc có điều kiện theo bệnh.
     const withCond = drugCatalogList(drugRows as any[], "").filter((d) => d.star || (d.routes.some((r) => r.hits.length) && drugIcdCoverage(d) !== "NOT_APPLICABLE"));
     const drugIcd = await attachDrugIcd(ctx.admin, org, withCond);
     if (drugIcd.error) throw new Error(drugIcd.error);
-    // "Đã có" = Rà soát và Kiểm một ca thật sự kiểm (quy tắc ICD của bệnh viện, quy tắc thuốc viết riêng hoặc theo ghi chú TT 20). Gợi ý ICD chỉ hiện ở Tra cứu thì chưa tính.
+    // "Đã có" = Rà soát và Kiểm một ca thật sự kiểm (quy tắc ICD của bệnh viện, quy tắc thuốc viết riêng hoặc theo ghi chú TT 20, thuốc YHCT). Gợi ý ICD chỉ hiện ở Tra cứu thì chưa tính.
     const drugs = drugIcd.data.filter((d) => !d.icd_allow.length && !d.icd_deny.length && drugIcdCoverage(d) !== "RULE")
       .map((d) => ({ code: d.code, active: d.active, brands: d.brands, star: d.star, conditions: d.routes.reduce((s, r) => s + r.hits.length, 0) }));
 

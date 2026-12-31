@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { DRUG_TT20_ICD_EXCLUDE, DRUG_TT20_ICD_INCLUDE } from "./bhyt-drug-tt20-icd.generated";
+import { DRUG_TT20_ICD_EXCLUDE, DRUG_TT20_ICD_INCLUDE, DRUG_YDCT_ICD_INCLUDE } from "./bhyt-drug-tt20-icd.generated";
 import { ICD_GUIDANCE } from "./bhyt-icd-guidance.generated";
 import { DRUG_PAY_ITEMS } from "./bhyt-drug-pay-conditions.generated";
-import { buildDrugCatalogIndex, LAB_DRUG_RULE_CODES, LAB_DRUG_RULE_GUIDE, runLabDrugChecks, type InteractionCatalogItem } from "./bhyt-lab-drug-rules";
+import { buildDrugCatalogIndex, drugIcdCoverage, payNoteNotAboutDiagnosis, LAB_DRUG_RULE_CODES, LAB_DRUG_RULE_GUIDE, runLabDrugChecks, type InteractionCatalogItem } from "./bhyt-lab-drug-rules";
 import type { ReviewLine } from "./bhyt-review-engine";
 
 const CODE = "DRUG_INDIC_TT20_ICD";
@@ -70,5 +70,36 @@ describe("báo cáo thuốc chưa có quy tắc ICD", () => {
     expect(drugIcdCoverage({ active: "Rituximab", routes: [{ hits: [{ list: "TT20", stt: 400 }] }] })).toBe("RULE");
     expect(drugIcdCoverage({ active: "Atorvastatin", routes: [{ hits: [{ list: "TT20", stt: 573 }] }] })).toBe("NOT_APPLICABLE");
     expect(drugIcdCoverage({ active: "Ceftazidim + avibactam", routes: [{ hits: [{ list: "TT20", stt: 194 }] }] })).toBe("NONE");
+  });
+  it("thuốc YHCT có điều kiện theo bệnh cũng được kiểm (bảng Thuốc YDCT có ĐK thanh toán)", () => {
+    const sheet = ICD_GUIDANCE.filter((g) => g.kind === "THUOC" && g.sheet === "Thuốc YDCT có ĐK thanh toán");
+    expect(DRUG_YDCT_ICD_INCLUDE.length).toBe(sheet.length);
+    const pias = [item("40.777", "Cao toàn phần không xà phòng hóa quả bơ, Cao toàn phần không xà phòng hóa dầu đậu nành", "Uống", "PIAS300")];
+    const f = run([line("PIAS300", "Piascledine 300mg", "I10")], pias);
+    expect(f).toHaveLength(1);
+    expect(f[0].description).toContain("danh mục thuốc YHCT");
+    expect(f[0].description).toContain("STT 53");
+    expect(run([line("PIAS300", "Piascledine 300mg", "M17.0")], pias)).toHaveLength(0);
+  });
+  it("ghi chú không nói về bệnh không tính là thuốc thiếu quy tắc ICD", () => {
+    for (const n of [
+      "Quỹ bảo hiểm y tế thanh toán tại Bệnh viện hạng đặc biệt, hạng I, II; bệnh viện chuyên khoa lao và bệnh phổi.",
+      "Dạng tiêm: Đối với phòng khám đa khoa và trạm y tế xã, quỹ bảo hiểm y tế thanh toán điều trị cấp cứu.",
+      "Quỹ bảo hiểm y tế thanh toán 50% đối với dạng liposome; thanh toán 100% đối với các dạng khác.",
+      "Quỹ bảo hiểm y tế thanh toán 50%.",
+      "Quỹ bảo hiểm y tế thanh toán: Ringer lactat; Ringer acetat; Ringerfundin.",
+      "Quỹ bảo hiểm y tế không thanh toán trường hợp tiêm trong dịch kính, tiêm nội nhãn.",
+      "Quỹ BHYT thanh toán trong giới hạn sử dụng tại bệnh viện/viện YHCT hoặc bệnh viện/viện hạng II trở lên.",
+      "Quỹ bảo hiểm y tế thanh toán 50% đối với dạng trộn, hỗn hợp giữa insulin Degludec và insulin Aspart; thanh toán 100% đối với các dạng còn lại. Thuốc được cấp phát tại trạm y tế xã theo Hướng dẫn chẩn đoán, điều trị, quản lý bệnh đái tháo đường của Bộ Y tế.",
+    ]) expect(payNoteNotAboutDiagnosis(n)).toBe(true);
+    for (const n of [
+      "Quỹ BHYT thanh toán trong giới hạn chỉ định điều trị thoái hóa khớp hông và khớp gối.",
+      "Quỹ bảo hiểm y tế thanh toán điều trị tăng áp lực động mạch phổi.",
+      "Quỹ BHYT thanh toán trong giới hạn chỉ định phong tê thấp thể hàn và giới hạn sử dụng tại bệnh viện/viện YHCT, bệnh viện/viện hạng II trở lên.",
+    ]) expect(payNoteNotAboutDiagnosis(n)).toBe(false);
+    const mero = { active: "Meropenem*", routes: [{ route: "Tiêm", hits: [{ list: "TT20", stt: 204, note: "Quỹ bảo hiểm y tế thanh toán tại Bệnh viện hạng đặc biệt, hạng I, II; bệnh viện chuyên khoa lao và bệnh phổi." }] }] };
+    expect(drugIcdCoverage(mero)).toBe("NOT_APPLICABLE");
+    const pias = { active: "Cao toàn phần không xà phòng hóa quả bơ, Cao toàn phần không xà phòng hóa dầu đậu nành", routes: [{ route: "Uống", hits: [{ list: "YDCT", stt: 53, note: "Quỹ BHYT thanh toán trong giới hạn chỉ định điều trị thoái hóa khớp hông và khớp gối." }] }] };
+    expect(drugIcdCoverage(pias)).toBe("RULE");
   });
 });
