@@ -421,6 +421,10 @@ export const RULE_META: Record<string, { topic: string; config: string }> = {
   "topic": "TH_SC",
   "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_PL_I; ma_quy_tac=DRUG_INDIC_OXYCODONE_NOT_CANCER"
  },
+ "DRUG_INDIC_TT20_ICD": {
+  "topic": "TH_SC",
+  "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_PL_I; nguon_icd=Cai canh bao thuoc va ICD 10 (Drive BHYT_EXCEL); xu_ly=canh_bao_khong_tien; ma_quy_tac=DRUG_INDIC_TT20_ICD"
+ },
  "DRUG_INDIC_ALENDRONATE_NOT_OSTEOPOROSIS": {
   "topic": "TH_SC",
   "config": "ma_chuyen_de=TH_SC; chi_phi=TH; sai_sot=SC; nhom=chi_dinh_chong_chi_dinh_thuoc; can_cu=TT20_2022_PL_I; ma_quy_tac=DRUG_INDIC_ALENDRONATE_NOT_OSTEOPOROSIS"

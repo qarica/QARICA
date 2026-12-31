@@ -8,7 +8,8 @@ import { drugCatalogList } from "@/lib/bhyt-pay-conditions";
 import { attachDrugIcd } from "@/lib/bhyt-drug-catalog-server";
 import { loadTechniqueIcd } from "@/lib/technique-icd-server";
 import { tenderStatus } from "@/lib/bhyt-vtyt-tender";
-import { icdHintsForDrug, icdHintsForTech } from "@/lib/bhyt-icd-guidance";
+import { icdHintsForTech } from "@/lib/bhyt-icd-guidance";
+import { drugIcdCoverage } from "@/lib/bhyt-lab-drug-rules";
 import { matchDvktPayConditions } from "@/lib/bhyt-pay-conditions";
 
 const PAGE_SIZE = 50;
@@ -69,10 +70,12 @@ export async function GET(request: Request) {
     const techniques = pageRows.filter((t) => { const r = icd.get(t.id); return !r || (!r.allow.length && !r.deny.length); });
 
     // (2) Thuốc có điều kiện thanh toán nhưng chưa có mẫu ICD.
-    const withCond = drugCatalogList(drugRows as any[], "").filter((d) => d.star || d.routes.some((r) => r.hits.length));
+    // Ghi chú chỉ dành cho trạm y tế xã, phòng khám đa khoa, bệnh viện hạng III, IV không áp cho bệnh viện: không tính là thuốc có điều kiện.
+    const withCond = drugCatalogList(drugRows as any[], "").filter((d) => d.star || (d.routes.some((r) => r.hits.length) && drugIcdCoverage(d) !== "NOT_APPLICABLE"));
     const drugIcd = await attachDrugIcd(ctx.admin, org, withCond);
     if (drugIcd.error) throw new Error(drugIcd.error);
-    const drugs = drugIcd.data.filter((d) => !d.icd_allow.length && !d.icd_deny.length && !icdHintsForDrug(d, d.routes.flatMap((r) => r.hits.filter((h) => h.list === "TT20").map((h) => h.stt))).some((h) => h.usable))
+    // "Đã có" = Rà soát và Kiểm một ca thật sự kiểm (quy tắc ICD của bệnh viện, quy tắc thuốc viết riêng hoặc theo ghi chú TT 20). Gợi ý ICD chỉ hiện ở Tra cứu thì chưa tính.
+    const drugs = drugIcd.data.filter((d) => !d.icd_allow.length && !d.icd_deny.length && drugIcdCoverage(d) !== "RULE")
       .map((d) => ({ code: d.code, active: d.active, brands: d.brands, star: d.star, conditions: d.routes.reduce((s, r) => s + r.hits.length, 0) }));
 
     // (3) VTYT thầu còn hiệu lực chưa gắn mã kỹ thuật nào: không biết đi kèm kỹ thuật nào để kiểm "thanh toán riêng".

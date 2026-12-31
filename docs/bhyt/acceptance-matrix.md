@@ -252,6 +252,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | DRUG_INDIC_TOLPERISONE_NOT_POST_STROKE_SPASTICITY | Tolperison (Mydocalm) khi không có chẩn đoán đột quỵ/co cứng cơ | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_TRASTUZUMAB_NOT_HER2_CANCER | Trastuzumab khi không có chẩn đoán ung thư vú/dạ dày | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_TRIMETAZIDINE_NOT_ANGINA | Trimetazidin (Vastarel) khi không có chẩn đoán đau thắt ngực/bệnh tim thiếu máu cục bộ | — | Đối chiếu | 0 | Chờ |
+| DRUG_INDIC_TT20_ICD | Thuốc có điều kiện thanh toán theo nhóm bệnh (TT 20/2022) kê cho ca có ICD ngoài nhóm được thanh toán | — | Đối chiếu | 1 | Chờ |
 | DRUG_INDIC_VALGANCICLOVIR_NOT_CMV_TRANSPLANT | Valganciclovir khi không có CMV hoặc ghép tạng/tế bào gốc | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_VINPOCETINE_NOT_VASCULAR_DEMENTIA | Vinpocetin tiêm khi không sa sút trí tuệ do mạch | — | Đối chiếu | 0 | Chờ |
 | DRUG_INDIC_ZOLEDRONIC_OUT_OF_SCOPE | Acid zoledronic ngoài chỉ định | — | Đối chiếu | 0 | Chờ |

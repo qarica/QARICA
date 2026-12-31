@@ -16,9 +16,9 @@ it("103 dòng khớp thứ tự kiểm kê và DM2 gốc", () => {
   expect(topics).toHaveLength(103);
   expect(new Set(topics.map(r => r[1])).size).toBe(103);
 });
-it("404 mã khớp runtime (v2.1 + cảnh báo ánh xạ khoa + phác đồ BYT 12/2026), 12 mã giường có phiếu rà và liên kết hai chiều đồng nhất", () => {
+it("405 mã khớp runtime (v2.1 + cảnh báo ánh xạ khoa + phác đồ BYT 12/2026), 12 mã giường có phiếu rà và liên kết hai chiều đồng nhất", () => {
   const catalog = buildRuleCatalog().map(r => r.code).sort();
-  expect(catalog).toHaveLength(404);
+  expect(catalog).toHaveLength(405);
   expect(codes.map(r => r[0])).toEqual(catalog);
   const beds = matrix.filter(r => r.length === 5 && r[0].startsWith("BED_")).map(r => r[0]);
   expect(beds).toHaveLength(12);
