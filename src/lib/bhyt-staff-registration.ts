@@ -123,7 +123,7 @@ export function runStaffRegistrationChecks(lines: ReviewLine[], deps: StaffRegDe
     item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff,
     amount_at_risk: 0, description,
   });
-  const deptLabel = (code: string) => { const n = deps.deptNameOf?.(normDeptCode(code)); return n ? `${n} (${code})` : code; };
+  const deptLabel = (code: string | null) => { const c = code ?? ""; const n = deps.deptNameOf?.(normDeptCode(c)); return n ? `${n} (${c})` : c; };
   const who = (id: string) => id.toUpperCase();
   for (const l of lines) {
     const staffRaw = (l.performing_staff ?? "").trim();
