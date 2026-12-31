@@ -84,3 +84,19 @@ describe("riskTotals / overlapCaseSet", () => {
     expect(riskTotals(rows)).toEqual({ amount: 260, overlap_amount: 100, amount_distinct: 160, overlap_cases: 1 });
   });
 });
+
+describe("báo cáo theo luồng duyệt lô (18/12/2026)", () => {
+  const base = { status: "OPEN", resolution_note: null, amount_at_risk: 100, department_id: "D1" } as const;
+  it("lô đã duyệt: Đồng ý = bị xuất toán, Không đồng ý = đã giải trình; DQ và lô chưa duyệt theo trạng thái", () => {
+    const rows: ReportRow[] = [
+      { ...base, rule_code: "R1", refund_decision: "AGREE", batch_approved: true },
+      { ...base, rule_code: "R1", refund_decision: "DISAGREE", batch_approved: true },
+      { ...base, rule_code: "DQ_X", refund_decision: "AGREE", batch_approved: true },
+      { ...base, rule_code: "R1", refund_decision: "AGREE", batch_approved: false },
+    ];
+    const r = buildReport(rows).overall.outcomes;
+    expect(r.REJECTED.count).toBe(1);
+    expect(r.EXPLAINED.count).toBe(1);
+    expect(r.OPEN.count).toBe(2);
+  });
+});

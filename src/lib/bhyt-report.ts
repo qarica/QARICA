@@ -27,7 +27,18 @@ export function outcomeOf(status: string, note: string | null | undefined, outco
   return "OPEN";
 }
 
-export type ReportRow = { case_ref?: string; status: string; resolution_note: string | null; outcome_status?: string | null; amount_at_risk: number | null; rule_code: string | null; department_id: string | null };
+export type ReportRow = { case_ref?: string; status: string; resolution_note: string | null; outcome_status?: string | null; amount_at_risk: number | null; rule_code: string | null; department_id: string | null; refund_decision?: string | null; batch_approved?: boolean };
+/**
+ * Kết cục dùng cho báo cáo. Luồng xuất toán 18/12/2026: lô chính thức ĐÃ DUYỆT thì theo lựa chọn từng dòng (Đồng ý = bị xuất toán,
+ * Không đồng ý = BHXH chấp nhận giải trình); cảnh báo dữ liệu (DQ_*) không thuộc luồng xuất toán. Còn lại theo trạng thái như trước.
+ */
+export function reportOutcome(r: ReportRow): Outcome {
+  if (r.batch_approved && !(r.rule_code ?? "").startsWith("DQ_")) {
+    if (r.refund_decision === "AGREE") return "REJECTED";
+    if (r.refund_decision === "DISAGREE") return "EXPLAINED";
+  }
+  return outcomeOf(r.status, r.resolution_note, r.outcome_status);
+}
 type Cell = { count: number; amount: number };
 export type Breakdown = { key: string | null; total: Cell; outcomes: Record<Outcome, Cell>; confirmed: number; reviewed: number; rate: number | null };
 const emptyOutcomes = () => Object.fromEntries(OUTCOMES.map((o) => [o, { count: 0, amount: 0 }])) as Record<Outcome, Cell>;
@@ -45,7 +56,7 @@ export function buildReport(rows: ReportRow[]) {
   const byRule = new Map<string, Record<Outcome, Cell>>();
   const byDept = new Map<string, Record<Outcome, Cell>>();
   for (const r of rows) {
-    const o = outcomeOf(r.status, r.resolution_note, r.outcome_status); const amt = r.amount_at_risk ?? 0;
+    const o = reportOutcome(r); const amt = r.amount_at_risk ?? 0;
     for (const [map, k] of [[byRule, r.rule_code ?? ""], [byDept, r.department_id ?? ""]] as const) { const e = map.get(k) ?? emptyOutcomes(); e[o].count++; e[o].amount += amt; map.set(k, e); }
     all[o].count++; all[o].amount += amt;
   }

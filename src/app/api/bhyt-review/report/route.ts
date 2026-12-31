@@ -14,11 +14,20 @@ export async function GET(request: Request) {
     const dept = clean(src.get("department_id")); if (dept) sp.set("department_id", dept);
     const rows: ReportRow[] = [];
     for (let from = 0; ; from += 1000) {
-      const { data, error } = await applyFindingFilters(ctx.admin.from("bhyt_review_findings").select("case_ref,status,resolution_note,outcome_status,amount_at_risk,rule_code,department_id"), ctx.organizationId, sp, vnToday(), ctx.scope).order("id").range(from, from + 999);
+      const { data, error } = await applyFindingFilters(ctx.admin.from("bhyt_review_findings").select("case_ref,status,resolution_note,outcome_status,amount_at_risk,rule_code,department_id,batch_id,refund_decision"), ctx.organizationId, sp, vnToday(), ctx.scope).order("id").range(from, from + 999);
       if (error) throw new Error(error.message);
       rows.push(...((data ?? []) as ReportRow[]));
       if ((data ?? []).length < 1000) break;
     }
+    // Lô đã duyệt xuất toán: kết cục lấy theo lựa chọn Đồng ý / Không đồng ý của từng dòng.
+    const batchIds = [...new Set(rows.map((r) => (r as ReportRow & { batch_id?: string | null }).batch_id).filter(Boolean))] as string[];
+    const approved = new Set<string>();
+    for (let i = 0; i < batchIds.length; i += 200) {
+      const { data: bs, error: eb } = await ctx.admin.from("bhyt_import_batches").select("id,refund_approved_at").eq("organization_id", ctx.organizationId).in("id", batchIds.slice(i, i + 200));
+      if (eb) throw new Error(eb.message);
+      for (const b of (bs ?? []) as { id: string; refund_approved_at: string | null }[]) if (b.refund_approved_at) approved.add(b.id);
+    }
+    for (const r of rows as (ReportRow & { batch_id?: string | null })[]) r.batch_approved = !!r.batch_id && approved.has(r.batch_id);
     return { ...buildReport(rows), risk_totals: riskTotals(rows.map((r) => ({ case_ref: r.case_ref, rule_code: r.rule_code, amount_at_risk: r.amount_at_risk }))), coverage: insurerCoverage(rows.map((r) => ({ case_ref: r.case_ref, rule_code: r.rule_code, amount_at_risk: r.amount_at_risk }))) };
   };
   try {
