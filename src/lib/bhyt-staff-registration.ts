@@ -73,6 +73,8 @@ export type StaffRegDeps = {
   needsStaff?: (l: ReviewLine) => boolean;
   /** Danh sách khai PARTIAL/UNKNOWN (chưa chắc đủ nhân sự) thì không kết luận "không có trong Mẫu 02/DM". Sai khoa/ngoài giờ vẫn xét vì người đó có trong danh sách. */
   completeness?: ListCompleteness;
+  /** Tên khoa theo mã (đã chuẩn hóa) để lời cảnh báo ghi tên khoa, không chỉ mã. */
+  deptNameOf?: (normCode: string) => string | null;
 };
 const RULES = {
   REF_STAFF_NOT_BHYT_REGISTERED: "Người thực hiện không có trong danh sách nhân sự đăng ký KCB BHYT (Mẫu 02/DM) hoặc ngoài hiệu lực đăng ký tại ngày thực hiện",
@@ -121,6 +123,8 @@ export function runStaffRegistrationChecks(lines: ReviewLine[], deps: StaffRegDe
     item_code: l.item_code, item_name: l.item_name, order_date: l.order_date, ordering_staff: l.ordering_staff, performing_staff: l.performing_staff,
     amount_at_risk: 0, description,
   });
+  const deptLabel = (code: string) => { const n = deps.deptNameOf?.(normDeptCode(code)); return n ? `${n} (${code})` : code; };
+  const who = (id: string) => id.toUpperCase();
   for (const l of lines) {
     const staffRaw = (l.performing_staff ?? "").trim();
     if (!staffRaw || !needs(l)) continue;
@@ -141,8 +145,8 @@ export function runStaffRegistrationChecks(lines: ReviewLine[], deps: StaffRegDe
         let skipped = false;
         for (const id of ids) {
           const rows = reg.get(id) ?? [];
-          if (!rows.length) { if (partial) { skipped = true; continue; } hit = `Người thực hiện ${id} không có trong Mẫu 02/DM.`; break; }
-          if (!validAt(rows).length) { hit = `Người thực hiện ${id} không nằm trong hiệu lực đăng ký tại ngày ${day}.`; break; }
+          if (!rows.length) { if (partial) { skipped = true; continue; } hit = `Người thực hiện ${who(id)} không có trong Mẫu 02/DM.`; break; }
+          if (!validAt(rows).length) { hit = `Người thực hiện ${who(id)} không nằm trong hiệu lực đăng ký tại ngày ${day}.`; break; }
         }
         if (hit) { assessed++; R.ok("REF_STAFF_NOT_BHYT_REGISTERED"); findings.push(mkF(l, "REF_STAFF_NOT_BHYT_REGISTERED", "HIGH", `${hit} Đối chiếu danh sách đã gửi BHXH và trường hợp trực, cấp cứu, huy động/điều động. Chỉ cảnh báo, không tính tiền.`)); }
         else if (skipped) count("LIST_INCOMPLETE", "REF_STAFF_NOT_BHYT_REGISTERED");
@@ -162,14 +166,14 @@ export function runStaffRegistrationChecks(lines: ReviewLine[], deps: StaffRegDe
           if (!rows.length) continue; // không có/không hiệu lực: đã xét ở REF_STAFF_NOT_BHYT_REGISTERED
           const depts = [...new Set(rows.flatMap((r) => parseStaffDepts(r.his_dept_code)))];
           if (depts.includes(khoa)) { if (rows.some((r) => parseStaffDepts(r.his_dept_code).includes(khoa) && (r.kind ?? "REGISTERED") !== "REGISTERED")) exceptionApplied++; continue; }
-          const regText = depts.join(";");
+          const regText = [...new Set(rows.flatMap((r) => String(r.his_dept_code).split(";").map((x) => x.trim()).filter(Boolean)))].map(deptLabel).join("; ");
           // Bẫy 1: CLS mà XML3 ghi Khoa Khám bệnh (HIS xuất khoa chỉ định) → lỗi ánh xạ dữ liệu, không phải sai khoa đăng ký.
           if (CLS.has(normGroup(l.group_code) ?? "") && deps.examDeptCodes?.has(khoa)) {
-            out = mkF(l, DEPT_MAP_RULE, "LOW", `HIS xuất khoa chỉ định (${rawDept}) cho dịch vụ CLS; người thực hiện thuộc khoa ${regText}.`);
+            out = mkF(l, DEPT_MAP_RULE, "LOW", `HIS xuất khoa chỉ định (${deptLabel(rawDept)}) cho dịch vụ CLS; người thực hiện thuộc ${regText}.`);
             break;
           }
           // Bẫy 2 (luân phiên Khoa Khám bệnh): khai bằng dòng Mẫu 02/DM có MA_KHOA của Khoa Khám bệnh, loại LUÂN CHUYỂN, kèm hiệu lực; khi đó khoa đã có trong danh sách ở trên.
-          out = mkF(l, "REF_STAFF_REG_DEPT_MISMATCH", "MEDIUM", `Người thực hiện (${id}) đăng ký khoa ${regText}, khác với XML3.MA_KHOA (${rawDept}). Chỉ cảnh báo, không tính tiền.`);
+          out = mkF(l, "REF_STAFF_REG_DEPT_MISMATCH", "MEDIUM", `Người thực hiện ${who(id)} đăng ký KCB BHYT ở ${regText}, nhưng dòng ghi thực hiện tại ${deptLabel(rawDept)}. Chỉ cảnh báo, không tính tiền.`);
           break;
         }
         assessed++; R.ok(out?.rule_code === DEPT_MAP_RULE ? DEPT_MAP_RULE : "REF_STAFF_REG_DEPT_MISMATCH");
@@ -201,7 +205,7 @@ export function runStaffRegistrationChecks(lines: ReviewLine[], deps: StaffRegDe
         const res = rows.map((r) => ({ r, ok: evalRow(r) }));
         if (res.some((x) => x.ok === true)) { if (!res.some((x) => x.ok === true && (x.r.kind ?? "REGISTERED") === "REGISTERED")) exceptionApplied++; continue; }
         if (res.some((x) => x.ok === null)) { unknown = true; continue; }
-        outside = id; break;
+        outside = `${who(id)} (đăng ký ${rows.map((r) => (r.daily_from && r.daily_to ? `${r.daily_from.slice(0, 5)}–${r.daily_to.slice(0, 5)}` : "không ghi giờ")).filter((v, i, a) => a.indexOf(v) === i).join(", ")})`; break;
       }
       if (outside) { assessed++; R.ok("REF_STAFF_REG_TIME_OUTSIDE"); findings.push(mkF(l, "REF_STAFF_REG_TIME_OUTSIDE", "MEDIUM", `Thời điểm thực hiện ${l.exec_at.replace("T", " ")} nằm ngoài khung giờ đăng ký của ${outside}. Đối chiếu lịch trực/phân công; chỉ cảnh báo, không tính tiền.`)); }
       else if (unknown) count("TIME_UNKNOWN", "REF_STAFF_REG_TIME_OUTSIDE");

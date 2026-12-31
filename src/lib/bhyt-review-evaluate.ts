@@ -309,6 +309,8 @@ export async function evaluateReviewRows(ctx: ReviewEvalContext, rows: unknown[]
     const name = resolveDept(raw, l.order_date);
     return name ? codeByDeptName.get(name) ?? null : null;
   };
+  const deptNameByCode = new Map<string, string>();
+  for (const r of deptCodeRows) { const k = normDeptCode(r.code); if (!deptNameByCode.has(k)) deptNameByCode.set(k, r.name); }
   const examDeptCodes = new Set(deptCodeRows.filter((r) => ctxData.examDepartments?.has(r.name)).map((r) => normDeptCode(r.code)));
   // Mẫu 02/DM → khoa đăng ký của từng người (cho bẫy Khoa Khám bệnh của TECHNIQUE_NOT_APPROVED_FOR_DEPT).
   const staffDepartments = new Map<string, Set<string>>();
@@ -322,6 +324,7 @@ export async function evaluateReviewRows(ctx: ReviewEvalContext, rows: unknown[]
     registrations,
     deptCodeOf: (l) => xml3DeptCode(l as (typeof normLines)[number]),
     examDeptCodes,
+    deptNameOf: (c) => deptNameByCode.get(c) ?? null,
     needsStaff: (l) => !isBed(l),
     completeness: regCompleteness,
   }, evidenceRec);
