@@ -16,7 +16,13 @@ export async function pl1CodesForQuery(admin: Admin, organizationId: string, q: 
   ]);
   const out = new Set<string>();
   for (const r of (shared.data ?? []) as any[]) if (r.pl1_code) out.add(String(r.pl1_code));
-  for (const r of (his.data ?? []) as any[]) if (r.ref_code) out.add(String(r.ref_code));
+  // Mã HIS trỏ tới mã tương đương (DO-ECG → 02.0085.1778), không phải mã PL1: đổi tiếp sang PL1.
+  const hisRefs = [...new Set(((his.data ?? []) as any[]).map((r) => String(r.ref_code ?? "")).filter(Boolean))];
+  for (const ref of hisRefs) { out.add(ref); const p = equivToPl1(ref); if (p && /^\d{1,2}\.\d{1,4}\./.test(ref)) out.add(p); }
+  if (hisRefs.length) {
+    const { data: viaHis } = await admin.from("technique_shared_codes").select("pl1_code").in("ma_dich_vu", hisRefs).limit(40);
+    for (const r of (viaHis ?? []) as any[]) if (r.pl1_code) out.add(String(r.pl1_code));
+  }
   // Mã tương đương có dạng chương.số.xxxx: suy ra PL1 ngay cả khi bảng mã dùng chung chưa có dòng đó.
   if (/^\d{1,2}\.\d{1,4}\.\S+$/.test(term)) { const p = equivToPl1(term); if (p) out.add(p); }
   return [...out].slice(0, 40);
