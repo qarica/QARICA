@@ -17,6 +17,7 @@ describe("tường trình (XML5) so với DVKT tính tiền", () => {
     const f = run([line({ surgery_text: "Mổ mở đường giữa cắt ruột thừa" })]);
     expect(f).toHaveLength(1);
     expect(f[0].rule_code).toBe(PTTT_REPORT_CODE);
+    expect(PTTT_REPORT_CODE).toBe("PTTT_REPORT_MISMATCH");
     expect(f[0].amount_at_risk).toBeNull();
     expect(f[0].issue_type).toBe("SAI_MA_DICH_VU");
     expect(f[0].description).toContain("mổ mở");
