@@ -4,12 +4,13 @@
 // và tên kỹ thuật trùng nghĩa với tên quy trình trong tài liệu. DVKT chưa có quy trình cùng tên thì không gắn (không suy đoán).
 import qd201 from "@/data/qtkt/qd201-2014.json";
 import qd7708 from "@/data/qtkt/qd7708-2016.json";
+import qd4484 from "@/data/qtkt/qd4484-2016.json";
 
 export type QtktProcedure = { no: number; title: string; page?: number; indications: string[]; contraindications: string[]; steps: string[] };
 export type QtktVolume = { qd: string; qd_date: string; title: string; note: string; procedures: QtktProcedure[] };
 export type QtktSummary = QtktProcedure & { qd: string; qd_year: string; qd_title: string; note: string };
 
-const VOLUMES: QtktVolume[] = [qd201 as QtktVolume, qd7708 as QtktVolume];
+const VOLUMES: QtktVolume[] = [qd201 as QtktVolume, qd7708 as QtktVolume, qd4484 as QtktVolume];
 
 // Mã PL1 (chương.số theo TT 23) → [quyết định, các số quy trình]. Chỉ các mã mà dữ liệu liên kết của bệnh viện ghi căn cứ QĐ 201/QĐ-BYT (16/01/2014).
 // Mổ mở và nội soi là hai quy trình khác nhau: ví dụ 10.506 (cắt ruột thừa mổ mở đơn thuần) và 10.621 (cắt túi mật mổ mở)
@@ -146,7 +147,113 @@ export const QTKT_LINKS_7708: Record<string, { qd: string; nos: number[] }> = Ob
   ).map(([code, no]) => [code, { qd: "7708/QĐ-BYT", nos: [no] }]),
 );
 
-const LINK_TABLES = [QTKT_LINKS, QTKT_LINKS_7708];
+// Mã PL1 → quy trình trong QĐ 4484/QĐ-BYT (18/8/2016, Hướng dẫn QTKT Ngoại khoa, chuyên khoa Chấn thương chỉnh hình).
+// Chỉ các mã mà dữ liệu liên kết của bệnh viện ghi căn cứ QĐ 4484 và tên DVKT trùng nghĩa tên quy trình.
+// Không gắn: mã Monteggia (10.736, 3.3679) vì mục lục có quy trình 11 nhưng thân tài liệu không có nội dung;
+// gãy hở độ II trên và liên lồi cầu đùi (10.796) vì quy trình 12 là độ III; gãy cổ xương đùi (10.761) vì quy trình 33 là gãy trật.
+export const QTKT_LINKS_4484: Record<string, { qd: string; nos: number[] }> = Object.fromEntries(
+  (
+    [
+      ["10.716", 1],
+      ["10.717", 2],
+      ["10.718", 3],
+      ["10.722", 4],
+      ["10.727", 5],
+      ["10.729", 6],
+      ["10.730", 7],
+      ["10.731", 8],
+      ["10.734", 9],
+      ["10.735", 10],
+      ["10.798", 13],
+      ["10.799", 14],
+      ["10.800", 15],
+      ["10.801", 16],
+      ["10.802", 17],
+      ["10.803", 18],
+      ["10.804", 19],
+      ["10.737", 20],
+      ["10.738", 21],
+      ["10.742", 22],
+      ["10.743", 23],
+      ["10.744", 24],
+      ["10.745", 25],
+      ["10.746", 26],
+      ["10.747", 27],
+      ["10.817", 27],
+      ["10.748", 28],
+      ["10.753", 29],
+      ["10.754", 30],
+      ["10.755", 31],
+      ["10.759", 32],
+      ["10.764", 33],
+      ["10.766", 34],
+      ["10.767", 35],
+      ["10.768", 36],
+      ["10.721", 37],
+      ["10.752", 38],
+      ["10.756", 39],
+      ["10.770", 40],
+      ["10.805", 41],
+      ["10.807", 42],
+      ["10.808", 43],
+      ["10.809", 44],
+      ["10.810", 45],
+      ["10.811", 46],
+      ["10.812", 47],
+      ["10.813", 48],
+      ["10.815", 49],
+      ["10.819", 50],
+      ["10.820", 51],
+      ["10.821", 52],
+      ["10.824", 53],
+      ["10.825", 54],
+      ["10.826", 55],
+      ["10.828", 56],
+      ["10.830", 57],
+      ["10.832", 58],
+      ["10.833", 59],
+      ["10.835", 60],
+      ["10.836", 61],
+      ["10.837", 62],
+      ["10.838", 63],
+      ["10.839", 64],
+      ["10.840", 65],
+      ["10.841", 66],
+      ["10.858", 67],
+      ["10.859", 68],
+      ["10.862", 69],
+      ["10.864", 70],
+      ["10.782", 71],
+      ["10.866", 71],
+      ["10.787", 72],
+      ["10.867", 72],
+      ["10.788", 73],
+      ["10.868", 73],
+      ["10.790", 74],
+      ["10.869", 74],
+      ["10.870", 75],
+      ["10.872", 76],
+      ["10.873", 77],
+      ["10.874", 78],
+      ["10.875", 79],
+      ["10.876", 80],
+      ["10.878", 81],
+      ["10.879", 82],
+      ["10.880", 83],
+      ["10.927", 85],
+      ["10.928", 86],
+      ["3.3901", 87],
+      ["10.934", 87],
+      ["10.984", 87],
+      ["10.937", 88],
+      ["10.947", 89],
+      ["10.980", 89],
+      ["10.948", 90],
+    ] as const
+  ).map(([code, no]) => [code, { qd: "4484/QĐ-BYT", nos: [no] }]),
+);
+
+const LINK_TABLES = [QTKT_LINKS, QTKT_LINKS_7708, QTKT_LINKS_4484];
 
 /** Mã bất kỳ (PL1 "10.507", mã tương đương "10.0507.0459", có hậu tố _GT) → mã PL1 "10.507". */
 export function qtktKey(code: string): string {

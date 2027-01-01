@@ -1,0 +1,1749 @@
+{
+ "qd": "4484/QĐ-BYT",
+ "qd_date": "2016-08-18",
+ "title": "Hướng dẫn quy trình kỹ thuật Ngoại khoa, chuyên khoa Chấn thương chỉnh hình",
+ "note": "Tóm tắt theo bản gốc đăng trên kcb.vn của Cục Quản lý Khám, chữa bệnh (Bộ Y tế); bản gốc không in số trang nên số trang là trang của file PDF, khi cần nguyên văn xem bản gốc.",
+ "procedures": [
+  {
+   "no": 1,
+   "title": "Phẫu thuật tháo khớp vai",
+   "page": 6,
+   "indications": [
+    "Hoại tử tắc mạch cánh cẳng bàn tay",
+    "Dập nát cánh cẳng tay",
+    "Cụt chấn thương cánh cẳng tay",
+    "U ác tính cánh cẳng tay",
+    "Cân nhắc trong một số trường hợp tay không còn chức năng"
+   ],
+   "contraindications": [
+    "Chống chỉ định trong ngoại khoa nói chung"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa kê dưới vai hoặc nằm nghiêng 45°; gây mê nội khí quản",
+    "Rạch da bắt đầu từ mỏm quạ qua cánh tay theo bờ trước cơ delta, tận hết ở nách",
+    "Kiểm tra và thắt tĩnh mạch đầu; tách giữa bó cơ delta và cơ ngực lớn",
+    "Tìm và thắt động tĩnh mạch cánh tay, thần kinh quay, trụ, giữa",
+    "Bộc lộ khớp vai và tháo chỏm xương cánh tay",
+    "Khâu lại một phần vạt cơ delta và bao khớp phía trước vào cơ ngực lớn; dẫn lưu, khâu da che phủ"
+   ]
+  },
+  {
+   "no": 2,
+   "title": "Phẫu thuật KHX gãy xương bả vai",
+   "page": 8,
+   "indications": [
+    "Gãy di lệch của bờ hoặc đáy ổ chảo",
+    "Gãy di lệch của cổ ổ chảo",
+    "Biến dạng phức hợp treo phía trên khớp vai"
+   ],
+   "contraindications": [
+    "Chống chỉ định trong ngoại khoa nói chung"
+   ],
+   "steps": [
+    "Tư thế nằm nghiêng 90° hoặc sấp 45°; gây mê nội khí quản",
+    "Đường mổ phía sau dọc theo gai vai, kéo cơ delta xuống dưới ra ngoài, bóc tách giữa cơ trên gai và tròn bé",
+    "Kết hợp xương bằng vít xốp rời, nẹp vít uốn hoặc nẹp đặc chủng",
+    "Dẫn lưu, khâu da che phủ"
+   ]
+  },
+  {
+   "no": 3,
+   "title": "Phẫu thuật KHX gãy cổ xương bả vai",
+   "page": 10,
+   "indications": [
+    "Gãy di lệch của bờ hoặc đáy ổ chảo",
+    "Gãy di lệch của cổ ổ chảo",
+    "Biến dạng phức hợp treo phía trên khớp vai"
+   ],
+   "contraindications": [
+    "Chống chỉ định trong ngoại khoa nói chung"
+   ],
+   "steps": [
+    "Tư thế nằm nghiêng 90° hoặc sấp 45°, ngửa 45°; gây mê nội khí quản",
+    "Đường mổ phía sau dọc theo gai vai, kéo cơ delta xuống dưới ra ngoài, bóc tách giữa cơ trên gai và tròn bé; hoặc đường mổ phía trước dọc bờ trước cơ delta, tách tĩnh mạch đầu, cắt một phần nguyên ủy cơ dưới vai để vào ổ chảo phía trước",
+    "Kết hợp xương ổ chảo bằng vít xốp, kim Kirschner, chỉ thép, nẹp vít uốn hoặc nẹp đặc chủng",
+    "Dẫn lưu, khâu da che phủ"
+   ]
+  },
+  {
+   "no": 4,
+   "title": "Phẫu thuật kết hợp xương trật khớp ức đòn",
+   "page": 11,
+   "indications": [
+    "Trật khớp ức đòn khi nắn bó đai số 8 không có kết quả"
+   ],
+   "contraindications": [
+    "Chống chỉ định trong ngoại khoa nói chung"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, có độn ở dưới lưng; gây mê nội khí quản",
+    "Đường mổ đi ngang ngay mặt trước khớp ức đòn",
+    "Kết hợp xương bằng kim Kirschner hoặc vít xốp rời",
+    "Theo dõi tai biến: xuyên kim vào tim, phổi, động mạch phổi, động tĩnh mạch chủ"
+   ]
+  },
+  {
+   "no": 5,
+   "title": "Phẫu thuật KHX khớp giả xương cánh tay",
+   "page": 12,
+   "indications": [
+    "Không liền xương cánh tay sau mổ hoặc bó bột ít nhất là 6 tháng"
+   ],
+   "contraindications": [
+    "Chống chỉ định trong ngoại khoa nói chung"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, có thể kê vai; gây tê đám rối thần kinh cánh tay hoặc gây mê",
+    "Đường mổ bên nối mỏm cùng vai và lồi cầu ngoài, tách vào vách gian cơ giữa khu trước và khu sau (chú ý bộc lộ tránh thần kinh quay)",
+    "Kết hợp xương bằng nẹp vít hoặc đinh nội tủy có chốt, ghép xương chậu",
+    "Dẫn lưu, khâu da che phủ; đặt nẹp bột cánh cẳng bàn tay sau mổ 1 tháng"
+   ]
+  },
+  {
+   "no": 6,
+   "title": "Phẫu thuật KHX gãy thân xương cánh tay phức tạp",
+   "page": 14,
+   "indications": [
+    "Gãy thân xương cánh tay phức tạp (gãy chéo, xoắn, có mảnh rời) có hoặc không kèm theo các biến chứng khác"
+   ],
+   "contraindications": [
+    "Đang có tình trạng nhiễm khuẩn",
+    "Toàn trạng nặng vì đa chấn thương"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, tay đặt ngang ra bàn mổ; gây tê đám rối thần kinh cánh tay hoặc gây mê",
+    "Rạch da khoảng 10–20 cm đường trước ngoài hoặc đường bên, phẫu tích qua vách gian cơ ngoài, bộc lộ và tách thần kinh quay",
+    "Bộc lộ ổ gãy, làm sạch diện gãy, đặt lại xương, đặt nẹp vít (ít nhất trên và dưới ổ gãy 3 vít)",
+    "Nếu đóng đinh nội tủy: rạch da 2–3 cm ngang mấu động lớn hoặc 2–5 cm trên mỏm khuỷu để dùi ống tủy",
+    "Kiểm tra ổ gãy, cầm máu, bơm rửa, đặt dẫn lưu nếu cần (rút sau 24–48 giờ), khâu phục hồi các lớp, băng vô khuẩn",
+    "Treo tay hoặc nẹp bột cánh cẳng bàn tay khuỷu 90° trong 2–3 tuần; nếu đứt thần kinh quay do gãy xương thì KHX rồi khâu phục hồi thần kinh"
+   ]
+  },
+  {
+   "no": 7,
+   "title": "Phẫu thuật KHX gãy trên lồi cầu xương cánh tay",
+   "page": 16,
+   "indications": [
+    "Điều trị bảo tồn thất bại",
+    "Gãy di lệch, gãy phức tạp, tổn thương mạch máu, thần kinh",
+    "Gãy trên lồi cầu ở người lớn"
+   ],
+   "contraindications": [
+    "Đang có tình trạng nhiễm khuẩn",
+    "Toàn trạng nặng vì đa chấn thương"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, tay dạng vuông góc với thân mình đặt trên bàn mổ riêng; gây tê đám rối thần kinh cánh tay hoặc gây mê",
+    "Rạch da khoảng 5–10 cm đường ngoài, phẫu tích qua vách gian cơ ngoài, bộc lộ ổ gãy trên lồi cầu, làm sạch diện gãy",
+    "Đặt lại xương, kết hợp xương bằng kim Kirschner chéo ổ gãy hoặc nẹp vít",
+    "Kiểm tra ổ gãy, cầm máu, bơm rửa, dẫn lưu nếu cần (rút sau 24–48 giờ), khâu phục hồi các lớp, băng vô khuẩn",
+    "Treo tay hoặc nẹp bột cánh cẳng bàn tay khuỷu 90° trong 2 tuần; phẫu tích kiểm tra và xử trí tổn thương mạch máu, thần kinh nếu có"
+   ]
+  },
+  {
+   "no": 8,
+   "title": "Phẫu thuật KHX gãy liên lồi cầu xương cánh tay",
+   "page": 18,
+   "indications": [
+    "Gãy liên lồi cầu xương cánh tay ở người lớn (gãy nội khớp kiểu chữ T hoặc chữ V)",
+    "Điều trị bảo tồn thất bại"
+   ],
+   "contraindications": [
+    "Đang có tình trạng nhiễm khuẩn",
+    "Toàn trạng nặng vì đa chấn thương"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, cánh tay đưa ra trước 90°, khuỷu gấp 90° ôm qua ngực, hoặc nằm nghiêng về bên lành; gây tê đám rối thần kinh cánh tay hoặc gây mê",
+    "Rạch da 10–20 cm đường sau cánh tay qua mỏm khuỷu, phẫu tích bộc lộ thần kinh trụ và giữ bằng lam mềm",
+    "Cắt mỏm khuỷu hoặc cắt gân cơ tam đầu, bộc lộ đầu dưới xương cánh tay, làm sạch diện gãy và khớp khuỷu",
+    "Đặt lại xương, kết hợp xương bằng kim Kirschner chéo hoặc nẹp vít theo thứ tự ổ gãy liên lồi cầu rồi trên lồi cầu, theo nguyên tắc 2 cột trụ trong và ngoài",
+    "Kiểm tra, cầm máu, bơm rửa, dẫn lưu nếu cần, khâu phục hồi các lớp, néo ép lại mỏm khuỷu hoặc khâu lại gân cơ tam đầu",
+    "Băng vô khuẩn, treo tay hoặc nẹp bột cánh cẳng bàn tay khuỷu 90° sau mổ"
+   ]
+  },
+  {
+   "no": 9,
+   "title": "Phẫu thuật KHX gãy mỏm khuỷu",
+   "page": 20,
+   "indications": [
+    "Gãy mỏm khuỷu di lệch hoặc có trật khớp khuỷu",
+    "Điều trị bảo tồn thất bại",
+    "Nhu cầu vận động sớm"
+   ],
+   "contraindications": [
+    "Đang có tình trạng nhiễm khuẩn",
+    "Toàn trạng nặng vì đa chấn thương"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, tay đặt vuông góc với thân mình, ôm qua ngực; gây tê đám rối thần kinh cánh tay hoặc gây mê",
+    "Rạch da 10–20 cm đường sau xương trụ qua mỏm khuỷu, bộc lộ đầu trên xương trụ và ổ gãy mỏm khuỷu, làm sạch diện gãy và khớp khuỷu",
+    "Đặt lại xương, kết hợp xương néo ép bằng kim Kirschner và chỉ thép hoặc nẹp vít ôm mỏm khuỷu",
+    "Kiểm tra ổ gãy, cầm máu, bơm rửa, dẫn lưu nếu cần (rút sau 24–48 giờ), khâu phục hồi các lớp, băng vô khuẩn",
+    "Treo tay hoặc nẹp bột cánh cẳng bàn tay khuỷu 90° trong 1 tuần; tránh tổn thương thần kinh trụ, làm sạch khớp khuỷu tránh xơ dính"
+   ]
+  },
+  {
+   "no": 10,
+   "title": "Phẫu thuật KHX gãy mỏm khuỷu phức tạp",
+   "page": 22,
+   "indications": [
+    "Gãy mỏm khuỷu phức tạp, di lệch, hoặc có trật khớp khuỷu, khớp quay trụ trên",
+    "Điều trị bảo tồn thất bại"
+   ],
+   "contraindications": [
+    "Đang có tình trạng nhiễm khuẩn",
+    "Toàn trạng nặng vì đa chấn thương"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, tay đặt vuông góc với thân mình, ôm qua ngực; gây tê đám rối thần kinh cánh tay hoặc gây mê",
+    "Rạch da 10–20 cm đường sau xương trụ qua mỏm khuỷu, bộc lộ rộng rãi đầu trên xương trụ, ổ gãy, khớp quay trụ trên; làm sạch diện gãy và khớp khuỷu",
+    "Đặt lại xương, khớp khuỷu, khớp quay trụ trên; kết hợp xương néo ép bằng kim Kirschner và chỉ thép hoặc nẹp vít ôm mỏm khuỷu",
+    "Nếu gãy kèm trật khớp có thể cố định tạm khớp khuỷu, khớp quay trụ trên bằng kim Kirschner (rút sau 3–4 tuần)",
+    "Kiểm tra, cầm máu, bơm rửa, dẫn lưu nếu cần, khâu phục hồi các lớp, băng vô khuẩn",
+    "Treo tay hoặc nẹp bột cánh cẳng bàn tay khuỷu 90° trong 2–3 tuần; phục hồi chức năng sau mổ tích cực"
+   ]
+  },
+  {
+   "no": 13,
+   "title": "Phẫu thuật KHX gãy hở độ I thân hai xương cẳng tay",
+   "page": 27,
+   "indications": [
+    "Gãy hở hai xương cẳng tay ở người lớn",
+    "Gãy hở hai xương cẳng tay ở trẻ em có di lệch"
+   ],
+   "contraindications": [
+    "Gãy hở độ I cẳng tay ở trẻ em không di lệch (gãy cành tươi)"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, tay dạng vuông góc với thân mình kê trên bàn mổ riêng; gây tê đám rối thần kinh cánh tay hoặc gây mê toàn thân",
+    "Đánh rửa sạch chi trên từ nách đến bàn tay; ga-rô gốc chi (tốt nhất ga-rô hơi, áp lực 250 mmHg)",
+    "Cắt lọc mép vết thương ít nhất 2 mm, cắt bỏ tổ chức dập nát, rạch rộng và rửa nhiều nước muối sinh lý; rạch da xương quay theo đường Henry hoặc Thompson, xương trụ dọc theo mào trụ",
+    "Làm sạch hai đầu xương gãy, đặt lại xương, cố định ổ gãy bằng nẹp vít hoặc đinh Rush",
+    "Dẫn lưu ổ gãy (ống cỡ 14–16F), đóng vết mổ theo các lớp giải phẫu",
+    "Theo dõi mạch quay, mạch trụ, dẫn lưu; gác tay cao, tập vận động cổ bàn ngón tay và khuỷu"
+   ]
+  },
+  {
+   "no": 14,
+   "title": "Phẫu thuật KHX gãy hở độ II thân hai xương cẳng tay",
+   "page": 29,
+   "indications": [
+    "Tất cả các loại gãy hở độ II hai xương cẳng tay (vết thương trên 2 cm, gọn sạch); đến sớm trước 6 giờ thì kết hợp xương ngay, đến muộn thì cắt lọc, bất động bột, kết hợp xương thì 2"
+   ],
+   "contraindications": [
+    "Không có chống chỉ định"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, tay giạng vuông góc với thân mình kê trên bàn mổ riêng; gây tê đám rối thần kinh cánh tay hoặc gây mê nội khí quản",
+    "Đánh rửa sạch chi trên, ga-rô gốc chi (áp lực 250 mmHg); cắt lọc mép vết thương, cắt bỏ tổ chức dập nát, rửa nhiều nước muối sinh lý",
+    "Rạch da xương quay theo đường Henry hoặc Thompson, xương trụ dọc theo mào trụ; làm sạch hai đầu xương gãy, đặt lại xương",
+    "Người bệnh đến muộn: bó bột cánh cẳng bàn tay rạch dọc (khuỷu 90°, cẳng tay ngửa); đến sớm, toàn thân tốt: kết hợp xương bằng nẹp vít hoặc đinh Rush",
+    "Dẫn lưu ổ gãy, đóng vết mổ theo lớp giải phẫu; gác tay cao, tập vận động"
+   ]
+  },
+  {
+   "no": 15,
+   "title": "Phẫu thuật KHX gãy hở độ III thân hai xương cẳng tay",
+   "page": 31,
+   "indications": [
+    "Tất cả các loại gãy hở độ III hai xương cẳng tay đều phải phẫu thuật cấp cứu: cắt lọc tổ chức phần mềm, cố định ngoài (tốt nhất, nếu có) hoặc bó bột cánh cẳng bàn tay, kết hợp xương thì sau"
+   ],
+   "contraindications": [
+    "Không có chống chỉ định"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, tay giạng vuông góc với thân mình kê trên bàn mổ riêng; gây tê đám rối thần kinh cánh tay hoặc gây mê nội khí quản",
+    "Đánh rửa sạch chi trên, ga-rô gốc chi (áp lực 250 mmHg)",
+    "Cắt lọc mép vết thương, cắt bỏ tổ chức dập nát, rạch rộng, rửa nhiều nước muối sinh lý; phục hồi gân, thần kinh và mạch máu",
+    "Làm sạch hai đầu xương gãy, đặt lại xương thẳng trục chi, cố định xương bằng khung cố định ngoài (nếu có)",
+    "Dẫn lưu ổ gãy (ống cỡ 14–16F), đóng vết mổ theo lớp giải phẫu; bó bột cánh cẳng bàn tay nếu không có khung cố định ngoài, để khuỷu ở tư thế cơ năng",
+    "Theo dõi mạch quay, mạch trụ, dẫn lưu; chăm sóc vết thương hằng ngày, gác tay cao, tập vận động"
+   ]
+  },
+  {
+   "no": 16,
+   "title": "Phẫu thuật KHX gãy hở độ I thân xương cánh tay",
+   "page": 33,
+   "indications": [
+    "Gãy hở độ I thân xương cánh tay ở người lớn"
+   ],
+   "contraindications": [
+    "Gãy hở độ I thân xương cánh tay ở trẻ em"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, tay giạng vuông góc với thân mình kê trên bàn mổ riêng; gây tê đám rối thần kinh cánh tay hoặc gây mê nội khí quản",
+    "Đánh rửa sạch từ bàn tay đến nách và một phần ngực bên tay gãy",
+    "Cắt lọc mép vết thương ít nhất 2 mm, cắt bỏ tổ chức dập nát, rạch rộng theo trục chi, rửa nhiều nước muối sinh lý; đường rạch tùy vị trí vết thương, phẫu tích tránh làm tổn thương thần kinh quay",
+    "Làm sạch hai đầu xương gãy, đặt lại xương thẳng trục chi, kết hợp xương bằng nẹp vít hoặc đinh Rush",
+    "Dẫn lưu ổ gãy (ống cỡ 16–18F), đóng vết mổ theo lớp giải phẫu, tăng cường nẹp bột cánh cẳng bàn tay để khuỷu ở tư thế cơ năng",
+    "Theo dõi mạch quay, mạch trụ, dẫn lưu; gác tay cao, tập vận động"
+   ]
+  },
+  {
+   "no": 17,
+   "title": "Phẫu thuật KHX gãy hở độ II thân xương cánh tay",
+   "page": 35,
+   "indications": [
+    "Tất cả các loại gãy hở độ II thân xương cánh tay (vết thương trên 2 cm, gọn sạch); đến sớm trước 6 giờ thì kết hợp xương ngay, đến muộn thì cắt lọc, bất động bột, kết hợp xương thì 2"
+   ],
+   "contraindications": [
+    "Không có chống chỉ định"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, tay giạng vuông góc với thân mình kê trên bàn mổ riêng; gây tê đám rối thần kinh cánh tay hoặc gây mê nội khí quản",
+    "Đánh rửa sạch từ bàn tay đến nách và một phần ngực bên tay gãy",
+    "Cắt lọc mép vết thương, cắt bỏ tổ chức dập nát, rạch rộng theo trục chi, rửa nhiều nước muối sinh lý; phẫu tích tránh tổn thương thần kinh quay",
+    "Làm sạch hai đầu xương gãy, đặt lại xương thẳng trục chi, kết hợp xương bằng nẹp vít hoặc đinh Rush",
+    "Dẫn lưu ổ gãy (ống cỡ 16–18F), đóng vết mổ theo lớp giải phẫu, tăng cường nẹp bột cánh cẳng bàn tay",
+    "Theo dõi mạch quay, mạch trụ, dẫn lưu; gác tay cao, tập vận động"
+   ]
+  },
+  {
+   "no": 18,
+   "title": "Phẫu thuật KHX gãy hở độ III thân xương cánh tay",
+   "page": 37,
+   "indications": [
+    "Mổ cấp cứu với tất cả các loại gãy hở độ III thân xương cánh tay: cắt lọc tổ chức phần mềm, cố định ngoài (tốt nhất, nếu có) hoặc bó bột cánh cẳng bàn tay ôm vai, kết hợp xương thì sau"
+   ],
+   "contraindications": [
+    "Không có chống chỉ định"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, tay giạng vuông góc với thân mình kê trên bàn mổ riêng; gây tê đám rối thần kinh cánh tay hoặc gây mê nội khí quản",
+    "Đánh rửa sạch từ bàn tay đến nách và một phần ngực bên tay gãy",
+    "Cắt lọc mép vết thương, cắt bỏ tổ chức dập nát, rạch rộng theo trục chi, rửa nhiều nước muối sinh lý; đường rạch thuận tiện cho đặt khung cố định ngoài, kiểm tra thần kinh quay, phục hồi mạch máu, thần kinh nếu tổn thương",
+    "Làm sạch hai đầu xương gãy, đặt lại xương thẳng trục chi, lắp khung cố định ngoài để bất động xương",
+    "Dẫn lưu ổ gãy (ống cỡ 16–18F), đóng vết mổ theo lớp giải phẫu",
+    "Theo dõi mạch quay, mạch trụ, dẫn lưu; chăm sóc vết thương hằng ngày, gác tay cao, tập vận động"
+   ]
+  },
+  {
+   "no": 19,
+   "title": "Phẫu thuật KHX gãy hở liên lồi cầu xương cánh tay",
+   "page": 39,
+   "indications": [
+    "Mổ cấp cứu với tất cả các loại gãy hở liên lồi cầu xương cánh tay",
+    "Gãy hở độ I, II đến sớm: cắt lọc tổ chức phần mềm, đặt lại xương và kết hợp xương bằng nẹp vít hoặc kim Kirschner",
+    "Gãy hở độ III: cắt lọc tổ chức phần mềm, đặt lại xương và bó bột cánh cẳng bàn tay ôm vai, kết hợp xương thì sau"
+   ],
+   "contraindications": [
+    "Không có chống chỉ định"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, tay giạng vuông góc với thân mình kê trên bàn mổ riêng; gây tê đám rối thần kinh cánh tay hoặc gây mê nội khí quản",
+    "Đánh rửa sạch từ bàn tay đến nách, ga-rô gốc chi (áp lực 250 mmHg)",
+    "Cắt lọc mép vết thương, cắt bỏ tổ chức dập nát, rạch rộng theo trục chi, rửa nhiều nước muối sinh lý; kiểm tra mạch máu, thần kinh, phục hồi nếu tổn thương",
+    "Làm sạch diện gãy, đặt lại diện liên lồi cầu, găm kim Kirschner giữ tạm, đặt nẹp vít ở bờ ngoài đầu dưới xương cánh tay để kết hợp xương",
+    "Dẫn lưu ổ gãy (ống cỡ 16–18F), đóng vết mổ theo lớp giải phẫu, tăng cường bột cánh cẳng bàn tay khuỷu gấp 90°",
+    "Theo dõi mạch quay, mạch trụ, dẫn lưu; gác tay cao, tập vận động"
+   ]
+  },
+  {
+   "no": 20,
+   "title": "Phẫu thuật KHX gãy đài quay",
+   "page": 41,
+   "indications": [
+    "Gãy có mảnh rời to di lệch",
+    "Gãy kèm theo tổn thương phối hợp cần giải quyết: trật khớp khuỷu, có mảnh kẹt khớp"
+   ],
+   "contraindications": [
+    "Tại chỗ bị rối loạn dinh dưỡng, phỏng nước",
+    "Toàn thân: tình trạng nhiễm khuẩn, sốc vì đa chấn thương"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, cánh tay dạng, khuỷu gấp 90°; gây tê đám rối thần kinh cánh tay hoặc gây mê",
+    "Rạch da đường ngoài khoảng 7 cm từ lồi cầu ngoài xương cánh tay đến đầu trên xương quay, rạch cân sâu, vào khoang giữa cơ khuỷu và cơ duỗi cổ tay trụ, bộc lộ bao khớp và dây chằng vòng",
+    "Tránh tổn thương thần kinh quay (thần kinh gian cốt sau): sấp cẳng tay, rạch bao khớp ra phía sau, không phẫu tích quá xa xuống dưới dây chằng vòng",
+    "Bộc lộ rõ diện gãy, làm sạch, đặt lại xương, cố định bằng nẹp vít mini, vít tự do hoặc kim Kirschner nhỏ tùy kích thước mảnh gãy",
+    "Rửa, cầm máu, đặt dẫn lưu 48 giờ, khâu phục hồi các lớp, băng vô khuẩn; nẹp bột cánh cẳng bàn tay khuỷu 90° trong 10 ngày"
+   ]
+  },
+  {
+   "no": 21,
+   "title": "Phẫu thuật KHX gãy đài quay phức tạp",
+   "page": 43,
+   "indications": [
+    "Gãy đài quay phức tạp (loại 3 theo Mason) di lệch, các mảnh đủ lớn để đưa dụng cụ kết hợp xương vào (dựa vào CT scan)",
+    "Gãy kèm theo tổn thương phối hợp cần giải quyết: trật khớp khuỷu, có mảnh kẹt khớp"
+   ],
+   "contraindications": [
+    "Tại chỗ bị rối loạn dinh dưỡng, phỏng nước",
+    "Toàn thân: tình trạng nhiễm khuẩn, sốc vì đa chấn thương"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, cánh tay dạng, khuỷu gấp 90°; gây tê đám rối thần kinh cánh tay hoặc gây mê",
+    "Rạch da đường ngoài khoảng 7 cm từ lồi cầu ngoài xương cánh tay đến đầu trên xương quay, vào khoang giữa cơ khuỷu và cơ duỗi cổ tay trụ, bộc lộ bao khớp và dây chằng vòng",
+    "Sấp cẳng tay, rạch bao khớp ra phía sau, không phẫu tích quá xa dưới dây chằng vòng để tránh tổn thương thần kinh quay",
+    "Bộc lộ rõ diện gãy, đặt lại các mảnh gãy, cố định bằng vít mini hoặc kim nhỏ",
+    "Rửa, cầm máu, đặt dẫn lưu 48 giờ, khâu phục hồi các lớp, băng vô khuẩn; nẹp bột cánh cẳng bàn tay khuỷu 90° trong 10 ngày"
+   ]
+  },
+  {
+   "no": 22,
+   "title": "Phẫu thuật tạo hình cứng khớp cổ tay sau chấn thương",
+   "page": 45,
+   "indications": [
+    "Đau do thoái hóa khớp cổ tay sau chấn thương",
+    "Gãy nội khớp phức tạp"
+   ],
+   "contraindications": [
+    "Trẻ em dưới 10 tuổi",
+    "Thường không chỉ định cho bệnh nhân lớn tuổi hoặc bệnh viêm khớp dạng thấp"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, tay dạng, cẳng tay sấp; gây tê đám rối thần kinh cánh tay hoặc gây mê",
+    "Rạch da hình cong phía mu tay ngay trên khớp quay trụ dưới khoảng 3 cm đến giữa đốt bàn ngón 3; tìm và bảo vệ nhánh thần kinh bì",
+    "Vén gân duỗi chung các ngón sang một bên và gân duỗi dài ngón cái sang bên kia; đục phần xương cho phẳng để đặt nẹp và lấy hết sạch phần sụn khớp",
+    "Đặt nẹp với cổ tay ở vị trí duỗi khoảng 10–20° và nghiêng trụ khoảng 5°; bắt vít cố định nẹp (xương bàn ngón 3 và xương quay 3 vít, khớp cổ tay 1 vít)",
+    "Rửa, cầm máu, khâu phục hồi các lớp bao khớp, cân, da; băng vô khuẩn, nẹp bột cánh cẳng bàn tay theo tư thế đặt nẹp khoảng 2–3 tuần"
+   ]
+  },
+  {
+   "no": 23,
+   "title": "Phẫu thuật KHX gãy đầu dưới xương quay",
+   "page": 47,
+   "indications": [
+    "Gãy di lệch hoặc điều trị bảo tồn thất bại",
+    "Có biến chứng như can lệch, tổn thương thần kinh quay"
+   ],
+   "contraindications": [
+    "Tại chỗ bị rối loạn dinh dưỡng, phỏng nước",
+    "Toàn thân: tình trạng nhiễm khuẩn, sốc vì đa chấn thương"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, cánh tay dạng, cẳng tay ngửa; gây tê đám rối thần kinh cánh tay hoặc gây mê; đặt ga-rô",
+    "Rạch da theo đường Henry dài khoảng 10 cm, vào khoảng giữa gân gấp cổ tay quay và bó mạch quay, vén gân gấp các ngón sang bên, bộc lộ cơ sấp vuông và vén vào trong để vào đầu dưới xương quay",
+    "Bộc lộ rõ diện khớp và phía trung tâm đủ để đặt nẹp, làm sạch đầu xương",
+    "Đặt lại xương, ốp nẹp, cố định tạm bằng kìm kẹp xương, bắt vít cố định nẹp (ít nhất 3 vít ở đầu trung tâm)",
+    "Rửa, cầm máu, khâu phục hồi các lớp, băng vô khuẩn; nẹp bột cẳng bàn tay, treo tay 2–3 tuần"
+   ]
+  },
+  {
+   "no": 24,
+   "title": "Phẫu thuật KHX gãy trật khớp cổ tay",
+   "page": 49,
+   "indications": [
+    "Gãy xương thuyền di lệch (gãy thuyền – trật xương nguyệt)",
+    "Điều trị bảo tồn nắn bột thất bại"
+   ],
+   "contraindications": [
+    "Đang có tình trạng nhiễm khuẩn",
+    "Sốc nặng vì đa chấn thương"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, cẳng tay để ngửa, kê toan cho cổ tay duỗi; gây tê đám rối thần kinh cánh tay hoặc gây mê; đặt ga-rô",
+    "Rạch da 6–8 cm từ nếp gấp cổ tay theo gân gấp cổ tay quay kéo lên trên; tách và kéo gân gấp cổ tay quay về phía bờ trụ, rạch dọc bao khớp cổ tay, bộc lộ xương thuyền, xương nguyệt và đầu dưới xương quay",
+    "Bộc lộ rõ mặt khớp xương nguyệt và diện gãy xương thuyền, làm sạch khớp và diện gãy",
+    "Nắn trật, đặt lại diện gãy, cố định bằng kim Kirschner hoặc vít mini tùy kích thước mảnh gãy",
+    "Rửa, cầm máu, khâu phục hồi các lớp, băng vô khuẩn; nẹp bột cẳng bàn tay ôm ngón cái 2–3 tuần; tránh tổn thương động mạch quay, gân gấp cổ tay quay và thần kinh giữa"
+   ]
+  },
+  {
+   "no": 25,
+   "title": "Phẫu thuật KHX gãy chỏm đốt bàn và ngón tay",
+   "page": 51,
+   "indications": [
+    "Gãy chỏm đốt bàn, ngón tay di lệch",
+    "Gãy phức tạp, gãy nội khớp, trật khớp",
+    "Điều trị bảo tồn thất bại"
+   ],
+   "contraindications": [
+    "Đang có tình trạng nhiễm khuẩn",
+    "Toàn trạng nặng vì đa chấn thương"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, tay đặt ngang ra bàn mổ, ga-rô hơi dồn máu; gây tê đám rối thần kinh cánh tay hoặc gây mê",
+    "Rạch da khoảng 3–5 cm đường mổ sau, phẫu tích tách qua gân duỗi, bộc lộ chỏm xương đốt bàn và ngón tay",
+    "Bộc lộ ổ gãy, làm sạch diện gãy, đặt lại xương, đặt nẹp vít và bắt vít mini (ít nhất trên và dưới ổ gãy 2 vít); đóng đinh nội tủy thì bộc lộ 2 lồi cầu hoặc xuyên kim qua da",
+    "Có thể bắt vít tự do hoặc dùng kim cố định chỏm với đốt bên cạnh; kiểm tra vận động khớp bàn ngón, liên đốt ngón sau kết hợp xương",
+    "Kiểm tra, cầm máu, bơm rửa, khâu phục hồi các lớp, băng vô khuẩn; nẹp bột tư thế nghỉ và treo tay 2 tuần"
+   ]
+  },
+  {
+   "no": 26,
+   "title": "Phẫu thuật KHX gãy thân đốt bàn và ngón tay",
+   "page": 53,
+   "indications": [
+    "Gãy đốt bàn, ngón tay di lệch",
+    "Gãy phức tạp, có đường gãy nội khớp, trật khớp",
+    "Gãy nhiều đốt, nhiều ngón tay",
+    "Điều trị bảo tồn thất bại"
+   ],
+   "contraindications": [
+    "Đang có tình trạng nhiễm khuẩn",
+    "Toàn trạng nặng vì đa chấn thương"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, tay đặt ngang ra bàn mổ, ga-rô hơi dồn máu; gây tê đám rối thần kinh cánh tay hoặc gây mê",
+    "Rạch da khoảng 3–5 cm đường mổ sau, phẫu tích tách qua gân duỗi, bộc lộ xương đốt bàn và ngón tay",
+    "Bộc lộ ổ gãy, làm sạch diện gãy, đặt lại xương, đặt nẹp vít và bắt vít mini (ít nhất trên và dưới ổ gãy 2 vít); đóng đinh nội tủy thì bộc lộ 2 lồi cầu hoặc từ nền đốt, hoặc xuyên kim qua da",
+    "Gãy rất phức tạp có thể bắt vít tự do hoặc dùng kim cố định với đốt bên cạnh; kiểm tra vận động khớp bàn ngón, liên đốt ngón",
+    "Kiểm tra, cầm máu, bơm rửa, khâu phục hồi các lớp, băng vô khuẩn; nẹp bột tư thế nghỉ và treo tay 2 tuần"
+   ]
+  },
+  {
+   "no": 27,
+   "title": "Phẫu thuật KHX gãy lồi cầu xương bàn và ngón tay",
+   "page": 55,
+   "indications": [
+    "Gãy lồi cầu đốt bàn, ngón tay di lệch",
+    "Điều trị bảo tồn thất bại"
+   ],
+   "contraindications": [
+    "Đang có tình trạng nhiễm khuẩn",
+    "Toàn trạng nặng vì đa chấn thương"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, tay đặt ngang ra bàn mổ, ga-rô hơi dồn máu; gây tê đám rối thần kinh cánh tay hoặc gây mê",
+    "Rạch da khoảng 3–5 cm đường mổ sau, phẫu tích tách qua gân duỗi, bộc lộ xương đốt bàn và ngón tay",
+    "Bộc lộ ổ gãy, làm sạch diện gãy, đặt lại xương, đặt nẹp vít và bắt vít mini (ít nhất trên và dưới ổ gãy 2 vít); đóng đinh nội tủy thì bộc lộ lồi cầu hoặc xuyên kim qua da",
+    "Kiểm tra vận động khớp bàn ngón, liên đốt ngón và hệ thống dây chằng khớp",
+    "Kiểm tra, cầm máu, bơm rửa, khâu phục hồi các lớp, băng vô khuẩn; nẹp bột tư thế nghỉ và treo tay 2 tuần"
+   ]
+  },
+  {
+   "no": 28,
+   "title": "Phẫu thuật tổn thương dây chằng của đốt bàn và ngón tay",
+   "page": 57,
+   "indications": [
+    "Di lệch mảnh xương từ 2 mm",
+    "Tổn thương kèm bán trật khớp",
+    "Điều trị bảo tồn thất bại"
+   ],
+   "contraindications": [
+    "Đang có tình trạng nhiễm khuẩn",
+    "Toàn trạng nặng vì đa chấn thương"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, tay đặt ngang ra bàn mổ, ga-rô hơi dồn máu; gây tê đám rối thần kinh cánh tay hoặc gây mê",
+    "Rạch da khoảng 3–5 cm đường mổ sau hoặc đường bên, phẫu tích tách qua gân duỗi, bộc lộ diện khớp đốt bàn và ngón tay tổn thương, làm sạch diện dây chằng tổn thương",
+    "Đặt lại mảnh xương cùng dây chằng, bắt vít mini hoặc cố định bằng kim Kirschner; có thể nắn chỉnh xuyên kim qua da",
+    "Khâu tăng cường dây chằng tổn thương, kiểm tra vận động khớp và hệ thống dây chằng",
+    "Cầm máu, bơm rửa, khâu phục hồi các lớp, băng vô khuẩn; nẹp bột tư thế nghỉ và treo tay 2 tuần"
+   ]
+  },
+  {
+   "no": 29,
+   "title": "Phẫu thuật KHX gãy cánh chậu",
+   "page": 59,
+   "indications": [
+    "Vỡ xương cánh chậu di lệch nhiều ở tuổi lao động, đặc biệt phụ nữ lứa tuổi sinh đẻ"
+   ],
+   "contraindications": [
+    "Đang có tình trạng nhiễm khuẩn",
+    "Toàn trạng nặng vì đa chấn thương",
+    "Người bệnh chưa xử trí các biến chứng khác do vỡ xương chậu gây nên"
+   ],
+   "steps": [
+    "Tư thế nằm nghiêng 45° hoặc chếch 3/4; gây mê nội khí quản",
+    "Rạch da đường sau bên 12–20 cm tùy mức độ gãy phức tạp; phẫu tích qua các lớp cơ mông, cầm máu các nhánh động mạch mông",
+    "Bộc lộ diện gãy xương, làm sạch máu tụ diện gãy; đặt lại xương, kết hợp xương nẹp vít (có thể dùng sáp xương cầm máu diện gãy)",
+    "Kiểm tra ổ gãy, cầm máu, bơm rửa, đặt dẫn lưu, khâu phục hồi các lớp, băng vô khuẩn",
+    "Theo dõi chảy máu trong 6 giờ đầu, dấu hiệu tổn thương thần kinh hông to do kéo giãn khi phẫu thuật"
+   ]
+  },
+  {
+   "no": 30,
+   "title": "Phẫu thuật KHX trật khớp cùng chậu",
+   "page": 61,
+   "indications": [
+    "Trật khớp cùng chậu di lệch nhiều gây lệch khung chậu ở người trẻ, phụ nữ lứa tuổi sinh đẻ",
+    "Gãy trật Malgaigne điều trị bảo tồn (kéo liên tục) không kết quả"
+   ],
+   "contraindications": [
+    "Đang có tình trạng nhiễm khuẩn",
+    "Toàn trạng nặng vì đa chấn thương",
+    "Người bệnh chưa xử trí các biến chứng khác do trật khớp cùng chậu gây nên"
+   ],
+   "steps": [
+    "Tư thế nằm sấp; gây mê nội khí quản",
+    "Rạch da 8–10 cm phía sau mông, song song với đường giữa, cách đường giữa 3–5 cm tương ứng khớp cùng chậu cùng bên; phẫu tích qua các cân cơ nông",
+    "Bộc lộ khớp cùng chậu trật (kèm đứt dây chằng chậu – thắt lưng trước và sau), làm sạch máu tụ diện khớp",
+    "Đặt lại diện khớp theo giải phẫu, đặt nẹp vít cố định diện khớp cùng chậu",
+    "Kiểm tra, cầm máu các nhánh động mạch mông, bơm rửa, dẫn lưu phía sau bên, khâu phục hồi các lớp, băng vô khuẩn"
+   ]
+  },
+  {
+   "no": 31,
+   "title": "Phẫu thuật KHX toác khớp mu",
+   "page": 63,
+   "indications": [
+    "Toác khớp mu di lệch trên 2,5 cm"
+   ],
+   "contraindications": [
+    "Đang có tình trạng nhiễm khuẩn",
+    "Toàn trạng nặng vì đa chấn thương"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, đặt sonde tiểu; gây tê tủy sống hoặc gây mê toàn thân",
+    "Rạch da khoảng 15 cm tại nếp lằn da bụng, trên củ mu 1 cm; phẫu tích qua lớp mỡ dưới da, thắt hoặc đốt điện các mạch máu nhỏ",
+    "Bộc lộ bao cơ thẳng bụng, bóc tách 2 cơ ra khỏi khớp xương mu đủ để đặt dụng cụ (lưu ý bó mạch thừng tinh 2 bên ở nam giới); bộc lộ khớp mu, làm sạch máu tụ và kiểm soát bàng quang",
+    "Đặt lại khớp mu bằng cách ép 2 cánh chậu hoặc dùng dụng cụ ép (khoảng cách khớp 0,5–1 cm là đạt), đặt nẹp vít (ít nhất mỗi bên khớp 3 vít); nếu néo ép thì bắt 2 vít hai bên củ mu và néo bằng chỉ thép",
+    "Kiểm tra độ vững diện khớp, cầm máu, bơm rửa, đặt dẫn lưu (rút sau 48 giờ), khâu phục hồi các lớp, băng vô khuẩn"
+   ]
+  },
+  {
+   "no": 32,
+   "title": "Phẫu thuật KHX gãy bán phần chỏm xương đùi",
+   "page": 65,
+   "indications": [
+    "Điều trị bảo tồn thất bại",
+    "Gãy bán phần chỏm xương đùi di lệch"
+   ],
+   "contraindications": [
+    "Đang có tình trạng nhiễm khuẩn",
+    "Toàn trạng nặng vì đa chấn thương"
+   ],
+   "steps": [
+    "Tư thế nằm nghiêng; gây tê tủy sống hoặc gây mê toàn thân",
+    "Đường mổ Kocher-Langenbeck, rạch da 10–20 cm theo mốc gai chậu sau trên, mấu chuyển lớn và thân xương đùi; rạch cân căng cân đùi, xẻ cơ mông lớn theo thớ, cắt nhóm cơ chậu hông mấu chuyển, cắt bao khớp",
+    "Bộc lộ diện gãy chỏm (đánh giá có qua dây chằng tròn hay không), làm sạch ổ khớp và diện gãy",
+    "Đặt lại xương, kết hợp xương bằng vít xốp (vít chìm dưới mặt sụn hoặc bắt từ dưới mấu chuyển lớn nếu kèm gãy cổ)",
+    "Kiểm tra ổ gãy và vận động khớp, cầm máu, bơm rửa, dẫn lưu (rút sau 24–48 giờ), khâu phục hồi các lớp; kiểm tra và xử trí tổn thương thần kinh ngồi nếu có; chụp X quang định kỳ theo dõi liền xương, tiêu chỏm"
+   ]
+  },
+  {
+   "no": 33,
+   "title": "Phẫu thuật KHX gãy trật cổ xương đùi",
+   "page": 67,
+   "indications": [
+    "Gãy cổ xương đùi di lệch (thường cân nhắc ở người dưới 55 tuổi)",
+    "Điều trị bảo tồn thất bại"
+   ],
+   "contraindications": [
+    "Đang có tình trạng nhiễm khuẩn",
+    "Toàn trạng nặng vì đa chấn thương"
+   ],
+   "steps": [
+    "Mổ dưới màn huỳnh quang tăng sáng: đặt người bệnh trên bàn chỉnh hình, kéo nắn dưới hướng dẫn C-arm; mổ mở: nằm ngửa, độn gối ở mông bên chi gãy; gây tê tủy sống hoặc gây mê toàn thân",
+    "Dưới C-arm: rạch da nhỏ dưới mấu chuyển lớn, cố định diện gãy bằng vít rỗng nòng (hoặc chùm kim Kirschner khi gãy sát chỏm), bó bột qua gối chống xoay",
+    "Mổ mở: đường trước (Watson-Jones) hoặc đường ngoài, rạch da 10–15 cm, rạch cân cơ căng mạc đùi, vào bờ trước bao khớp háng cắt hình chữ T",
+    "Bộc lộ diện gãy cổ xương đùi, xác định vị trí (nền cổ, cổ chính danh, sát chỏm), kết hợp xương bằng DHS, vít xốp hoặc kim Kirschner",
+    "Kiểm tra ổ gãy, cầm máu, bơm rửa, dẫn lưu nếu cần (rút sau 24–48 giờ), khâu phục hồi các lớp, tăng cường bó bột; chụp X quang định kỳ theo dõi liền xương, tiêu chỏm"
+   ]
+  },
+  {
+   "no": 34,
+   "title": "Phẫu thuật KHX gãy trên lồi cầu xương đùi",
+   "page": 69,
+   "indications": [
+    "Gãy trên lồi cầu đùi di lệch"
+   ],
+   "contraindications": [
+    "Đang có tình trạng nhiễm khuẩn",
+    "Toàn trạng nặng vì đa chấn thương"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, kê gối độn dưới mông bên chi gãy; gây tê tủy sống",
+    "Đường ngoài theo mốc mấu chuyển lớn và phía ngoài khớp gối dọc trục xương đùi, rạch da 15–20 cm; rạch cân cơ căng mạc đùi, tách và vén cơ rộng ngoài, cầm máu các nhánh mạch xiên",
+    "Bộc lộ diện gãy, xác định các mảnh rời, làm sạch diện gãy, lấy máu cục",
+    "Đặt lại xương, kết hợp xương bằng nẹp vít, nẹp DCS, nẹp ốp lồi cầu hoặc đinh nội tủy có chốt ngang; tránh tổn thương động tĩnh mạch đùi khi nâng hai đầu xương",
+    "Kiểm tra, cầm máu, bơm rửa, dẫn lưu nếu cần (rút sau 24–48 giờ), khâu phục hồi các lớp, băng vô khuẩn; làm sạch khớp gối tránh xơ dính"
+   ]
+  },
+  {
+   "no": 35,
+   "title": "Phẫu thuật KHX gãy lồi cầu ngoài xương đùi",
+   "page": 71,
+   "indications": [
+    "Gãy lồi cầu ngoài đùi di lệch"
+   ],
+   "contraindications": [
+    "Đang có tình trạng nhiễm khuẩn",
+    "Toàn trạng nặng vì đa chấn thương"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, kê gối độn dưới mông bên chi gãy; gây tê tủy sống",
+    "Đường ngoài theo mốc mấu chuyển lớn và phía ngoài khớp gối, rạch da 15–20 cm cong về phía lồi củ chày; rạch cân cơ căng mạc đùi, tách và vén cơ rộng ngoài, cầm máu các nhánh mạch xiên",
+    "Bộc lộ diện gãy, tránh bóc tách rộng gây tổn thương dây chằng bên ngoài; làm sạch diện gãy, lấy máu cục khớp gối",
+    "Đặt lại xương, kiểm tra diện khớp, cố định tạm bằng kim Kirschner và kết hợp xương bằng nẹp vít, nẹp ốp lồi cầu hoặc vít xốp đường kính 6,5 mm",
+    "Kiểm tra ổ gãy và vận động gối, cầm máu, bơm rửa, dẫn lưu nếu cần, khâu phục hồi các lớp, băng vô khuẩn, bó bột tăng cường; làm sạch khớp gối tránh xơ dính"
+   ]
+  },
+  {
+   "no": 36,
+   "title": "Phẫu thuật KHX gãy lồi cầu trong xương đùi",
+   "page": 73,
+   "indications": [
+    "Gãy lồi cầu trong xương đùi di lệch",
+    "Gãy lồi cầu trong xương đùi ở người trưởng thành"
+   ],
+   "contraindications": [
+    "Gãy lồi cầu trong không di lệch ở trẻ em",
+    "Gãy hở lồi cầu trong xương đùi nhiễm trùng"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, kê mông bên phẫu thuật; gây tê tủy sống, tê ngoài màng cứng hoặc gây mê toàn thân",
+    "Dồn máu, ga-rô gốc chi; rạch da đường trước trong, tách cân cơ, bộc lộ diện gãy lồi cầu trong",
+    "Nắn chỉnh diện gãy về vị trí giải phẫu; gãy lún diện sụn khớp thì nâng xương lún và đặt lại giải phẫu lồi cầu",
+    "Cố định diện gãy bằng vít xương xốp tự do, có thể dùng kim Kirschner, hiếm khi phải dùng nẹp vít",
+    "Bơm rửa sạch ổ khớp gối (chú ý mảnh xương vụn), cầm máu kỹ, cân nhắc dẫn lưu, khâu phục hồi phần mềm theo giải phẫu"
+   ]
+  },
+  {
+   "no": 37,
+   "title": "Phẫu thuật KHX khớp giả xương đòn",
+   "page": 75,
+   "indications": [
+    "Mọi trường hợp khớp giả xương đòn đã được chẩn đoán (không can thiệp sẽ không có khả năng liền)"
+   ],
+   "contraindications": [
+    "Vết thương phần mềm viêm nhiễm",
+    "Còn rối loạn dinh dưỡng nặng: sưng nề, nhiều nốt phỏng",
+    "Có các bệnh toàn thân nặng chưa điều trị ổn định (đái tháo đường, cao huyết áp…)"
+   ],
+   "steps": [
+    "Gây mê nội khí quản hoặc gây tê đám rối",
+    "Rạch da theo sẹo mổ cũ mặt trước xương đòn, bộc lộ ổ khớp giả, tránh bóc tách phá hủy nhiều phần mềm và màng xương",
+    "Lấy bỏ các tổ chức xơ kẹt vào ổ gãy, làm sạch diện gãy, khoan thông ống tủy",
+    "Đặt lại diện gãy và các mảnh rời nếu có, kết hợp xương bằng nẹp vít, ghép xương xốp tự thân lấy từ mào chậu",
+    "Cầm máu, đặt 1 dẫn lưu (rút sau 48 giờ); kháng sinh, giảm đau, chống phù nề 5–7 ngày; tập vận động sớm nếu kết hợp xương vững; tháo phương tiện sau 18 tháng nếu xương liền tốt"
+   ]
+  },
+  {
+   "no": 38,
+   "title": "Phẫu thuật tổn thương gân gấp ở vùng cấm (Vùng II)",
+   "page": 77,
+   "indications": [
+    "Tổn thương gân gấp vùng II đến sớm (vùng II từ ngón 2 đến 5 có 2 gân gấp nông và sâu, ngón 1 có 1 gân)"
+   ],
+   "contraindications": [
+    "Tổn thương gân gấp vùng II đến muộn, nhiễm trùng"
+   ],
+   "steps": [
+    "Gây tê đám rối thần kinh cánh tay hoặc gây mê; đánh rửa tay bằng xà phòng, nước muối vô khuẩn",
+    "Ga-rô cánh tay (tốt nhất ga-rô hơi áp lực 200–250 mmHg), ga-rô đuổi máu cho sạch phẫu trường",
+    "Cắt lọc tiết kiệm làm sạch vết thương, rạch rộng theo hình chữ Z, tránh rạch ngang qua các nếp gấp tự nhiên của bàn tay",
+    "Nối gân: khâu cả hai gân theo kỹ thuật Kessler cải tiến bằng chỉ Prolen 3-5/0, miệng nối chơn chu, bảo tồn các ròng dọc nhẫn; ưu tiên gân gấp sâu, gân gấp nông có thể cắt bỏ để hạn chế dính",
+    "Theo dõi vết thương, đầu ngón tay; kháng sinh 5–7 ngày; tập phục hồi sớm tránh dính gân"
+   ]
+  },
+  {
+   "no": 39,
+   "title": "Phẫu thuật KHX gãy khung chậu – trật khớp mu",
+   "page": 80,
+   "indications": [
+    "Gãy khung chậu toác khớp mu loại B, C theo phân loại AO (loại B: gãy không hoàn toàn khung sau, không vững xoay; loại C: gãy hoàn toàn cung sau, mất vững cả chiều ngang và chiều dọc)"
+   ],
+   "contraindications": [
+    "Gãy hở xương chậu",
+    "Gãy xương chậu toác khớp mu kèm chấn thương nặng khác (sọ não, bụng ngực) chưa ổn định",
+    "Có ổ nhiễm trùng hoại tử da, phần mềm vùng mổ",
+    "Đến sau 4 tuần sau chấn thương"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, nghiêng hoặc sấp tùy đường mổ được chọn; gây mê nội khí quản",
+    "Sát khuẩn, rạch da theo đường mổ định sẵn, bộc lộ các lớp giải phẫu, vùng xương chậu gãy và vùng khớp mu trật",
+    "Dùng dụng cụ nắn chỉnh xương gãy và đặt lại khớp mu; kết hợp xương bằng nẹp vít, chỉ thép hoặc kết hợp các phương pháp",
+    "Kiểm tra độ vững ổ gãy, cắt lọc tổ chức cơ dập nát, cầm máu, dẫn lưu, đóng vết mổ theo lớp giải phẫu",
+    "Theo dõi mạch, huyết áp, nhịp thở, tri giác, vận động cảm giác chi thể; kháng sinh tiêm 5–7 ngày, dự phòng viêm tắc tĩnh mạch sâu, tập phục hồi chức năng"
+   ]
+  },
+  {
+   "no": 40,
+   "title": "Phẫu thuật KHX gãy thân xương đùi phức tạp",
+   "page": 82,
+   "indications": [
+    "Gãy thân xương đùi di lệch (gãy phức tạp: nhóm B có mảnh rời, nhóm C nhiều mảnh theo AO)"
+   ],
+   "contraindications": [
+    "Tình trạng toàn thân không cho phép",
+    "Gãy xương đùi ít lệch ở trẻ em",
+    "Gãy xương hở"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, kê độn dưới mông cùng bên; gây mê toàn thân hoặc tê tủy sống, ngoài màng cứng",
+    "Sát trùng rộng, rạch da theo đường từ mấu chuyển lớn đến lồi cầu ngoài xương đùi, bóc tách cơ vào xương theo vách gian cơ ngoài",
+    "Dùng kìm cặp nâng 2 đầu xương gãy, làm sạch, đặt lại xương; dùng chỉ thép hoặc vít rời đặt lại các mảnh gãy",
+    "Kết hợp xương bằng nẹp bản rộng 10 lỗ trở lên (mỗi phía bắt được 4–5 vít) hoặc đinh nội tủy xuôi dòng hoặc ngược dòng, có thể bắt vít chốt",
+    "Bơm rửa, cầm máu, dẫn lưu, phục hồi phần mềm theo giải phẫu, băng; theo dõi mạch mu chân, chày sau, vận động cảm giác ngón chân; kê chân cao, kháng sinh tiêm 5–7 ngày"
+   ]
+  },
+  {
+   "no": 41,
+   "title": "Cố định ngoại vi trong điều trị gãy hở chi trên",
+   "page": 84,
+   "indications": [
+    "Gãy hở nặng (Gustilo II, IIIA, IIIB, IIIC), chủ yếu gãy xương cánh tay",
+    "Gãy kín kèm tổn thương phần mềm nặng; gãy hở kèm mất xương",
+    "Hội chứng chèn ép khoang sau mổ giải ép cân mạc khoang",
+    "Phối hợp với kết hợp xương bên trong; kéo dài chi hoặc chuyển dịch một đoạn xương",
+    "Gãy hở mà tổ chức phần mềm bị vấy bẩn nhiều; trật khớp hay gãy xương kèm trật khớp; gãy phức tạp quanh khớp"
+   ],
+   "contraindications": [
+    "Bản gốc không nêu mục chống chỉ định"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, tay dạng vuông góc với thân; gây mê nội khí quản hoặc gây tê tùy người bệnh",
+    "Làm sạch ổ gãy, loại bỏ thành phần vấy bẩn và mảnh xương vấy bẩn không còn mạch máu nuôi; bảo vệ mô mềm dính vào mảnh xương, giữ lại mảnh xương chính và mảnh xương của mặt khớp; cắt lọc kỹ tổ chức cơ dập, tránh khoảng chết và vết thương căng",
+    "Đặt lại xương về giải phẫu",
+    "Lắp khung cố định ngoài: đinh cách xa nhau, thanh dọc gần xương, đinh được dự ứng lực, hai thanh dọc tốt hơn một, đinh xuyên qua được vỏ xương đối diện",
+    "Che phủ lại thần kinh, mạch máu, gân, xương còn sống; kháng sinh toàn thân; sau tháo khung bó bột hoặc mang nẹp bảo vệ thêm; chăm sóc chân đinh hằng ngày"
+   ]
+  },
+  {
+   "no": 42,
+   "title": "Phẫu thuật thương tích phần mềm các cơ quan vận động",
+   "page": 87,
+   "indications": [
+    "Vết thương phần mềm đến sớm trong 6 giờ đầu, đến muộn sau 6 giờ (viêm tấy tổ chức xung quanh) hoặc sau 24 giờ (có thể kèm nhiễm khuẩn huyết)",
+    "Vết thương nông nhỏ, rách da đơn thuần, vết thương sâu tổn thương gân, cơ, mạch máu thần kinh phía dưới, vết thương bong lóc da và phần mềm rộng"
+   ],
+   "contraindications": [
+    "Bản gốc không nêu mục chống chỉ định"
+   ],
+   "steps": [
+    "Gây tê hoặc gây mê",
+    "Đánh rửa vết thương bằng xà phòng và nước muối cho sạch, vệ sinh và chải xăng vô khuẩn; ga-rô gốc chi (tốt nhất ga-rô hơi)",
+    "Cắt lọc mép vết thương 2–3 mm (da mặt và da tay cắt lọc tiết kiệm), cắt lọc phần mềm dưới tổn thương tới tổ chức lành, tưới rửa, thay găng và dụng cụ",
+    "Mở rộng vết thương, cắt lọc lại phần mềm, tưới rửa hết các ngóc ngách",
+    "Khâu lại các lớp, đặt dẫn lưu, khâu da; thay băng, kháng sinh phối hợp (tốt nhất theo kháng sinh đồ)"
+   ]
+  },
+  {
+   "no": 43,
+   "title": "Phẫu thuật dập nát phần mềm các cơ quan vận động",
+   "page": 89,
+   "indications": [
+    "Dập nát phần mềm vừa: sau cắt lọc còn khả năng che phủ gân xương, mạch máu thần kinh",
+    "Dập nát phần mềm nặng: cắt cụt chi"
+   ],
+   "contraindications": [
+    "Bản gốc không nêu mục chống chỉ định"
+   ],
+   "steps": [
+    "Gây mê nội khí quản hoặc mask thanh quản; đánh rửa bằng xà phòng, nước muối vô khuẩn; ga-rô gốc chi",
+    "Tổn thương vừa: cắt mép vết thương tới tổ chức lành, cắt lọc tổ chức dập nát (tránh tổn thương mạch máu và thần kinh), đánh rửa lại vết thương",
+    "Thay dụng cụ, găng tay mới, cắt lọc lại phần mềm dập nát, rửa sạch bằng ô xi già và nước muối, khâu lại gân cơ, che phủ mạch máu, xương, để da hở đóng thì hai",
+    "Tổn thương phần mềm nặng không có khả năng bảo tồn: phẫu thuật cắt cụt chi",
+    "Thay băng, kháng sinh mạnh phối hợp 5–7 ngày, điều trị toàn thân bù máu, điện giải; tập phục hồi chức năng"
+   ]
+  },
+  {
+   "no": 44,
+   "title": "Phẫu thuật vết thương bàn tay",
+   "page": 91,
+   "indications": [
+    "Người bệnh bị vết thương bàn tay"
+   ],
+   "contraindications": [
+    "Bản gốc không nêu mục chống chỉ định"
+   ],
+   "steps": [
+    "Gây tê đám rối; sát khuẩn vùng mổ bằng Betadine hoặc cồn 70°; đặt ga-rô",
+    "Cắt lọc vết thương, đánh giá các vạt da lóc xem có sống được không; mở rộng vết thương theo đường zích-zắc để kiểm tra kỹ thương tổn",
+    "Xử trí thương tổn: kết hợp xương bằng kim Kirschner hoặc vít; khâu gân bằng chỉ Prolene theo kiểu Kessler; khâu nối thần kinh theo kiểu khâu bao, bó hoặc bao bó",
+    "Bất động bột",
+    "Theo dõi mạch, huyết áp, nhiệt độ, tri giác, màu sắc chi thể, vận động cảm giác; hướng dẫn tập vật lý trị liệu"
+   ]
+  },
+  {
+   "no": 45,
+   "title": "Phẫu thuật vết thương bàn tay tổn thương gân duỗi",
+   "page": 93,
+   "indications": [
+    "Người bệnh bị vết thương bàn tay, lâm sàng mất duỗi cổ tay, ngón tay"
+   ],
+   "contraindications": [
+    "Bản gốc không nêu mục chống chỉ định"
+   ],
+   "steps": [
+    "Gây tê đám rối; sát khuẩn vùng mổ bằng Betadine hoặc cồn 70°; đặt ga-rô",
+    "Cắt lọc vết thương, đánh giá các vạt da lóc xem có sống được không; mở rộng vết thương theo đường zích-zắc để đánh giá thương tổn",
+    "Khâu gân bằng chỉ Prolene theo kiểu Kessler",
+    "Bất động nẹp bột cẳng bàn tay tư thế chùng gân, đặt ở gan tay",
+    "Theo dõi toàn thân và chi thể; hướng dẫn tập vật lý trị liệu; đứt gân lại thì phẫu thuật nối gân hoặc chuyển gân"
+   ]
+  },
+  {
+   "no": 46,
+   "title": "Phẫu thuật vết thương phần mềm tổn thương gân gấp",
+   "page": 94,
+   "indications": [
+    "Người bệnh bị vết thương bàn tay tổn thương gân gấp"
+   ],
+   "contraindications": [
+    "Bản gốc không nêu mục chống chỉ định"
+   ],
+   "steps": [
+    "Gây tê đám rối; sát khuẩn vùng mổ bằng Betadine hoặc cồn 70°; đặt ga-rô; cắt lọc vết thương, mở rộng theo đường zích-zắc kiểm tra thương tổn",
+    "Vùng I: gân đứt trên chỗ bám tận 1 cm thì nối gân bằng Prolene 4.0 và khâu tăng cường Prolene 6.0; đứt cách chỗ bám dưới 1 cm thì dịch chuyển gân xuống thấp và cố định vào xương đốt 3",
+    "Vùng II: rạch da zích-zắc tìm gân, luồn gân qua hệ thống ròng rọc, nối gân gấp sâu bằng Prolene 4.0 và 6.0, có thể cắt bỏ rộng rãi gân gấp nông, cố gắng giữ dây chằng vòng A2",
+    "Vùng III, IV, V: khâu nối gân gấp nông và sâu bằng Prolene 4.0 và 6.0, nối thần kinh (khâu bao bó dưới kính hiển vi là tốt nhất), khâu cơ bằng Vicryl 2.0, nối mạch máu",
+    "Bất động bột tư thế chùng gân, đặt ở mu tay; theo dõi toàn thân và chi thể, tập vật lý trị liệu; đứt gân lại thì ghép gân hoặc chuyển gân"
+   ]
+  },
+  {
+   "no": 47,
+   "title": "Phẫu thuật vết thương phần mềm tổn thương thần kinh giữa, thần kinh trụ, thần kinh quay",
+   "page": 96,
+   "indications": [
+    "Tổn thương thần kinh ngoại vi do vết thương"
+   ],
+   "contraindications": [
+    "Mất đoạn thần kinh không thể khâu nối trực tiếp được",
+    "Dập nát thần kinh"
+   ],
+   "steps": [
+    "Gây tê vùng hoặc gây mê toàn thân; ga-rô hơi áp lực 250 mmHg với chi trên hoặc 350 mmHg với chi dưới",
+    "Rạch da tùy vị trí vết thương, mở rộng về hai phía đủ để phẫu tích thần kinh rõ ràng",
+    "Phẫu tích hai đầu thần kinh, bảo đảm nguyên vẹn vỏ bao và không bị quá căng khi khâu nối; sửa sang hai đầu diện khâu nối sạch, gọn",
+    "Khâu nối bao thần kinh kỹ thuật khâu vắt với chỉ 6.0 hoặc 7.0 hay nhỏ hơn tùy khẩu kính dây thần kinh",
+    "Bơm rửa, dẫn lưu nếu cần, đóng vết mổ theo lớp giải phẫu, nẹp bột bất động đoạn chi ở tư thế cơ năng; theo dõi hồi phục thần kinh bằng lâm sàng, điện sinh lý"
+   ]
+  },
+  {
+   "no": 48,
+   "title": "Phẫu thuật chuyển vạt che phủ phần mềm cuống mạch liền",
+   "page": 98,
+   "indications": [
+    "Khuyết hổng phần mềm vùng chi lân cận vạt được chuyển"
+   ],
+   "contraindications": [
+    "Vết thương phần mềm còn viêm nhiễm",
+    "Còn rối loạn dinh dưỡng như phù nề nhiều, nhiều nốt phỏng",
+    "Lộ xương nhưng còn viêm nhiễm",
+    "Có các bệnh toàn thân như đái tháo đường, tim mạch… cần điều trị ổn định trước khi tiến hành"
+   ],
+   "steps": [
+    "Gây mê nội khí quản hoặc gây tê tủy sống; thiết kế vạt: đánh dấu vị trí lấy vạt, vẽ đảo da và trục vạt, đo chiều dài vạt và cuống vạt",
+    "Thì 1 xử trí thương tổn: cắt lọc mép và tổ chức hoại tử, tưới rửa nhiều lần bằng ô xy già, nước muối, Betadin, đục bạt bề mặt xương lộ nếu viêm, cầm máu kỹ",
+    "Thì 2 bóc vạt: phẫu tích tìm tĩnh mạch và thần kinh, rạch da quanh đảo da đến hết lớp cân, khâu cố định lớp cân với da, phẫu tích cuống vạt, nâng vạt",
+    "Tháo ga-rô kiểm tra tưới máu của vạt, cầm máu, chọn góc xoay để không xoắn vặn cuống; tạo đường hầm hoặc rạch da đưa vạt đến che phủ, khâu cố định vạt, dẫn lưu dưới vạt (hoặc không)",
+    "Khâu khép nơi cho vạt, vá da mỏng hoặc ghép da Wolf-Krause; băng ép nhẹ để hở một phần vạt theo dõi tưới máu, đặt nẹp bột; kháng sinh 5–7 ngày, chống phù nề, chống đông"
+   ]
+  },
+  {
+   "no": 49,
+   "title": "Phẫu thuật KHX gãy xương đốt bàn ngón tay",
+   "page": 103,
+   "indications": [
+    "Gãy không vững, hoặc nắn điều trị bảo tồn không kết quả",
+    "Gãy có mảnh lớn di lệch, có kèm trật khớp, gãy phức tạp có mất đoạn xương",
+    "Gãy nội khớp có nhiều khả năng dính, cứng nếu không vận động sớm; gãy có mảnh gây kẹt khớp",
+    "Gãy có mảnh rời di lệch kèm tổn thương mạch máu thần kinh",
+    "Gãy xương chậm liền, cần can thiệp ghép xương, liền xấu ảnh hưởng thẩm mỹ và chức năng; gãy xương bệnh lý"
+   ],
+   "contraindications": [
+    "Bản gốc không nêu mục chống chỉ định"
+   ],
+   "steps": [
+    "Gây tê đám rối; sát khuẩn vùng mổ bằng Betadine hoặc cồn 70°; đặt ga-rô",
+    "Kê bàn tay lên bàn, lòng bàn tay đặt lên một cuộn vải; rạch da mặt mu tay tương ứng ổ gãy, vén gân duỗi ngón bộc lộ ổ gãy",
+    "Kết hợp xương bằng vít mini",
+    "Bơm rửa, đóng vết mổ, bất động nẹp bột",
+    "Theo dõi toàn thân và chi thể, hướng dẫn tập vật lý trị liệu"
+   ]
+  },
+  {
+   "no": 50,
+   "title": "Phẫu thuật gãy xương đốt bàn ngón tay",
+   "page": 105,
+   "indications": [
+    "Người bệnh có chẩn đoán xác định gãy xương bàn ngón tay trên lâm sàng và X quang",
+    "Đường gãy không phạm khớp"
+   ],
+   "contraindications": [
+    "Người bệnh có bệnh lý kèm theo chống chỉ định phẫu thuật (tim mạch, đái tháo đường…)"
+   ],
+   "steps": [
+    "Tê đám rối thần kinh cánh tay bên chi phẫu thuật; sát khuẩn, trải toan",
+    "Rạch da mặt mu tay tương ứng vị trí gãy, phẫu tích bộc lộ ổ gãy, làm sạch diện gãy, kéo nắn đặt lại xương theo trục giải phẫu",
+    "Cố định bằng một trong các cách: xuyên kim chéo chữ X qua ổ gãy ngang; kỹ thuật Grundberg (đinh Steinmann ngắn đóng chìm vào ống tủy); buộc vòng chỉ thép theo Lister kèm kim Kirschner; kỹ thuật AO dùng nẹp vít mini",
+    "Đóng vết mổ theo giải phẫu; bó bột cẳng bàn tay tăng cường 4–6 tuần nếu kết hợp xương không đủ vững",
+    "Kháng sinh 3–5 ngày, tập phục hồi chức năng sau mổ"
+   ]
+  },
+  {
+   "no": 51,
+   "title": "Phẫu thuật KHX gãy đầu dưới xương quay",
+   "page": 107,
+   "indications": [
+    "Người bệnh có chẩn đoán xác định gãy đầu dưới xương quay trên lâm sàng và X quang",
+    "Đường gãy không vào khớp"
+   ],
+   "contraindications": [
+    "Người bệnh có bệnh lý kèm theo chống chỉ định phẫu thuật (tim mạch, đái tháo đường…)"
+   ],
+   "steps": [
+    "Tê đám rối thần kinh cánh tay bên chi phẫu thuật; sát khuẩn, trải toan",
+    "Rạch da dọc bờ quay 1/3 dưới cẳng tay, phẫu tích bộc lộ ổ gãy, làm sạch diện gãy",
+    "Dùng dụng cụ giữ xương kéo nắn, đặt lại xương theo trục giải phẫu",
+    "Kết hợp xương bằng găm kim Kirschner hoặc nẹp chữ T tùy từng trường hợp",
+    "Đóng vết mổ theo giải phẫu, có thể bó bột tăng cường 4–6 tuần nếu chưa đủ vững; kháng sinh 3–5 ngày, tập phục hồi chức năng"
+   ]
+  },
+  {
+   "no": 52,
+   "title": "Phẫu thuật KHX gãy nội khớp đầu dưới xương quay",
+   "page": 108,
+   "indications": [
+    "Người bệnh có chẩn đoán xác định gãy đầu dưới xương quay trên lâm sàng và X quang",
+    "Đường gãy phạm khớp"
+   ],
+   "contraindications": [
+    "Người bệnh có bệnh lý kèm theo chống chỉ định phẫu thuật (tim mạch, đái tháo đường…)"
+   ],
+   "steps": [
+    "Tê đám rối thần kinh cánh tay bên chi phẫu thuật; sát khuẩn, trải toan",
+    "Rạch da dọc bờ quay 1/3 dưới cẳng tay, phẫu tích bộc lộ ổ gãy, làm sạch diện gãy",
+    "Dùng dụng cụ giữ xương kéo nắn, đặt lại xương theo trục giải phẫu",
+    "Kết hợp xương bằng găm kim Kirschner hoặc nẹp chữ T tùy từng trường hợp",
+    "Đóng vết mổ theo giải phẫu, bó bột cẳng bàn tay tăng cường 4–6 tuần (gãy nội khớp thường không vững); kháng sinh 3–5 ngày, tập phục hồi chức năng"
+   ]
+  },
+  {
+   "no": 53,
+   "title": "Phẫu thuật tái tạo dây chằng xương thuyền",
+   "page": 101,
+   "indications": [
+    "Người bệnh trật thuyền nguyệt: góc thuyền nguyệt trên 60°, góc nguyệt cả trên 15°, khe hở thuyền nguyệt trên 3 mm"
+   ],
+   "contraindications": [
+    "Nhiễm trùng",
+    "Không đủ tiêu chuẩn phẫu thuật"
+   ],
+   "steps": [
+    "Gây tê đám rối; sát khuẩn vùng mổ bằng Betadine hoặc cồn 70°; đặt ga-rô",
+    "Rạch da phía sau cổ tay, nắn khớp trật rồi dùng các kim Kirschner làm đòn bẩy",
+    "Tái tạo các dây chằng bằng các lỗ khoan vào xương; găm kim Kirschner giữ xương trong khi chờ dây chằng liền",
+    "Bất động bột ôm ngón cái 8–12 tuần tùy mức độ tổn thương dây chằng, sau đó rút kim, hướng dẫn tập vật lý trị liệu",
+    "Trật tái phát thì xét làm phẫu thuật hàn cứng khớp"
+   ]
+  },
+  {
+   "no": 54,
+   "title": "Phẫu thuật tái tạo tổn thương mạn tính dây chằng xương thuyền",
+   "page": 109,
+   "indications": [
+    "Người bệnh trật thuyền nguyệt trên 4 tuần: góc thuyền nguyệt trên 60°, góc nguyệt cả trên 15°, khe hở thuyền nguyệt trên 3 mm"
+   ],
+   "contraindications": [
+    "Nhiễm trùng",
+    "Không đủ tiêu chuẩn phẫu thuật"
+   ],
+   "steps": [
+    "Gây tê đám rối; sát khuẩn bằng Betadine hoặc cồn 70°; đặt ga-rô",
+    "Rạch da phía sau cổ tay, nắn khớp trật rồi dùng các kim Kirschner làm đòn bẩy, đánh giá dây chằng",
+    "Nếu còn khả năng phục hồi thì tái tạo các dây chằng bằng các lỗ khoan vào xương; nếu không còn khả năng phục hồi thì xét hàn cứng khớp",
+    "Găm kim Kirschner giữ xương trong khi chờ dây chằng liền, bất động bột ôm ngón cái 8–12 tuần",
+    "Sau đó rút kim, hướng dẫn tập vật lý trị liệu"
+   ]
+  },
+  {
+   "no": 55,
+   "title": "Phẫu thuật tái tạo dây chằng bên của ngón 1 bàn tay",
+   "page": 111,
+   "indications": [
+    "Người bệnh bị trật gian khớp đốt bàn ngón I bàn tay",
+    "Sau nắn trật khớp bàn ngón mà dây chằng vẫn yếu"
+   ],
+   "contraindications": [
+    "Nhiễm trùng",
+    "Không đủ tiêu chuẩn phẫu thuật"
+   ],
+   "steps": [
+    "Gây tê đám rối; sát khuẩn bằng Betadine hoặc cồn 70°; đặt ga-rô",
+    "Rạch da phía sau ngón I bàn tay, nắn khớp trật rồi dùng các kim Kirschner làm đòn bẩy",
+    "Tái tạo các dây chằng bằng các lỗ khoan vào xương, găm kim Kirschner giữ xương trong khi chờ dây chằng liền",
+    "Bất động bột ôm ngón cái 8–12 tuần tùy mức độ tổn thương dây chằng",
+    "Sau đó rút kim, hướng dẫn tập vật lý trị liệu"
+   ]
+  },
+  {
+   "no": 56,
+   "title": "Phẫu thuật chỉnh trục Cal lệch đầu dưới xương quay",
+   "page": 112,
+   "indications": [
+    "Cal lệch đầu dưới xương quay gây biến dạng trục chi nhiều"
+   ],
+   "contraindications": [
+    "Tình trạng tại chỗ và toàn thân không cho phép",
+    "Cal lệch vừa phải, không ảnh hưởng nhiều đến chức năng vận động"
+   ],
+   "steps": [
+    "Gây mê toàn thân hoặc tại chỗ; sát khuẩn đoạn chi, ga-rô sau khi dồn máu",
+    "Rạch da, phẫu tích phần mềm vào xương; đục rời xương ở vị trí gãy cũ, phá bỏ cal lệch (giữ lại tổ chức cal có nhiều xương xốp để ghép lại)",
+    "Nắn chỉnh xương về vị trí giải phẫu, kiểm tra trục và độ dài chi",
+    "Cố định xương bằng nẹp vít hoặc găm kim Kirschner phối hợp bó bột; bơm rửa, ghép lại phần cal xương quanh ổ gãy",
+    "Dẫn lưu vùng mổ, phục hồi giải phẫu phần mềm, băng; theo dõi chảy máu, nhiễm trùng"
+   ]
+  },
+  {
+   "no": 57,
+   "title": "Phẫu thuật gãy xương thuyền bằng Vis Herbert",
+   "page": 114,
+   "indications": [
+    "Gãy xương thuyền mới bị gấp góc, di lệch nhiều",
+    "Gãy xương thuyền nắn không kết quả",
+    "Gãy xương thuyền cũ, chậm liền, không liền, có đau"
+   ],
+   "contraindications": [
+    "Nhiễm trùng",
+    "Không đủ tiêu chuẩn phẫu thuật"
+   ],
+   "steps": [
+    "Gây tê đám rối; sát khuẩn bằng Betadine hoặc cồn 70°; đặt ga-rô; để bàn tay lên bàn, kê toan ở cổ tay để cổ tay ngửa tối đa",
+    "Đường rạch bắt đầu ở nếp gấp cổ tay theo gân cơ gấp cổ tay quay kéo lên trên 4 cm",
+    "Tách gân gấp cổ tay quay và kéo sang phía trụ, rạch bao khớp tách sang hai bên làm lộ xương thuyền",
+    "Dùng guide nắn chỉnh cố định xương thuyền, bắt vít Herbert qua guide",
+    "Bơm rửa, cầm máu, đóng vết mổ; bất động bột ôm ngón cái, hướng dẫn tập vật lý trị liệu"
+   ]
+  },
+  {
+   "no": 58,
+   "title": "Phẫu thuật điều trị hội chứng ống cổ tay",
+   "page": 116,
+   "indications": [
+    "Người bệnh có chẩn đoán xác định hội chứng ống cổ tay: triệu chứng cảm giác vùng da do thần kinh giữa chi phối ở bàn tay (dị cảm, giảm cảm giác, đau, tê cứng)",
+    "Dấu hiệu Tinel dương tính, nghiệm pháp Phalen dương tính, giảm hoặc mất cảm giác châm chích vùng thần kinh giữa chi phối",
+    "Test dẫn truyền thần kinh cho thấy rối loạn chức năng thần kinh giữa vùng ống cổ tay"
+   ],
+   "contraindications": [
+    "Người bệnh có bệnh lý kèm theo chống chỉ định phẫu thuật (tim mạch, đái tháo đường…)"
+   ],
+   "steps": [
+    "Tê đám rối thần kinh cánh tay bên chi phẫu thuật; sát khuẩn, trải toan",
+    "Rạch da cổ tay khoảng 1 cm theo nếp gấp cổ tay, bộc lộ ống cổ tay dưới chỗ rạch da",
+    "Dùng kéo luồn và cắt ống cổ tay mặt trước dọc theo trục chi, rạch hết chiều dài ống cổ tay",
+    "Kiểm tra lại thần kinh giữa, đóng vết mổ theo giải phẫu",
+    "Kháng sinh 3–5 ngày, tập phục hồi chức năng sau mổ"
+   ]
+  },
+  {
+   "no": 59,
+   "title": "Phẫu thuật điều trị hội chứng chèn ép thần kinh trụ",
+   "page": 118,
+   "indications": [
+    "Người bệnh có chẩn đoán xác định hội chứng chèn ép thần kinh trụ, không đáp ứng điều trị bảo tồn: bàn tay vuốt trụ; mất động tác giạng và khép các ngón, khép ngón cái, gấp đốt xa ngón 4–5; mất cảm giác ngón út, mô út và 1/2 ngón nhẫn; mất phản xạ trụ sấp",
+    "Kết quả khảo sát chẩn đoán điện phù hợp với tổn thương thần kinh trụ"
+   ],
+   "contraindications": [
+    "Người bệnh có bệnh lý kèm theo chống chỉ định phẫu thuật (tim mạch, đái tháo đường…)"
+   ],
+   "steps": [
+    "Tê đám rối thần kinh cánh tay bên chi phẫu thuật; sát khuẩn, trải toan",
+    "Chèn ép ở khuỷu: phẫu thuật chuyển vị trí thần kinh trụ ra trước",
+    "Chèn ép ở ống Guyon: cắt bỏ mỏm móc của xương móc kết hợp giải phóng thần kinh trụ; nếu có u bao hoạt dịch hay tổ chức khác gây chèn ép trong hoặc gần kênh Guyon thì cũng phẫu thuật lấy bỏ",
+    "Đóng vết mổ theo giải phẫu",
+    "Kháng sinh 3–5 ngày, tập phục hồi chức năng sau mổ"
+   ]
+  },
+  {
+   "no": 60,
+   "title": "Phẫu thuật chuyển gân điều trị liệt thần kinh giữa",
+   "page": 120,
+   "indications": [
+    "Người bệnh có chẩn đoán xác định liệt thần kinh giữa không hồi phục",
+    "Cơ lực cơ gấp cẳng bàn tay còn tốt (4/5, 5/5)",
+    "Không có tổn thương thần kinh quay, trụ phối hợp",
+    "Không có tổn thương phần mềm nặng vùng chuyển gân"
+   ],
+   "contraindications": [
+    "Người bệnh có bệnh lý kèm theo chống chỉ định phẫu thuật (tim mạch, đái tháo đường…)"
+   ],
+   "steps": [
+    "Tê đám rối thần kinh cánh tay bên chi phẫu thuật; sát khuẩn, trải toan",
+    "Rạch da, bộc lộ gân chuyển và gân được chuyển",
+    "Phẫu thuật Burkhalter: chuyển gân cơ ngửa dài cho gấp dài ngón cái, khâu gân gấp sâu ngón 2, 3 vào ngón 4, 5, chuyển gân phục hồi đối chiếu ngón cái",
+    "Đóng vết mổ theo giải phẫu",
+    "Kháng sinh 3–5 ngày, tập phục hồi chức năng sau mổ"
+   ]
+  },
+  {
+   "no": 61,
+   "title": "Phẫu thuật chuyển gân điều trị liệt thần kinh trụ",
+   "page": 122,
+   "indications": [
+    "Người bệnh có chẩn đoán xác định liệt thần kinh trụ không hồi phục",
+    "Cơ lực cơ gấp cẳng bàn tay còn tốt (4/5, 5/5)",
+    "Không có tổn thương thần kinh quay, giữa phối hợp",
+    "Không có tổn thương phần mềm nặng vùng chuyển gân"
+   ],
+   "contraindications": [
+    "Người bệnh có bệnh lý kèm theo chống chỉ định phẫu thuật (tim mạch, đái tháo đường…)"
+   ],
+   "steps": [
+    "Tê đám rối thần kinh cánh tay bên chi phẫu thuật; sát khuẩn, trải toan",
+    "Rạch da, bộc lộ gân chuyển và gân được chuyển để sửa biến dạng vuốt trụ",
+    "Chọn kỹ thuật: Capsulodesis Zancolli (vạt bao khớp chữ U khâu cố định vào cổ đốt bàn, giữ khớp bàn ngón gấp 20°); Oner (xẻ đôi gân gấp chung nông chuyển cho cơ khép ngón cái và dây chằng đốt bàn); Bunnell–Littler; Boyes (dùng cơ ngửa dài nối dài nhờ gân gan tay lớn); Littler (gân gấp chung nông ngón 4 qua ròng rọc cân ở gan tay)",
+    "Đóng vết mổ theo giải phẫu",
+    "Kháng sinh 3–5 ngày, tập phục hồi chức năng sau mổ"
+   ]
+  },
+  {
+   "no": 62,
+   "title": "Phẫu thuật chuyển gân điều trị liệt thần kinh quay",
+   "page": 124,
+   "indications": [
+    "Người bệnh có chẩn đoán xác định liệt thần kinh quay không hồi phục",
+    "Cơ lực cơ gấp cẳng bàn tay còn tốt (4/5, 5/5)",
+    "Không có tổn thương thần kinh trụ, giữa phối hợp",
+    "Không có tổn thương phần mềm nặng vùng chuyển gân"
+   ],
+   "contraindications": [
+    "Người bệnh có bệnh lý kèm theo chống chỉ định phẫu thuật (tim mạch, đái tháo đường…)"
+   ],
+   "steps": [
+    "Tê đám rối thần kinh cánh tay bên chi phẫu thuật; sát khuẩn, trải toan",
+    "Rạch da, bộc lộ gân chuyển và gân được chuyển để phục hồi duỗi bàn tay, duỗi các ngón, dạng ngón cái, ngửa cẳng tay",
+    "Chọn kỹ thuật: Boyes, Riordan, Tsuge hoặc Smith (chuyển cơ sấp tròn cho cơ duỗi cổ tay quay ngắn; cơ gấp cổ tay hoặc cơ gấp nông cho cơ duỗi chung; cơ gan tay dài cho cơ duỗi dài ngón I)",
+    "Đóng vết mổ theo giải phẫu",
+    "Kháng sinh 3–5 ngày, tập phục hồi chức năng sau mổ"
+   ]
+  },
+  {
+   "no": 63,
+   "title": "Phẫu thuật điều trị liệt thần kinh giữa và thần kinh trụ",
+   "page": 126,
+   "indications": [
+    "Liệt thần kinh giữa (khớp bàn ngón duỗi quá mức, đầu ngón co, mất đối chiếu ngón cái, teo cơ gan tay và mô cái; mất cảm giác đốt 3 ngón 2, 3) và liệt thần kinh trụ (dấu hiệu vuốt trụ ngón 4, 5; mất cảm giác mu ngón 5, mu tay và mu ngón 4 phía trụ) khi thần kinh đã khâu nối mà không hồi phục"
+   ],
+   "contraindications": [
+    "Bàn tay có tình trạng nhiễm trùng"
+   ],
+   "steps": [
+    "Gây tê đám rối thần kinh cánh tay hoặc gây mê; đánh rửa tay bằng xà phòng, nước muối vô khuẩn",
+    "Ga-rô cánh tay (tốt nhất ga-rô hơi 200–250 mmHg), ga-rô đuổi máu",
+    "Liệt thần kinh giữa: chuyển gân gấp nông ngón 4 khâu vào đốt 1 ngón cái, để ngón cái tư thế đối chiếu, cổ tay duỗi 0°",
+    "Liệt thần kinh trụ: kỹ thuật Zancolli, rạch dọc gan tay chỗ khớp bàn ngón, lấy vạt chữ U có cuống kéo lên khâu vào cổ đốt bàn cho khớp bàn ngón gấp 20°",
+    "Theo dõi vết thương, đầu ngón tay; kháng sinh 5–7 ngày, giảm viêm"
+   ]
+  },
+  {
+   "no": 64,
+   "title": "Khâu tổn thương gân gấp vùng I, III, IV, V",
+   "page": 128,
+   "indications": [
+    "Tổn thương gân gấp vùng I, III, IV, V đến sớm (ngón 2 đến 5 mỗi ngón có 2 gân gấp nông và sâu, ngón 1 có 1 gân gấp dài và 1 gân gấp ngắn)"
+   ],
+   "contraindications": [
+    "Chống chỉ định khâu gân gấp 1 thì khi nhiễm trùng, đến muộn"
+   ],
+   "steps": [
+    "Gây tê đám rối thần kinh cánh tay hoặc gây mê; đánh rửa tay bằng xà phòng, nước muối vô khuẩn",
+    "Ga-rô cánh tay (tốt nhất ga-rô hơi 200–250 mmHg), ga-rô đuổi máu",
+    "Cắt lọc tiết kiệm làm sạch vết thương, rạch rộng theo hình chữ Z, tránh rạch ngang qua các nếp gấp tự nhiên",
+    "Nối gân: vùng I nếu đứt sát xương thì khâu xuyên xương vào đốt xa, đính kiểu khuy áo ở phía móng tay; vùng III, IV, V khâu cả hai gân theo kỹ thuật Kessler cải tiến bằng chỉ Prolen 3-5/0",
+    "Theo dõi vết thương, đầu ngón tay; kháng sinh 5–7 ngày; tập phục hồi sớm tránh dính gân"
+   ]
+  },
+  {
+   "no": 65,
+   "title": "Khâu tổn thương gân gấp bàn tay ở vùng II",
+   "page": 130,
+   "indications": [
+    "Tổn thương gân gấp vùng II đến sớm (vùng II từ ngón 2 đến 5 có 2 gân gấp nông và sâu, ngón 1 có 1 gân)"
+   ],
+   "contraindications": [
+    "Tổn thương gân gấp vùng II đến muộn, nhiễm trùng"
+   ],
+   "steps": [
+    "Gây tê đám rối thần kinh cánh tay hoặc gây mê; đánh rửa tay bằng xà phòng, nước muối vô khuẩn",
+    "Ga-rô cánh tay (tốt nhất ga-rô hơi 200–250 mmHg), ga-rô đuổi máu",
+    "Cắt lọc tiết kiệm làm sạch vết thương, rạch rộng theo hình chữ Z, tránh rạch ngang qua các nếp gấp tự nhiên",
+    "Nối gân: khâu cả hai gân theo kỹ thuật Kessler cải tiến bằng chỉ Prolen 3-5/0, miệng nối chơn chu, bảo tồn các ròng dọc nhẫn; ưu tiên gân gấp sâu, gân gấp nông có thể cắt bỏ để hạn chế dính",
+    "Theo dõi vết thương, đầu ngón tay; kháng sinh 5–7 ngày; tập phục hồi sớm tránh dính gân"
+   ]
+  },
+  {
+   "no": 66,
+   "title": "Tái tạo phục hồi tổn thương gân gấp 2 thì",
+   "page": 133,
+   "indications": [
+    "Người bệnh đứt gân gấp vùng II muộn quá 3 tuần, cho phép ghép gân tự thân nối ở vùng I và vùng III",
+    "Vết thương phải lành tốt, các khớp phải mềm mại"
+   ],
+   "contraindications": [
+    "Vết thương bàn tay nhiễm trùng, các khớp ngón tay cứng"
+   ],
+   "steps": [
+    "Gây tê đám rối thần kinh cánh tay hoặc gây mê; vệ sinh bàn tay kỹ; ga-rô cánh tay (tốt nhất ga-rô hơi 200–250 mmHg)",
+    "Rạch da chữ Z theo Bruner",
+    "Thì 1: kiểm tra tổn thương gân và bao gân, cắt bỏ gân gấp nông và gân gấp sâu trên nguyên ủy cơ giun ở gan tay, tạo hình lại các ròng dọc nhẫn, đặt ống silicon dưới các ròng dọc tạo hình",
+    "Thì 2: lấy gân ghép rời (gân gan tay, gan chân…), khâu gân ghép vào ống silicon và luồn qua ống gân, nối gân ghép qua xương tại nền đốt III, khâu đầu gân tại vùng III theo Kessler",
+    "Đóng vết mổ, đặt nẹp cẳng bàn tay tư thế để sau 3 tuần; kháng sinh 5–7 ngày; sau 3 tuần bỏ nẹp tập phục hồi chức năng"
+   ]
+  },
+  {
+   "no": 67,
+   "title": "Phẫu thuật và điều trị bệnh Dupuytren",
+   "page": 135,
+   "indications": [
+    "Bệnh lý Dupuytren tiến triển gây đau nhiều và hạn chế biên độ vận động ngón tay"
+   ],
+   "contraindications": [
+    "Tiền sử bệnh lý toàn thân có chống chỉ định phẫu thuật",
+    "Tổn thương phần mềm tại bàn tay không ổn định do nhiễm trùng, gãy xương chưa liền, mất khuyết da rộng do thương tích"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, tay phẫu thuật để trên bàn phẫu thuật, bàn tay ngửa; gây tê tại chỗ, tê đám rối thần kinh cánh tay hoặc gây mê",
+    "Ga-rô gốc chi bằng ga-rô hơi hoặc ga-rô chun; sát khuẩn bằng Betadine hoặc cồn 70°",
+    "Rạch da theo đường zích-zắc hoặc đường thẳng",
+    "Cắt toàn bộ các dải và mạc bệnh lý (mạc và dải gan tay dày lên) đến khi ngón tay duỗi được tối đa; trường hợp nặng có thể phải ghép da",
+    "Rửa vùng mổ bằng nước muối sinh lý, khâu da một lớp, băng ép nhẹ, tháo ga-rô; tập vận động sớm, kháng sinh tiêm 3–5 ngày"
+   ]
+  },
+  {
+   "no": 68,
+   "title": "Phẫu thuật bệnh lý nhiễm trùng bàn tay",
+   "page": 137,
+   "indications": [
+    "Viêm tấy bàn tay đã hóa mủ"
+   ],
+   "contraindications": [
+    "Viêm tấy đang lan tỏa, chưa hóa mủ"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, bàn tay sấp hay ngửa tùy tổn thương; tê tại chỗ, tê đám rối hoặc mê nội khí quản; sát trùng rộng rãi, ga-rô gốc chi không dồn máu",
+    "Chín mé: rạch hai bên ngón, mở hết các khoang, cắt hết vách xơ, cắt lọc tổ chức hoại tử, dẫn lưu bằng gạc, để da hở; viêm mủ quanh móng: rạch tháo mủ, cắt bỏ phần mềm phủ lên gốc móng, có thể cắt một phần móng",
+    "Viêm tấy sâu kẽ ngón: rạch dọc hai đường trước và sau thông nhau; áp xe khoang giữa bàn tay: rạch theo nếp gấp gan tay, dẫn lưu theo khoang; viêm khoang mô cái: rạch hai đường thông nhau ở gan tay và mu tay",
+    "Viêm mủ bao hoạt dịch gân gấp: rạch tháo mủ theo trục ngón (đường rạch gián đoạn, để lại dây chằng vòng), cắt lọc bao gân; ngón 1 và ngón 5 rạch mở bao gân ở cổ tay và nếp ô mô cái, mô út",
+    "Cầm máu kỹ, để da hở để dẫn lưu mủ, bất động nẹp bột; kháng sinh liều cao phổ rộng khi chưa có kháng sinh đồ, khâu da thì 2 khi hết nhiễm trùng"
+   ]
+  },
+  {
+   "no": 69,
+   "title": "Phẫu thuật làm mỏm cụt ngón và đốt bàn ngón",
+   "page": 139,
+   "indications": [
+    "Bệnh lý mạch máu chi: tắc mạch, loét do đái tháo đường",
+    "Cụt chấn thương, dập nát các ngón không có khả năng bảo tồn",
+    "Bỏng làm hoại tử ngón",
+    "Nhiễm trùng làm hoại tử tổ chức các ngón"
+   ],
+   "contraindications": [
+    "Tổn thương dập nát, hoại tử cấp máu kém, xâm lấn đến khối tụ cốt bàn tay"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, tay phẫu thuật để trên bàn phẫu thuật; tê gốc ngón, tê đám rối cánh tay hoặc gây mê; ga-rô gốc ngón hoặc ga-rô cánh tay; sát trùng bằng Betadine hoặc cồn 70°",
+    "Làm mỏm cụt ngón: rạch da ngang nền đốt 1, cắt bỏ hệ thống gân gấp, duỗi, cầm máu bó mạch bờ quay, trụ bằng dao điện hoặc khâu chữ X; khi cụt các ngón giữa thì tháo bỏ đốt bàn và khâu khép 2 đốt bàn lân cận",
+    "Bóc tách tạo hình vạt da mỏm cụt, khâu vết mổ",
+    "Làm mỏm cụt xương bàn ngón tùy ngón: ngón cái bảo tồn tối đa, giữ nền đốt bàn, che phủ bằng vạt da cơ; ngón II cắt cao đến nền đốt bàn, giấu thần kinh vào khoảng gian cốt; ngón III, IV khâu khép 2 đốt bàn lân cận; ngón V bảo tồn nền đốt bàn (chỗ bám gân gấp và duỗi cổ tay trụ)",
+    "Theo dõi dấu hiệu sinh tồn, băng vết mổ; tập phục hồi chức năng sớm; kháng sinh tiêm 3–5 ngày"
+   ]
+  },
+  {
+   "no": 70,
+   "title": "Phẫu thuật tháo khớp cổ tay",
+   "page": 141,
+   "indications": [
+    "Tổn thương vùng bàn tay không còn khả năng bảo tồn đến khối tụ cốt do chấn thương, hoại tử thiếu máu do bệnh lý mạch máu, đái tháo đường"
+   ],
+   "contraindications": [
+    "Tổn thương xâm lấn đến 1/3 dưới cẳng tay"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, tay phẫu thuật để trên bàn phẫu thuật; tê đám rối hoặc gây mê toàn thân; ga-rô hơi hoặc ga-rô chun tại 1/3 dưới cánh tay; sát trùng bằng Betadine hoặc cồn 70°",
+    "Rạch da 2 bên bờ quay – trụ bàn tay, lấy bỏ khối xương tụ cốt, mỏm châm trụ được lấy bỏ (để lại khớp quay – trụ dưới)",
+    "Mạch máu buộc lại, gân cho rút lên cao; thần kinh kéo nhẹ xuống, cắt cao cho tụt lên, buộc thần kinh giữa, trụ và nhánh nông thần kinh quay",
+    "Lấy vạt da ở phía gan tay dài, vạt da mu tay ngắn, lật vạt phủ mỏm cụt, khâu da ở phía sau, tránh để tai chó 2 bên góc",
+    "Theo dõi dấu hiệu sinh tồn, băng vết mổ; tập phục hồi chức năng sớm; kháng sinh tiêm 3–5 ngày"
+   ]
+  },
+  {
+   "no": 71,
+   "title": "Phẫu thuật kết hợp xương gãy Pilon",
+   "page": 143,
+   "indications": [
+    "Tổn thương tại diện khớp di lệch",
+    "Diện gãy di lệch trục trong ngoài trên 10°",
+    "Điều trị bảo tồn thất bại"
+   ],
+   "contraindications": [
+    "Tổn thương phần mềm chưa ổn định"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa; tê tủy sống hoặc mê nội khí quản; ga-rô gốc chi bằng ga-rô hơi hoặc ga-rô chun",
+    "Cố định xương mác: rạch da đường bên ngoài, đặt lại diện gãy xương mác, bảo đảm giữ độ dài và thẳng trục",
+    "Cố định xương chày: rạch da đường trước trong, tái tạo lại mặt khớp xương chày, kiểm tra diện gãy bằng C-arm, nẹp vít cố định vững diện gãy; có thể ghép xương vào chỗ khuyết ở hành xương để hỗ trợ diện khớp",
+    "Làm sạch diện khớp và diện gãy, dẫn lưu, đóng da 2 lớp, tháo ga-rô",
+    "Theo dõi dấu hiệu sinh tồn, băng, dẫn lưu 3 ngày đầu; sau đó theo dõi chảy máu, nhiễm trùng, rối loạn dinh dưỡng (gác cao chân, chườm lạnh, chống phù nề)"
+   ]
+  },
+  {
+   "no": 72,
+   "title": "Phẫu thuật kết hợp xương gãy xương sên và trật khớp",
+   "page": 145,
+   "indications": [
+    "Gãy thân xương sên di lệch nhiều",
+    "Gãy trật xương sên",
+    "Gãy cổ xương sên di lệch"
+   ],
+   "contraindications": [
+    "Tình trạng phần mềm cổ bàn chân không ổn định"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, chân duỗi; tê tủy sống hoặc mê nội khí quản; ga-rô gốc chi bằng ga-rô hơi hoặc ga-rô chun",
+    "Rạch da tùy vị trí tổn thương: đường trước, bên trong, sau hoặc phối hợp 2 đường",
+    "Đặt lại diện gãy, cố định bằng vít xốp hoặc kim Kirschner, có thể kiểm tra bằng C-arm nếu có",
+    "Rửa sạch, đóng da, tháo ga-rô",
+    "Theo dõi 3 ngày đầu dấu hiệu sinh tồn, vận động cảm giác bàn ngón chân; theo dõi xa nguy cơ hoại tử xương sên vô khuẩn (nếu đau nhiều: lấy bỏ, đóng cứng khớp)"
+   ]
+  },
+  {
+   "no": 73,
+   "title": "Phẫu thuật kết hợp xương gãy xương gót",
+   "page": 147,
+   "indications": [
+    "Gãy nội khớp di lệch",
+    "Gãy ngoại khớp: gãy lồi củ trước, gãy bong điểm bám Achille, gãy ngang sau gót kiểu mỏ vịt"
+   ],
+   "contraindications": [
+    "Phần mềm cẳng chân chưa ổn định do gãy hở, rối loạn dinh dưỡng"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa; tê tủy sống hoặc mê nội khí quản; ga-rô gốc chi bằng ga-rô hơi hoặc ga-rô chun, sát trùng Betadine vùng chi phẫu thuật",
+    "Rạch da mặt ngoài theo đường cong phía sau mắt cá ngoài từ trên cổ chân đến bàn chân giữa",
+    "Sắp xếp các mảnh gãy, kiểm tra diện sên gót; cố định bằng nẹp vít dùng cho xương gót hoặc các vít xốp tự do",
+    "Làm sạch, dẫn lưu áp lực âm, bó bột cẳng bàn chân tư thế cơ năng, đóng da, tháo ga-rô",
+    "Theo dõi 3 ngày đầu dấu hiệu sinh tồn, vận động cảm giác chi thể, vết thương; sau đó theo dõi nhiễm trùng, rối loạn dinh dưỡng"
+   ]
+  },
+  {
+   "no": 74,
+   "title": "Phẫu thuật kết hợp xương chấn thương Lisfranc và bàn chân giữa",
+   "page": 149,
+   "indications": [
+    "Gãy xương thuyền có mảnh gãy trên 20% diện khớp, di lệch nhiều",
+    "Gãy xương hộp, xương chêm gãy trật khớp điều trị bảo tồn thất bại"
+   ],
+   "contraindications": [
+    "Bệnh lý toàn thân chống chỉ định phẫu thuật",
+    "Người bệnh già yếu không có khả năng đi lại"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, duỗi cẳng chân; tê tủy sống hoặc mê nội khí quản; ga-rô hơi hoặc ga-rô chun gốc chi",
+    "Tùy xương gãy mà đi đường mổ phía bên trong hoặc bên ngoài, bộc lộ vị trí gãy xương, trật khớp",
+    "Đặt lại xương khớp theo tư thế giải phẫu, cố định diện gãy bằng vít tự do hoặc kim Kirschner",
+    "Làm sạch, đóng da, bột cẳng bàn chân, tháo ga-rô",
+    "Theo dõi 3 ngày đầu dấu hiệu sinh tồn, vận động cảm giác chi thể; sau đó theo dõi nhiễm trùng, rối loạn dinh dưỡng"
+   ]
+  },
+  {
+   "no": 75,
+   "title": "Phẫu thuật kết hợp xương gãy xương đốt bàn và đốt ngón chân",
+   "page": 151,
+   "indications": [
+    "Gãy đốt bàn di lệch",
+    "Gãy hở",
+    "Gãy cả 5 xương"
+   ],
+   "contraindications": [
+    "Tình trạng phần mềm bàn chân chưa ổn định"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, duỗi cẳng chân; tê tủy sống hoặc mê nội khí quản; ga-rô gốc chi bằng ga-rô hơi hoặc ga-rô chun, sát trùng chi chấn thương",
+    "Rạch da mặt mu chân, đặt lại diện gãy",
+    "Kết hợp xương bằng kim Kirschner hoặc nẹp vít",
+    "Làm sạch, đóng da, tháo ga-rô",
+    "Theo dõi 3 ngày đầu dấu hiệu sinh tồn, vận động cảm giác chi thể; sau đó theo dõi nhiễm trùng, rối loạn dinh dưỡng"
+   ]
+  },
+  {
+   "no": 76,
+   "title": "Phẫu thuật kết hợp xương trật khớp dưới sên",
+   "page": 153,
+   "indications": [
+    "Khi đã chẩn đoán trật khớp dưới sên đều cần phẫu thuật"
+   ],
+   "contraindications": [
+    "Tình trạng phần mềm vùng cổ bàn chân không ổn định",
+    "Bệnh lý toàn thân không cho phép phẫu thuật"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, duỗi chân; tê tủy sống hoặc mê nội khí quản; ga-rô hơi hoặc ga-rô chun gốc chi",
+    "Rạch da theo đường cong phía trong sau dưới mắt cá trong khoảng 10 cm; phẫu tích tách gân chày sau, gấp dài ngón I ra trước, bó mạch chày sau và gấp chung các ngón ra sau",
+    "Qua hệ thống dây chằng Delta bộc lộ khớp dưới sên, làm sạch diện khớp, đặt lại khớp (nên kiểm tra bằng C-arm nếu có)",
+    "Cố định diện khớp sên gót, sên thuyền bằng kim Kirschner; làm sạch, phục hồi hệ thống dây chằng Delta, đóng vết mổ",
+    "Bột cẳng bàn chân, tháo ga-rô; theo dõi dấu hiệu sinh tồn, vận động cảm giác chi thể, nhiễm trùng, rối loạn dinh dưỡng"
+   ]
+  },
+  {
+   "no": 77,
+   "title": "Phẫu thuật kết hợp xương gãy trật khớp cổ chân ở trẻ em",
+   "page": 155,
+   "indications": [
+    "Gãy trật khớp cổ chân có di lệch diện khớp (Salter Harris III, IV)",
+    "Gãy trật khớp cổ chân kèm tổn thương mạch máu, thần kinh chính vùng cổ chân",
+    "Gãy trật hở khớp cổ chân có di lệch xương khớp",
+    "Gãy trật khớp cổ chân có di lệch đã nắn chỉnh và điều trị bảo tồn thất bại"
+   ],
+   "contraindications": [
+    "Gãy trật khớp cổ chân không di lệch diện khớp (Salter Harris I, II)"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa; gây tê tủy sống hoặc gây mê; sát khuẩn bằng Betadine, ga-rô hơi trong mổ",
+    "Rạch da đường phía trong, ngoài hoặc phía trước khớp cổ chân tùy thương tổn cần nắn chỉnh; rạch cân và bao khớp bộc lộ vùng mặt khớp gãy di lệch",
+    "Nắn chỉnh đặt lại khớp, cố định bằng các đinh Kirschner diện khớp",
+    "Cầm máu, làm sạch khớp, đặt dẫn lưu; đóng cân và dây chằng theo lớp giải phẫu, đóng da hai lớp",
+    "Cố định bột tùy thương tổn (nẹp bột hoặc bột cẳng bàn chân rạch dọc); kháng sinh tiêm 3–5 ngày, gác chân cao, chườm lạnh 24 giờ đầu, hướng dẫn phục hồi chức năng cho bố mẹ"
+   ]
+  },
+  {
+   "no": 78,
+   "title": "Cụt chấn thương cổ và bàn chân",
+   "page": 157,
+   "indications": [
+    "Người bệnh có chấn thương gây cụt vùng cổ và bàn chân"
+   ],
+   "contraindications": [
+    "Tình trạng chi thể dập nát nhiều cần phẫu thuật cắt cụt phần chi thể cao hơn",
+    "Tình trạng toàn thân quá nặng nguy hiểm tính mạng người bệnh"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa; kháng sinh dự phòng; gây tê tủy sống hoặc gây mê",
+    "Sát khuẩn bằng Betadine, ga-rô hơi 350–400 mmHg hoặc ga-rô chun; đánh rửa làm sạch vết thương",
+    "Cắt lọc, làm sạch mỏm cụt, nhận định tổn thương; chọn cắt vùng bàn chân trước, tháo khớp vùng bàn chân giữa (Lisfranc, Chopart) hay cắt vùng bàn chân sau (Pirogoff, Boyd) tùy da, phần mềm che phủ và tình trạng cấp máu",
+    "Cầm máu và đặt dẫn lưu tùy thương tổn, đóng cân và da che phủ mỏm cụt",
+    "Theo dõi toàn thân, thiếu máu, màu sắc da vùng mỏm cụt; kháng sinh tiêm 5–7 ngày, tập phục hồi chức năng"
+   ]
+  },
+  {
+   "no": 79,
+   "title": "Phẫu thuật tổn thương gân chày trước",
+   "page": 159,
+   "indications": [
+    "Vết thương vùng bàn chân giữa, cổ chân và 1/3 dưới cẳng chân tổn thương gân chày trước"
+   ],
+   "contraindications": [
+    "Tình trạng toàn thân của người bệnh nặng không cho phép phẫu thuật",
+    "Vùng chi dưới dập nát không có khả năng bảo tồn hoặc cấp máu kém",
+    "Cứng khớp cổ chân"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa; kháng sinh dự phòng; gây tê tủy sống hoặc gây mê",
+    "Sát khuẩn bằng Betadine hoặc cồn 70°, ga-rô hơi 350–400 mmHg hoặc ga-rô chun; đánh rửa, cắt lọc, làm sạch vết thương",
+    "Rạch da theo đường đi của gân tùy vị trí đứt (nền đốt bàn ngón 1 qua mặt trước khớp cổ chân đến sát phía ngoài mào chày)",
+    "Khâu nối gân kiểu tận tận (Kessler, Kessler cải tiến hoặc Kessler–Tajima) bằng chỉ nylon đơn sợi 2/0 hoặc 3/0",
+    "Cầm máu, làm sạch, dẫn lưu nếu cần, đóng da hai lớp, nẹp bột cẳng bàn chân tư thế cơ năng; kháng sinh tiêm 5–7 ngày, tập phục hồi chức năng"
+   ]
+  },
+  {
+   "no": 80,
+   "title": "Phẫu thuật tổn thương gân duỗi dài ngón I",
+   "page": 161,
+   "indications": [
+    "Vết thương vùng bàn chân giữa, cổ chân và 1/3 dưới cẳng chân tổn thương gân duỗi dài ngón I"
+   ],
+   "contraindications": [
+    "Tình trạng toàn thân của người bệnh nặng không cho phép phẫu thuật",
+    "Vùng chi dưới dập nát không có khả năng bảo tồn hoặc cấp máu kém",
+    "Cứng khớp hoặc dập nát không có khả năng bảo tồn ngón I bàn chân"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa; kháng sinh dự phòng; gây tê tủy sống hoặc gây mê",
+    "Sát khuẩn bằng Betadine hoặc cồn 70°, ga-rô hơi 350–400 mmHg hoặc ga-rô chun; đánh rửa, cắt lọc, làm sạch vết thương",
+    "Rạch da theo đường đi của gân tùy vị trí đứt (nền đốt 2 ngón 1 qua mặt trước mu chân và khớp cổ chân đến sát phía ngoài mào chày ở 1/3 dưới cẳng chân)",
+    "Khâu nối gân kiểu tận tận (Kessler, Kessler cải tiến hoặc Kessler–Tajima) bằng chỉ nylon đơn sợi 2/0 hoặc 3/0",
+    "Cầm máu, làm sạch, dẫn lưu nếu cần, đóng da hai lớp, nẹp bột cẳng bàn chân tư thế cơ năng; kháng sinh tiêm 5–7 ngày, tập phục hồi chức năng"
+   ]
+  },
+  {
+   "no": 81,
+   "title": "Phẫu thuật tổn thương gân cơ mác bên",
+   "page": 163,
+   "indications": [
+    "Vết thương có tổn thương gân vùng mặt ngoài bàn chân sau, cổ chân và 1/3 dưới cẳng chân"
+   ],
+   "contraindications": [
+    "Tình trạng toàn thân của người bệnh nặng không cho phép phẫu thuật",
+    "Vùng chi dưới dập nát không có khả năng bảo tồn hoặc cấp máu kém",
+    "Cứng khớp cổ chân"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa; kháng sinh dự phòng; gây tê tủy sống hoặc gây mê",
+    "Sát khuẩn bằng Betadine hoặc cồn 70°, ga-rô hơi 350–400 mmHg hoặc ga-rô chun; đánh rửa, cắt lọc, làm sạch vết thương",
+    "Rạch da theo đường đi của gân tùy vị trí đứt (nền đốt bàn ngón 5 qua mặt ngoài khớp cổ chân đến sát phía sau mắt cá ngoài và xương mác)",
+    "Khâu nối gân kiểu tận tận (Kessler, Kessler cải tiến hoặc Kessler–Tajima) bằng chỉ nylon đơn sợi 2/0 hoặc 3/0",
+    "Cầm máu, làm sạch, dẫn lưu nếu cần, đóng da hai lớp, nẹp bột cẳng bàn chân tư thế cơ năng; kháng sinh tiêm 5–7 ngày, tập phục hồi chức năng"
+   ]
+  },
+  {
+   "no": 82,
+   "title": "Phẫu thuật tổn thương gân gấp dài ngón I",
+   "page": 167,
+   "indications": [
+    "Vết thương có tổn thương gân vùng gan chân, cổ chân đoạn ống gót và mặt sau cẳng chân"
+   ],
+   "contraindications": [
+    "Tình trạng toàn thân của người bệnh nặng không cho phép phẫu thuật",
+    "Vùng chi dưới dập nát không có khả năng bảo tồn hoặc cấp máu kém",
+    "Cứng khớp hoặc dập nát không có khả năng bảo tồn ngón I bàn chân"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa; kháng sinh dự phòng; gây tê tủy sống hoặc gây mê",
+    "Sát khuẩn bằng Betadine hoặc cồn 70°, ga-rô hơi 350–400 mmHg hoặc ga-rô chun; đánh rửa, cắt lọc, làm sạch vết thương",
+    "Rạch da theo đường đi của gân tùy vị trí đứt (nền đốt 2 ngón I mặt gan chân, dọc mặt gan chân đốt bàn ngón I vào ống gót vùng mặt trong cổ chân đến sát sau mắt cá trong và mặt sau cẳng chân)",
+    "Khâu nối gân kiểu tận tận (Kessler, Kessler cải tiến hoặc Kessler–Tajima) bằng chỉ nylon đơn sợi 2/0 hoặc 3/0",
+    "Cầm máu, làm sạch, dẫn lưu nếu cần, đóng da hai lớp, nẹp bột cẳng bàn chân tư thế cơ năng; kháng sinh tiêm 5–7 ngày, tập phục hồi chức năng"
+   ]
+  },
+  {
+   "no": 83,
+   "title": "Phẫu thuật tổn thương gân cơ chày sau",
+   "page": 165,
+   "indications": [
+    "Vết thương có tổn thương gân vùng bàn chân sau mặt gan chân, cổ chân đoạn ống gót và mặt sau cẳng chân"
+   ],
+   "contraindications": [
+    "Tình trạng toàn thân của người bệnh nặng không cho phép phẫu thuật",
+    "Vùng chi dưới dập nát không có khả năng bảo tồn hoặc cấp máu kém",
+    "Cứng khớp cổ chân"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa; kháng sinh dự phòng; gây tê tủy sống hoặc gây mê",
+    "Sát khuẩn bằng Betadine hoặc cồn 70°, ga-rô hơi 350–400 mmHg hoặc ga-rô chun; đánh rửa, cắt lọc, làm sạch vết thương",
+    "Rạch da theo đường đi của gân tùy vị trí đứt (nền đốt bàn ngón I mặt gan chân, đi vào ống gót vùng mặt trong khớp cổ chân đến sát phía sau mắt cá trong và mặt sau cẳng chân)",
+    "Khâu nối gân kiểu tận tận (Kessler, Kessler cải tiến hoặc Kessler–Tajima) bằng chỉ nylon đơn sợi 2/0 hoặc 3/0",
+    "Cầm máu, làm sạch, dẫn lưu nếu cần, đóng da hai lớp, nẹp bột cẳng bàn chân tư thế cơ năng; kháng sinh tiêm 5–7 ngày, tập phục hồi chức năng"
+   ]
+  },
+  {
+   "no": 84,
+   "title": "Phẫu thuật thay khớp gối toàn bộ",
+   "page": 169,
+   "indications": [
+    "Viêm khớp, thoái hóa khớp gây đau nhiều khớp gối khi vận động ảnh hưởng đến sinh hoạt và đã điều trị nội khoa thất bại",
+    "Bệnh lý hoại tử vô khuẩn xương khớp gây hỏng sụn khớp dẫn đến đau và mất chức năng khớp gối",
+    "Thoái hóa khớp gối hoặc biến dạng khớp sau chấn thương khi hệ thống duỗi gối còn tốt"
+   ],
+   "contraindications": [
+    "Nhiễm trùng đang tiến triển",
+    "Mất chức năng hệ thống duỗi gối",
+    "Cấp máu cho vùng gối và chi dưới kém"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa; kháng sinh dự phòng; gây tê tủy sống hoặc gây mê; sát khuẩn Betadine, ga-rô hơi 350–400 mmHg",
+    "Rạch da đường giữa gối, rạch cân và gân bánh chè theo đường trong để vào khớp gối; giải phóng và cân bằng phần mềm đặc biệt phía trong và ngoài khớp",
+    "Lắp hệ thống định vị và cắt diện khớp mâm chày; xác định điểm vào ống tủy xương đùi, cắt diện khớp mặt dưới lồi cầu đùi, đặt bộ định vị cắt diện xương lồi cầu đùi phía trước và sau",
+    "Lắp bộ khớp thử kiểm tra độ vững và trục chi, đặt khớp nhân tạo cố định vào lồi cầu đùi và mâm chày; có thể thay diện khớp bánh chè hoặc không",
+    "Cầm máu, làm sạch khớp, dẫn lưu, đóng cân và dây chằng, đóng da hai lớp; kháng sinh 5–7 ngày, chống đông sau mổ; chuẩn bị hồi sức trước khi dùng xi măng (tai biến do xi măng)"
+   ]
+  },
+  {
+   "no": 85,
+   "title": "Phẫu thuật thay khớp gối bán phần",
+   "page": 172,
+   "indications": [
+    "Viêm khớp, thoái hóa khớp gây đau nhiều một trong ba phần chính của khớp gối khi vận động ảnh hưởng sinh hoạt và đã điều trị nội khoa thất bại",
+    "Bệnh lý hoại tử vô khuẩn xương khớp gây hỏng một phần sụn khớp dẫn đến đau và mất chức năng khớp gối",
+    "Thoái hóa khớp gối hoặc biến dạng một trong ba phần chính của khớp sau chấn thương khi hệ thống duỗi gối còn tốt"
+   ],
+   "contraindications": [
+    "Nhiễm trùng đang tiến triển",
+    "Hạn chế vận động gối: hạn chế duỗi trên 15°, biên độ vận động khớp dưới 90°",
+    "Biến dạng trục chi trên 10° với khớp gối vẹo trong và trên 5° với khớp vẹo ngoài",
+    "Hỏng hoặc mất sụn khớp ở hai trong ba phần chính của khớp gối",
+    "Cấp máu cho vùng gối và chi dưới kém"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa; kháng sinh dự phòng; gây tê tủy sống hoặc gây mê; sát khuẩn Betadine, ga-rô hơi 350–400 mmHg",
+    "Rạch da đường bên trong khớp gối (khoang trong), bên ngoài (khoang ngoài) hoặc đường giữa (bánh chè – lồi cầu đùi); rạch cân và dây chằng bánh chè vào khớp gối",
+    "Giải phóng và cân bằng phần mềm khớp; lắp hệ thống định vị và cắt diện khớp mâm chày, lồi cầu đùi hoặc xương bánh chè tùy tổn thương; lắp khớp thử kiểm tra độ vững và trục chi",
+    "Đặt khớp nhân tạo, cố định vào hệ thống xương; cầm máu, làm sạch khớp, đặt dẫn lưu",
+    "Đóng cân và dây chằng, đóng da hai lớp; kháng sinh 5–7 ngày, chống đông sau mổ; chuẩn bị hồi sức trước khi dùng xi măng"
+   ]
+  },
+  {
+   "no": 86,
+   "title": "Phẫu thuật tạo hình điều trị cứng gối sau chấn thương",
+   "page": 175,
+   "indications": [
+    "Người bệnh có biên độ gấp gối dưới 100°",
+    "Tập phục hồi chức năng thất bại"
+   ],
+   "contraindications": [
+    "Nhiễm trùng đang tiến triển",
+    "Cấp máu cho vùng gối và chi dưới kém"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa; kháng sinh dự phòng; gây tê tủy sống hoặc gây mê; sát khuẩn bằng Betadine",
+    "Rạch da từ dưới mấu chuyển lớn đến cực trên bánh chè, đường mổ tùy vùng sẹo và xơ dính cũ; rạch cân căng mạc đùi dọc theo đường mổ",
+    "Tách khối dọc chỗ bám cơ rộng giữa và cơ rộng ngoài; giải phóng gân tứ đầu, xương bánh chè và mặt trước lồi cầu đùi",
+    "Gấp gối và giải phóng chỗ bám của khối cơ rộng giữa và rộng ngoài hoặc tạo hình kéo dài gân cơ thẳng đùi nếu cần",
+    "Cầm máu, đặt dẫn lưu, khâu da; nẹp bột gối gấp 90°, tập gấp gối thụ động từ ngày thứ 2; kháng sinh 5–7 ngày; sau 3 tháng chưa gấp được 90° thì tập gấp gối có gây mê hoặc tê tủy sống"
+   ]
+  },
+  {
+   "no": 87,
+   "title": "Rút đinh/tháo phương tiện kết hợp xương",
+   "page": 183,
+   "indications": [
+    "Phương tiện kết hợp xương tạm thời (như kim Kirschner hay phương tiện cố định ngoài)",
+    "Phương tiện kết hợp xương có nguy cơ ăn mòn, phản ứng dị ứng, tiêu xương",
+    "Các tiêu chuẩn xuất phát từ phẫu thuật: gãy phương tiện kết hợp xương, nhiễm khuẩn, hoại tử vô khuẩn, tổn thương nội khớp, viêm gân hay đứt gân",
+    "Theo nhu cầu của người bệnh không hài lòng khi có dị vật trong người"
+   ],
+   "contraindications": [
+    "Người bệnh không có nhu cầu phẫu thuật",
+    "Xương chưa liền, cal xương chưa vững chắc"
+   ],
+   "steps": [
+    "Gây tê đám rối cánh tay hoặc tủy sống, hoặc gây mê nội khí quản",
+    "Sát trùng toàn bộ chi bằng Betadine hoặc cồn 70°, ga-rô cầm máu với những vị trí có thể được",
+    "Rạch da theo đường mổ cũ, bộc lộ và tháo phương tiện kết hợp xương",
+    "Đục bỏ xương chồi, dẫn lưu",
+    "Theo dõi mạch, huyết áp, nhiệt độ, dẫn lưu, vận động cảm giác chi thể; hướng dẫn tập phục hồi chức năng; xương gãy lại thì mổ kết hợp xương"
+   ]
+  },
+  {
+   "no": 88,
+   "title": "Phẫu thuật chỉnh bàn chân khoèo",
+   "page": 178,
+   "indications": [
+    "Bàn chân khoèo không có chỉ định bó bột",
+    "Điều trị bảo tồn thất bại"
+   ],
+   "contraindications": [
+    "Bàn chân đang nhiễm trùng",
+    "Các bệnh toàn thân không đủ điều kiện phẫu thuật"
+   ],
+   "steps": [
+    "Gây tê tủy sống hoặc gây mê; sát khuẩn vùng mổ bằng Betadine hoặc cồn 70°",
+    "Can thiệp phần mềm: kéo dài gân Achille, giải phóng bao khớp chày sên và sên gót, kéo dài gân gấp ngón cái, cắt gân gấp các ngón, cắt cân gan chân, chuyển gân",
+    "Can thiệp phần xương: nạo xương xốp ở xương sên, đục hình chêm cổ xương sên, mắt cá ngoài và xương gót, nền các đốt bàn, qua khớp gót hộp và sên thuyền, đục xương chữa xoay xương chày",
+    "Cố định bằng đinh Kirschner sau đục xương và bó bột trong 4–6 tuần",
+    "Khâu lại dây chằng bao khớp, khâu vết mổ; kháng sinh tiêm 5–7 ngày, hướng dẫn phục hồi chức năng"
+   ]
+  },
+  {
+   "no": 89,
+   "title": "Phẫu thuật lấy xương chết, nạo viêm",
+   "page": 180,
+   "indications": [
+    "Viêm xương đường máu",
+    "Viêm xương sau chấn thương, thường gặp sau gãy xương hở, sau mổ kết hợp xương"
+   ],
+   "contraindications": [
+    "Người bệnh mắc các bệnh lý về rối loạn đông máu có thể gây chảy máu không cầm"
+   ],
+   "steps": [
+    "Gây tê đám rối cánh tay hoặc tủy sống, hoặc gây mê nội khí quản; sát trùng toàn bộ chi bằng Betadine hoặc cồn 70°, ga-rô cầm máu với những vị trí có thể được",
+    "Lấy bỏ tổ chức hoại tử, tháo dụng cụ kết hợp xương nếu có",
+    "Đục bỏ xương viêm, mở cửa sổ xương, bơm rửa ống tủy, lấy xương chết; tìm các đường dò để mổ lấy hết đường dò",
+    "Nếu xương không vững thì cố định bằng khung cố định ngoài hoặc bột; dẫn lưu",
+    "Theo dõi mạch, huyết áp, nhiệt độ, dẫn lưu, vận động cảm giác chi thể; điều trị theo kháng sinh đồ; xương không liền thì mổ lại khi hết nhiễm trùng, cal lệch thì mổ chỉnh trục khi hết nhiễm trùng"
+   ]
+  },
+  {
+   "no": 90,
+   "title": "Phẫu thuật đặt lại khớp, găm kim trong gãy trật cổ xương cánh tay (chưa bao gồm kim cố định)",
+   "page": 185,
+   "indications": [
+    "Bản gốc không có mục Chỉ định riêng; phần Đại cương nêu gãy cổ xương cánh tay phần lớn điều trị bảo tồn, nếu kèm theo trật khớp vai thì chủ yếu điều trị phẫu thuật"
+   ],
+   "contraindications": [
+    "Người già, có bệnh mạn tính kèm theo",
+    "Điều trị bảo tồn cho kết quả tốt"
+   ],
+   "steps": [
+    "Tư thế nằm ngửa, tay dạng và đặt trên bàn con, kê gối dưới vai bên phẫu thuật; gây tê đám rối cánh tay hoặc gây mê nội khí quản",
+    "Sát trùng toàn bộ chi bằng Betadine hoặc cồn 70°",
+    "Rạch da theo đường delta ngực kéo xuống dưới theo bờ ngoài cơ nhị đầu, phẫu tích vào ổ gãy và khớp vai",
+    "Đặt lại xương, găm kim cố định; đặt lại khớp vai",
+    "Khâu phục hồi bao khớp và phần mềm theo giải phẫu; theo dõi chảy máu, nhiễm trùng, trật khớp (mổ đặt lại), khớp giả (mổ ghép xương), hoại tử chỏm (thay khớp)"
+   ]
+  }
+ ]
+}
