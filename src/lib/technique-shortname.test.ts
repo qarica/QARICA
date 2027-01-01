@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { expandName, familyKey, parseShortName, rankShortName, variantTraits } from "./technique-shortname";
+import { chapterLabel, expandName, familyKey, familySiblings, familyTokens, parseShortName, rankShortName, variantTraits, type FamilyGroup } from "./technique-shortname";
 import { readFileSync } from "node:fs";
 
 const pool = [
@@ -50,5 +50,44 @@ describe("tìm DVKT theo tên vắn tắt trong tường trình", () => {
     expect(lookup).toContain("shortNamePl1Codes(");
     expect(lookup).toContain("techniqueVariants(");
     expect(catalog).toContain("shortNamePl1Codes(");
+  });
+});
+
+describe("DVKT dễ nhầm: họ gần và trùng tên khác chương", () => {
+  const cat = [
+    { code: "27.187", name: "Phẫu thuật nội soi cắt ruột thừa", group: "27. PHẪU THUẬT NỘI SOI" },
+    { code: "3.4071", name: "Phẫu thuật nội soi cắt ruột thừa", group: "03. NHI KHOA" },
+    { code: "10.506", name: "Cắt ruột thừa đơn thuần", group: "10. NGOẠI KHOA" },
+    { code: "27.188", name: "Phẫu thuật nội soi cắt ruột thừa + rửa bụng", group: "27. PHẪU THUẬT NỘI SOI" },
+    { code: "10.507", name: "Cắt ruột thừa, lau rửa ổ bụng", group: "10. NGOẠI KHOA" },
+    { code: "3.3327", name: "Phẫu thuật viêm ruột thừa", group: "03. NHI KHOA" },
+    { code: "9.1299", name: "Gây mê phẫu thuật nội soi cắt ruột thừa", group: "09. GÂY MÊ HỒI SỨC" },
+  ];
+  const fams = (): FamilyGroup[] => {
+    const m = new Map<string, FamilyGroup>();
+    for (const c of cat) { const k = familyKey(c.name); if (!k) continue; const f = m.get(k) ?? { key: k, tokens: familyTokens(c.name), members: [] }; f.members.push(c); m.set(k, f); }
+    return [...m.values()];
+  };
+  it("PTNS cắt ruột thừa có bản mổ mở cắt ruột thừa đơn thuần trong danh sách dễ nhầm", () => {
+    const sib = familySiblings({ code: "27.187", name: "Phẫu thuật nội soi cắt ruột thừa" }, fams()).map((s) => s.code);
+    expect(sib.slice(0, 2).sort()).toEqual(["10.506", "3.4071"]);
+    expect(sib).toContain("27.188");
+    expect(sib).not.toContain("9.1299");
+    expect(sib).not.toContain("3.3327");
+  });
+  it("họ hơn quá 2 chữ thì không gộp", () => {
+    expect(familySiblings({ code: "27.187", name: "Phẫu thuật nội soi cắt ruột thừa" }, fams()).map((s) => s.code)).not.toContain("10.507");
+  });
+  it("ghi chương ngắn gọn", () => {
+    expect(chapterLabel("03. NHI KHOA")).toBe("Chương Nhi khoa");
+    expect(chapterLabel("27. PHẪU THUẬT NỘI SOI")).toBe("Chương Phẫu thuật nội soi");
+    expect(chapterLabel(null)).toBe("");
+  });
+  it("máy chủ ghi chương cho mã trùng tên và đánh dấu Không nội soi cho bản mổ mở", () => {
+    const src = readFileSync("src/lib/technique-shortname-server.ts", "utf8");
+    expect(src).toContain("familySiblings(");
+    expect(src).toContain("chapterLabel(");
+    expect(src).toContain('"Không nội soi"');
+    expect(readFileSync("src/app/api/bhyt-review/lookup/route.ts", "utf8")).toContain("group: t.group_name");
   });
 });

@@ -112,13 +112,52 @@ export function variantTraits(name: string, code?: string | null): string[] {
 }
 
 // Từ chỉ cách làm hoặc mức độ: bỏ đi để gom các DVKT cùng một việc làm (cùng "họ").
-const FAMILY_DROP = /\b(phau thuat|thu thuat|noi soi|ho tro|gay me|gay te|hoac|robot|vi phau|laser|mot ben|hai ben|1 ben|2 ben|gan toan phan|toan phan|ban phan|phuc tap|don gian|do (i{1,3}|iv))\b/g;
+const FAMILY_DROP = /\b(phau thuat|thu thuat|noi soi|ho tro|gay me|gay te|hoac|robot|vi phau|laser|mot ben|hai ben|1 ben|2 ben|gan toan phan|toan phan|ban phan|phuc tap|don gian|don thuan|do (i{1,3}|iv))\b/g;
 /** Khóa "họ" của DVKT: tên đã bỏ ngoặc và các từ chỉ cách làm. Rỗng nếu còn quá ngắn để so, hoặc là dịch vụ gây mê/hồi sức riêng. */
 export function familyKey(name: string): string {
   const n = normVi(expandName(String(name ?? "")).replace(/\([^()]*\)/g, " "));
-  if (/^(gay me|gay te|hoi suc|gmhs|cham te|dien cham|thuy cham)\b/.test(n)) return "";
+  if (/^(gay me|gay te|hoi suc|gmhs|an than|cham te|dien cham|thuy cham|dien nhi cham)\b/.test(n)) return "";
   const k = n.replace(FAMILY_DROP, " ").replace(/\s+/g, " ").trim();
   return k.split(" ").length >= 2 ? k : "";
+}
+
+/** Các chữ của khóa "họ", để so họ gần nhau (vd "cắt ruột thừa" với "cắt ruột thừa + rửa bụng"). */
+export function familyTokens(name: string): string[] {
+  const k = familyKey(name);
+  return k ? [...new Set(k.split(" ").filter((t) => t && !["va", "kem", "co", "cac", "cua", "cho", "hoac"].includes(t)))] : [];
+}
+
+export type FamilyGroup = { key: string; tokens: string[]; members: { code: string; name: string; group?: string | null }[] };
+/**
+ * DVKT cùng họ hoặc họ gần: cùng khóa họ trước, rồi họ mà một bên chứa đủ chữ của bên kia và chỉ hơn tối đa 2 chữ
+ * (vd PTNS cắt ruột thừa ↔ Cắt ruột thừa đơn thuần ↔ PTNS cắt ruột thừa + rửa bụng). Bỏ chính nó; tối đa `max` mục.
+ */
+export function familySiblings(item: { code: string; name: string }, families: FamilyGroup[], max = 6): { code: string; name: string; group?: string | null }[] {
+  const key = familyKey(item.name);
+  if (!key) return [];
+  const mine = familyTokens(item.name);
+  const scored: { extra: number; m: { code: string; name: string; group?: string | null } }[] = [];
+  for (const f of families) {
+    let extra: number;
+    if (f.key === key) extra = 0;
+    else {
+      const [small, big] = f.tokens.length <= mine.length ? [f.tokens, mine] : [mine, f.tokens];
+      if (small.length < 2 || big.length - small.length > 2 || !small.every((t) => big.includes(t))) continue;
+      extra = big.length - small.length;
+    }
+    for (const m of f.members) if (m.code !== item.code) scored.push({ extra, m });
+  }
+  const seen = new Set<string>();
+  return scored.sort((a, b) => a.extra - b.extra || a.m.name.length - b.m.name.length || a.m.code.localeCompare(b.m.code))
+    .filter((x) => !seen.has(x.m.code) && (seen.add(x.m.code), true)).slice(0, max).map((x) => x.m);
+}
+
+/** "03. NHI KHOA" → "Chương Nhi khoa": để phân biệt hai DVKT trùng tên ở hai chương (vd PTNS cắt ruột thừa chương Nhi và chương PTNS). */
+export function chapterLabel(group: string | null | undefined): string {
+  const t = String(group ?? "").replace(/^\s*[0-9IVXLC]+\s*[.)-]?\s*/i, "").trim();
+  if (!t) return "";
+  const low = t.toLocaleLowerCase("vi");
+  return "Chương " + low.charAt(0).toLocaleUpperCase("vi") + low.slice(1);
 }
 
 export type ShortNameCandidate = { code: string; name: string; via?: string | null };
@@ -131,7 +170,7 @@ export function rankShortName<T extends ShortNameCandidate>(q: string, pool: T[]
   for (const c of pool) {
     let s = shortNameScore(c.name, sq);
     if (s === null) continue;
-    if (!asksSupport && /^(gay me|gay te|hoi suc|gmhs|cham te|dien cham|thuy cham|dien nhi cham)\b/.test(normVi(c.name))) continue;
+    if (!asksSupport && /^(gay me|gay te|hoi suc|gmhs|an than|cham te|dien cham|thuy cham|dien nhi cham)\b/.test(normVi(c.name))) continue;
     if (c.via) s -= 0.001; // tên HIS chỉ là đường dẫn tới mục danh mục: ưu tiên tên trong danh mục khi điểm bằng nhau
     const prev = best.get(c.code);
     if (!prev || s > prev.score) best.set(c.code, { ...c, score: s });

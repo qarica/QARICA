@@ -101,7 +101,7 @@ export async function GET(request: Request) {
     const priceMin = eqPrices.length ? eqPrices[0] : (price.get(t.id) ?? null);
     const priceMax = eqPrices.length > 1 ? eqPrices[eqPrices.length - 1] : null;
     const fam = variantsOf.get(String(t.code)) ?? [];
-    const selfTraits = withOpenMark([{ code: String(t.code), name: String(t.name) }, ...fam.map((v) => ({ code: v.code, name: v.name }))])[0].traits;
+    const selfTraits = withOpenMark([{ code: String(t.code), name: String(t.name), group: t.group_name ?? null }, ...fam.map((v) => ({ code: v.code, name: v.name, group: v.group ?? null }))])[0].traits;
     techniques.push({ code: t.code, name: t.name, group_name: t.group_name, traits: selfTraits, variants: fam, matched_via: viaOf.get(String(t.code)) ?? null, price_bhyt: priceMin, price_bhyt_max: priceMax, approved: own.filter((a) => a.status === "APPROVED").map((a) => deptName.get(a.department_id) ?? "—").sort(), proposed: own.filter((a) => a.status === "PROPOSED").map((a) => deptName.get(a.department_id) ?? "—").sort(),
       ...(() => { const pc = toDvktPayView(matchDvktPayConditions([t.name, ...equivs.map((e) => e.name)], t.code)); return { pay_conditions: pc, icd_hints: icdHintsForTech([t.name, ...equivs.map((e) => e.name)], pc) }; })(),
       icd_allow: (icdOf.get(t.id)?.allow ?? []).map((r) => ({ icd: r.icd, note: r.note })), icd_deny: (icdOf.get(t.id)?.deny ?? []).map((r) => ({ icd: r.icd, note: r.note })), companions: companionsOf.get(t.id) ?? [],
