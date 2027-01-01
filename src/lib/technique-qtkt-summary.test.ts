@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import qd201 from "@/data/qtkt/qd201-2014.json";
 import qd7708 from "@/data/qtkt/qd7708-2016.json";
-import { QTKT_LINKS, QTKT_LINKS_7708, qtktKey, qtktSummariesFor } from "./technique-qtkt-summary";
+import qd4484 from "@/data/qtkt/qd4484-2016.json";
+import { QTKT_LINKS, QTKT_LINKS_4484, QTKT_LINKS_7708, qtktKey, qtktSummariesFor } from "./technique-qtkt-summary";
 import { buildPaySheet } from "./bhyt-pay-sheet";
 
 describe("Tóm tắt QTKT QĐ 201/QĐ-BYT gắn vào DVKT trong Tra cứu", () => {
@@ -117,3 +118,45 @@ describe("Tóm tắt QTKT QĐ 7708/QĐ-BYT (Phẫu thuật nội soi) gắn vào
     expect(readFileSync("src/components/pay-sheet.tsx", "utf8")).toContain('Quy trình kỹ thuật số {p.no} (QĐ {p.qd.split("/")[0]})');
   });
 });
+
+describe("Tóm tắt QTKT QĐ 4484/QĐ-BYT (Chấn thương chỉnh hình) gắn vào DVKT trong Tra cứu", () => {
+  it("mỗi quy trình có số trang, chỉ định, chống chỉ định và các bước", () => {
+    expect(qd4484.procedures.length).toBe(88);
+    for (const p of qd4484.procedures) {
+      expect(p.page, `quy trình ${p.no}`).toBeGreaterThan(5);
+      expect(p.indications.length, `quy trình ${p.no}`).toBeGreaterThan(0);
+      expect(p.steps.length, `quy trình ${p.no}`).toBeGreaterThan(2);
+    }
+  });
+
+  it("mọi số quy trình trong bảng liên kết 4484 đều có trong tài liệu", () => {
+    const nos = new Set(qd4484.procedures.map((p) => p.no));
+    for (const l of Object.values(QTKT_LINKS_4484)) {
+      expect(l.qd).toBe("4484/QĐ-BYT");
+      for (const n of l.nos) expect(nos.has(n), `quy trình ${n}`).toBe(true);
+    }
+  });
+
+  it("lấy đúng quy trình và trang của file gốc", () => {
+    const pick = (c: string) => qtktSummariesFor(c).map((x) => [x.qd, x.no, x.page]);
+    expect(pick("10.716")).toEqual([["4484/QĐ-BYT", 1, 6]]); // tháo khớp vai
+    expect(pick("10.722")).toEqual([["4484/QĐ-BYT", 4, 11]]); // trật khớp ức đòn
+    expect(pick("10.798")).toEqual([["4484/QĐ-BYT", 13, 27]]); // gãy hở độ I hai xương cẳng tay
+    expect(pick("10.743")).toEqual([["4484/QĐ-BYT", 23, 47]]); // đầu dưới xương quay (quy trình 23)
+    expect(pick("10.820")).toEqual([["4484/QĐ-BYT", 51, 107]]); // đầu dưới xương quay (quy trình 51)
+    expect(pick("10.805")).toEqual([["4484/QĐ-BYT", 41, 84]]);
+    expect(pick("10.866")).toEqual([["4484/QĐ-BYT", 71, 143]]); // Pilon
+    expect(pick("10.782")).toEqual([["4484/QĐ-BYT", 71, 143]]);
+    expect(pick("10.879")).toEqual([["4484/QĐ-BYT", 82, 167]]);
+    expect(pick("3.3901")).toEqual([["4484/QĐ-BYT", 87, 183]]); // rút đinh
+    expect(pick("10.948")).toEqual([["4484/QĐ-BYT", 90, 185]]);
+  });
+
+  it("không gắn khi tài liệu không có nội dung hoặc không cùng tên", () => {
+    expect(qtktSummariesFor("10.736")).toEqual([]); // Monteggia: thân tài liệu không có quy trình 11
+    expect(qtktSummariesFor("3.3679")).toEqual([]);
+    expect(qtktSummariesFor("10.796")).toEqual([]); // gãy hở độ II trên và liên lồi cầu đùi
+    expect(qtktSummariesFor("10.761")).toEqual([]); // gãy cổ xương đùi
+  });
+});
+
