@@ -30,6 +30,10 @@ describe("tường trình (XML5) so với DVKT tính tiền", () => {
     const R = new EvidenceRecorder();
     expect(runPtttReportChecks([line({})], R, mk)).toEqual([]);
   });
+  it("dịch vụ gây mê đi kèm và dòng không phải phẫu thuật, thủ thuật không bị so", () => {
+    expect(run([line({ item_name: "Gây mê phẫu thuật nội soi cắt ruột thừa", surgery_text: "Mổ mở cắt RT" })])).toEqual([]);
+    expect(run([line({ group_code: "1", item_name: "Siêu âm ổ bụng", surgery_text: "Mổ mở cắt RT" })])).toEqual([]);
+  });
   it("mở rộng chữ viết tắt trong mô tả tự do", () => {
     expect(expandFreeText("ptns cắt RT").plain.join(" ")).toBe("phau thuat noi soi cat ruot thua");
     expect(nameCoverage("Phẫu thuật KHX gãy cổ xương đùi", expandFreeText("KHX cổ xương đùi")).ratio).toBeGreaterThanOrEqual(0.8);
