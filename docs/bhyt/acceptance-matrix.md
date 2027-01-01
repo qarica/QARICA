@@ -476,6 +476,7 @@ Mốc rà soát [3e75bb95](https://github.com/qarica/QARICA/commit/3e75bb95b73b6
 | PRICE_ABOVE_NQ | Đơn giá vượt giá NQ | — | Đối chiếu | 6 | Chờ |
 | PTTT_ENDODONTIC_NO_XRAY | Điều trị tủy răng không có phim X-quang răng | — | Đối chiếu | 1 | Chờ |
 | PTTT_MULTI_PROCEDURE_RATIO | Đối chiếu tỷ lệ thanh toán nhiều phẫu thuật/thủ thuật cùng ngày | — | Đối chiếu | 1 | Chờ |
+| PTTT_REPORT_MISMATCH | Tường trình phẫu thuật (XML5) chưa khớp DVKT tính tiền hoặc phương pháp vô cảm | — | Đối chiếu | 1 | Chờ |
 | REFERRAL_ONE_YEAR_CONDITION_CHECK | Phiếu chuyển cơ sở KCB giá trị 1 năm không đúng bệnh/điều kiện | — | Đối chiếu | 1 | Chờ |
 | REF_CARD_MULTI_PER_PATIENT | Một người bệnh dùng nhiều thẻ BHYT trong cùng thời gian | — | Đối chiếu | 1 | Chờ |
 | REF_CARD_OUTSIDE_VALIDITY | Ngày khám nằm ngoài thời hạn giá trị thẻ BHYT | — | Đối chiếu | 1 | Chờ |
