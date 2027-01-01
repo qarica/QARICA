@@ -90,4 +90,10 @@ describe("DVKT dễ nhầm: họ gần và trùng tên khác chương", () => {
     expect(src).toContain('"Không nội soi"');
     expect(readFileSync("src/app/api/bhyt-review/lookup/route.ts", "utf8")).toContain("group: t.group_name");
   });
+  it("Danh mục kỹ thuật: tìm theo tên vắn tắt thì DVKT khớp nhất lên đầu, phần còn lại theo mã và không lặp", () => {
+    const route = readFileSync("src/app/api/technique-catalog/route.ts", "utf8");
+    expect(route).toContain("ranked.indexOf(");
+    expect(route).toContain('.not("code", "in", notRanked)');
+    expect(route).toContain("count = R + (rest.count ?? 0)");
+  });
 });

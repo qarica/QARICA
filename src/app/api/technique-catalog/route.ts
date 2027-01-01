@@ -21,17 +21,40 @@ export async function GET(request: Request) {
   const group = clean(sp.get("group"));
   const tt23 = clean(sp.get("tt23_status"));
   const cls = clean(sp.get("class"));
-  let query = ctx.admin.from("technique_catalog_items").select(TECHNIQUE_ITEM_SELECT, { count: "exact" }).eq("organization_id", ctx.organizationId);
   // Mã đầy đủ / mã HIS và tên vắn tắt như tường trình ("PTNS cắt RT") đều đổi ra mã trong danh mục.
-  const viaCodes = q ? [...new Set([...(await pl1CodesForQuery(ctx.admin, ctx.organizationId, q)), ...(await shortNamePl1Codes(ctx.admin, ctx.organizationId, q, 20)).map((h) => h.code)])] : [];
-  const inCodes = viaCodes.filter((c) => /^[\w.\-]+$/.test(c)).map((c) => `"${c}"`).join(",");
-  if (q) query = query.or(`code.ilike.${like(q)},name.ilike.${like(q)},tt23_code.ilike.${like(q)}${inCodes ? `,code.in.(${inCodes})` : ""}`);
-  if (group) query = query.eq("group_name", group);
-  if (tt23 && (TT23_STATUSES as readonly string[]).includes(tt23)) query = query.eq("tt23_status", tt23);
-  if (cls === TECHNIQUE_CLASS_NONE) query = query.is("technique_class", null);
-  else if ((TECHNIQUE_CLASSES as readonly string[]).includes(cls)) query = query.eq("technique_class", cls);
-  if (sp.get("active") !== "all") query = query.eq("is_active", true);
-  const { data, error, count } = await query.order("code", { ascending: true }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+  const shortHits = q ? (await shortNamePl1Codes(ctx.admin, ctx.organizationId, q, 20)).map((h) => h.code) : [];
+  const viaCodes = q ? [...new Set([...(await pl1CodesForQuery(ctx.admin, ctx.organizationId, q)), ...shortHits])] : [];
+  const safe = (c: string) => /^[\w.\-]+$/.test(c);
+  const inCodes = viaCodes.filter(safe).map((c) => `"${c}"`).join(",");
+  const filtered = () => {
+    let query = ctx.admin.from("technique_catalog_items").select(TECHNIQUE_ITEM_SELECT, { count: "exact" }).eq("organization_id", ctx.organizationId);
+    if (group) query = query.eq("group_name", group);
+    if (tt23 && (TT23_STATUSES as readonly string[]).includes(tt23)) query = query.eq("tt23_status", tt23);
+    if (cls === TECHNIQUE_CLASS_NONE) query = query.is("technique_class", null);
+    else if ((TECHNIQUE_CLASSES as readonly string[]).includes(cls)) query = query.eq("technique_class", cls);
+    if (sp.get("active") !== "all") query = query.eq("is_active", true);
+    return query;
+  };
+  const matchAll = (query: ReturnType<typeof filtered>) => q ? query.or(`code.ilike.${like(q)},name.ilike.${like(q)},tt23_code.ilike.${like(q)}${inCodes ? `,code.in.(${inCodes})` : ""}`) : query;
+  // Tìm theo tên vắn tắt: DVKT khớp nhất lên đầu theo thứ tự xếp hạng, phần còn lại theo mã như cũ.
+  const ranked = shortHits.filter(safe);
+  let data: any[] | null, error: { message: string } | null, count: number | null;
+  if (ranked.length) {
+    const top = await filtered().in("code", ranked);
+    const topRows = ((top.data ?? []) as any[]).sort((a, b) => ranked.indexOf(String(a.code)) - ranked.indexOf(String(b.code)));
+    const R = topRows.length, from = (page - 1) * PAGE_SIZE;
+    const topSlice = topRows.slice(from, from + PAGE_SIZE);
+    const restFrom = Math.max(0, from - R), need = PAGE_SIZE - topSlice.length;
+    const notRanked = `(${ranked.map((c) => `"${c}"`).join(",")})`;
+    // need luôn > 0 khi R < PAGE_SIZE (R tối đa 20); vẫn gọi để lấy tổng số dòng còn lại.
+    const rest = await matchAll(filtered()).not("code", "in", notRanked).order("code", { ascending: true }).range(restFrom, restFrom + Math.max(need, 1) - 1);
+    error = top.error ?? rest.error;
+    data = [...topSlice, ...(need > 0 ? (rest.data ?? []) : [])];
+    count = R + (rest.count ?? 0);
+  } else {
+    const res = await matchAll(filtered()).order("code", { ascending: true }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+    data = res.data; error = res.error; count = res.count;
+  }
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   const ids = (data ?? []).map((i: any) => i.id);
   const approvalsRes = ids.length ? await ctx.admin.from("technique_department_approvals").select(TECHNIQUE_APPROVAL_SELECT).in("technique_id", ids) : { data: [] as any[] };
