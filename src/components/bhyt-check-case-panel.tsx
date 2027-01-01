@@ -109,7 +109,7 @@ export function BhytCheckCasePanel({ departments }: { departments: Dept[] }) {
     <section className="panel">
       <div className="panel-head"><h2>Kiểm điều kiện thanh toán BHYT</h2></div>
       <div className="panel-body bhyt-case">
-        <p className="scope-note">Gõ tên hoặc mã dịch vụ kỹ thuật, thuốc, vật tư, kể cả tên vắn tắt bác sĩ ghi trong tường trình (ví dụ "PTNS cắt RT", "mổ KHX cổ xương đùi"): mỗi DVKT ghi điểm nhận biết và các DVKT dễ nhầm, mỗi mục hiện ngay điều kiện để BHYT thanh toán. Nhập thêm ICD (và khoa nếu có) rồi bấm <strong>Kiểm ca này</strong> để biết ca có được thanh toán không, thiếu gì và cần làm gì. Dùng <strong>cùng bộ quy tắc với Rà soát</strong>; kết quả chỉ để cảnh báo, không ghi vào sổ.</p>
+        <p className="scope-note">Gõ tên hoặc mã dịch vụ kỹ thuật, thuốc, vật tư, kể cả tên vắn tắt bác sĩ ghi trong tường trình (ví dụ “PTNS cắt RT”, “mổ KHX cổ xương đùi”): mỗi DVKT ghi điểm nhận biết và các DVKT dễ nhầm, mỗi mục hiện ngay điều kiện để BHYT thanh toán. Nhập thêm ICD (và khoa nếu có) rồi bấm <strong>Kiểm ca này</strong> để biết ca có được thanh toán không, thiếu gì và cần làm gì. Dùng <strong>cùng bộ quy tắc với Rà soát</strong>; kết quả chỉ để cảnh báo, không ghi vào sổ.</p>
 
         <h3>1. Dịch vụ, thuốc, vật tư</h3>
         <label className="search-box"><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Gõ mã, tên, hoặc tên vắn tắt như tường trình (vd PTNS cắt RT)…" aria-label="Tìm dịch vụ, thuốc, vật tư" /></label>
