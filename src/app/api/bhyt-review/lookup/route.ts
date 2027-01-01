@@ -13,6 +13,7 @@ import { toDvktPayView } from "@/lib/bhyt-pay-conditions-meta";
 import { attachDrugIcd } from "@/lib/bhyt-drug-catalog-server";
 import { icdHintsForDrug, icdHintsForTech } from "@/lib/bhyt-icd-guidance";
 import { pl1CodesForQuery } from "@/lib/technique-code-search-server";
+import { shortNamePl1Codes, techniqueVariants, withOpenMark } from "@/lib/technique-shortname-server";
 
 // Tra cứu nhanh, CHỈ ĐỌC (bhyt_review.view): không ghi dữ liệu nghiệp vụ nào. Một ô tìm duy nhất, tìm đồng thời trong
 // danh mục kỹ thuật (khoa nào được duyệt), quy tắc ICD và các ca đã ghi trong sổ.
@@ -41,10 +42,17 @@ export async function GET(request: Request) {
   const techniques: any[] = [];
   // Gõ mã đầy đủ (mã tương đương 02.0085.1778 hoặc mã HIS) cũng ra kỹ thuật: danh mục chỉ lưu mã PL1 (2.85).
   const viaCodes = await pl1CodesForQuery(ctx.admin, org, q);
-  if (viaCodes.length) {
-    const { data: extra } = await ctx.admin.from("technique_catalog_items").select("id,code,name,group_name").eq("organization_id", org).eq("is_active", true).in("code", viaCodes).order("code").limit(8);
+  // Tên vắn tắt như tường trình ("PTNS cắt RT", "mổ KHX cổ xương đùi"): so cả tên danh mục và tên dịch vụ trên HIS, đã mở rộng chữ viết tắt.
+  const shortHits = await shortNamePl1Codes(ctx.admin, org, q, 8);
+  const viaOf = new Map(shortHits.filter((h) => h.via).map((h) => [h.code, h.via as string] as [string, string]));
+  const extraCodes = [...new Set([...viaCodes, ...shortHits.map((h) => h.code)])];
+  if (extraCodes.length) {
+    const { data: extra } = await ctx.admin.from("technique_catalog_items").select("id,code,name,group_name").eq("organization_id", org).eq("is_active", true).in("code", extraCodes).limit(20);
+    const rank = new Map(extraCodes.map((c, i) => [c, i] as [string, number]));
+    const sortedExtra = ((extra ?? []) as any[]).sort((a, b) => (rank.get(String(a.code)) ?? 99) - (rank.get(String(b.code)) ?? 99));
     const have = new Set(((techRes.data ?? []) as any[]).map((t) => t.id));
-    (techRes as { data: any[] | null }).data = [...((extra ?? []) as any[]).filter((t) => !have.has(t.id)), ...((techRes.data ?? []) as any[])].slice(0, 8);
+    // Mã gõ đúng và khớp tên vắn tắt xếp trước; kết quả tìm chữ liền mạch xếp sau.
+    (techRes as { data: any[] | null }).data = [...sortedExtra.filter((t) => !have.has(t.id)), ...((techRes.data ?? []) as any[])].slice(0, 8);
   }
   const techIds = ((techRes.data ?? []) as any[]).map((t) => t.id);
   const approvals = techIds.length ? await ctx.admin.from("technique_department_approvals").select("technique_id,department_id,status").eq("organization_id", org).in("technique_id", techIds).in("status", ["APPROVED", "PROPOSED"]) : { data: [] as any[] };
@@ -80,6 +88,8 @@ export async function GET(request: Request) {
   const techList = (techRes.data ?? []) as any[];
   const icdOf = await loadTechniqueIcd(ctx.admin, org, techList.map((t) => ({ key: t.id, codes: (equivOf.get(String(t.code)) ?? []).map((e) => e.code), names: [String(t.name), ...(equivOf.get(String(t.code)) ?? []).map((e) => e.name ?? "")] })), new Map(techList.map((t) => [t.id, String(t.code)])));
   const companionsOf = await loadCompanionVtyt(ctx.admin, org, techList.map((t) => ({ key: t.id, codes: [String(t.code), ...(equivOf.get(String(t.code)) ?? []).map((e) => e.code)] })), vnToday());
+  // DVKT gần giống (cùng việc làm, khác cách làm/mức độ) để người nhập tính tiền thấy chỗ dễ nhầm trước khi chọn.
+  const variantsOf = await techniqueVariants(ctx.admin, org, ((techRes.data ?? []) as any[]).map((t) => ({ code: String(t.code), name: String(t.name) })));
   for (const t of (techRes.data ?? []) as any[]) {
     const own = ((approvals.data ?? []) as any[]).filter((a) => a.technique_id === t.id);
     const equivs = (equivOf.get(String(t.code)) ?? []).map((e) => ({ ...e, price_bhyt: eqPriceOf.get(e.code) ?? null, needs_device: requiredSet.has(e.code) }));
@@ -90,7 +100,9 @@ export async function GET(request: Request) {
     const eqPrices = [...new Set(equivs.map((e) => e.price_bhyt).filter((v): v is number => v !== null))].sort((a, b) => a - b);
     const priceMin = eqPrices.length ? eqPrices[0] : (price.get(t.id) ?? null);
     const priceMax = eqPrices.length > 1 ? eqPrices[eqPrices.length - 1] : null;
-    techniques.push({ code: t.code, name: t.name, group_name: t.group_name, price_bhyt: priceMin, price_bhyt_max: priceMax, approved: own.filter((a) => a.status === "APPROVED").map((a) => deptName.get(a.department_id) ?? "—").sort(), proposed: own.filter((a) => a.status === "PROPOSED").map((a) => deptName.get(a.department_id) ?? "—").sort(),
+    const fam = variantsOf.get(String(t.code)) ?? [];
+    const selfTraits = withOpenMark([{ code: String(t.code), name: String(t.name) }, ...fam.map((v) => ({ code: v.code, name: v.name }))])[0].traits;
+    techniques.push({ code: t.code, name: t.name, group_name: t.group_name, traits: selfTraits, variants: fam, matched_via: viaOf.get(String(t.code)) ?? null, price_bhyt: priceMin, price_bhyt_max: priceMax, approved: own.filter((a) => a.status === "APPROVED").map((a) => deptName.get(a.department_id) ?? "—").sort(), proposed: own.filter((a) => a.status === "PROPOSED").map((a) => deptName.get(a.department_id) ?? "—").sort(),
       ...(() => { const pc = toDvktPayView(matchDvktPayConditions([t.name, ...equivs.map((e) => e.name)], t.code)); return { pay_conditions: pc, icd_hints: icdHintsForTech([t.name, ...equivs.map((e) => e.name)], pc) }; })(),
       icd_allow: (icdOf.get(t.id)?.allow ?? []).map((r) => ({ icd: r.icd, note: r.note })), icd_deny: (icdOf.get(t.id)?.deny ?? []).map((r) => ({ icd: r.icd, note: r.note })), companions: companionsOf.get(t.id) ?? [],
       conditions: { dm3: dm3Match(t.name), robot: isRobotSurgery(t.name), equivs, icd_allow: ruleRows.filter((r) => r.rule_type === "ALLOW").length, icd_deny: ruleRows.filter((r) => r.rule_type === "DENY").length, credentials } });
