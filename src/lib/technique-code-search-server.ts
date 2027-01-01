@@ -7,7 +7,8 @@ type Admin = ReturnType<typeof createAdminClient>;
  *  (ví dụ 02.0085.1778 → 2.85), hoặc mã HIS của bệnh viện. Danh mục chỉ lưu mã PL1 nên tìm thẳng mã đầy đủ không ra. */
 export async function pl1CodesForQuery(admin: Admin, organizationId: string, q: string): Promise<string[]> {
   const term = q.trim();
-  if (term.length < 3 || !/\d/.test(term) || /\s/.test(term)) return [];
+  // Chỉ xét chuỗi trông như mã: không có khoảng trắng và có chữ số hoặc dấu -, _, . (mã HIS như DO-ECG không có số).
+  if (term.length < 3 || /\s/.test(term) || !/[\d._-]/.test(term)) return [];
   const needle = `%${term.replace(/[%_\\,()]/g, " ").trim()}%`;
   const [shared, his] = await Promise.all([
     admin.from("technique_shared_codes").select("pl1_code").or(`ma_dich_vu.ilike.${needle},equiv_code.ilike.${needle}`).limit(40),
