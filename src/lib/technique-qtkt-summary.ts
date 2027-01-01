@@ -47,6 +47,8 @@ export const QTKT_LINKS: Record<string, { qd: string; nos: number[] }> = {
 // Mã PL1 → quy trình trong QĐ 7708/QĐ-BYT (30/12/2016, Hướng dẫn QTKT Phẫu thuật nội soi). Chỉ các mã mà dữ liệu liên kết
 // của bệnh viện ghi căn cứ QĐ 7708 và tên DVKT trùng tên quy trình. Cắt bỏ "có/không nạo vét hạch" là hai quy trình khác nhau.
 // Mã cũng có quy trình cùng tên trong QĐ 201 (27.193, 27.199, 27.201, 27.215) thì hiện cả hai quyết định.
+// Không gắn: 27.468 (gân tứ đầu, QĐ 7708 không có quy trình) và 27.469 (tái tạo lại, quy trình 34 là tái tạo lần đầu);
+// phụ khoa (27.413, 27.414, 27.418, 20.99) vì QĐ 7708 không có quy trình cùng tên.
 export const QTKT_LINKS_7708: Record<string, { qd: string; nos: number[] }> = Object.fromEntries(
   (
     [
@@ -73,6 +75,73 @@ export const QTKT_LINKS_7708: Record<string, { qd: string; nos: number[] }> = Ob
       ["27.273", 153], // cắt túi mật
       ["3.4021", 153],
       ["27.298", 154], // cắt lách
+      // Tiết niệu
+      ["27.356", 72], // ổ bụng lấy sỏi bể thận
+      ["27.357", 73], // sau phúc mạc lấy sỏi bể thận
+      ["27.360", 74], // cắt thận và niệu quản do u đường bài xuất
+      ["27.361", 75], // hẹp bể thận niệu quản (nội soi trong)
+      ["27.363", 76], // tạo hình khúc nối niệu quản – bể thận
+      ["27.377", 79], // nội soi xẻ sa lồi lỗ niệu quản
+      ["27.385", 81], // nội soi bàng quang cắt u
+      ["27.386", 82], // cắt u bàng quang tái phát qua nội soi
+      ["27.389", 83], // nội soi xẻ cổ bàng quang điều trị xơ cứng cổ bàng quang
+      ["27.404", 85], // hạ tinh hoàn ẩn
+      ["27.406", 86], // thắt tĩnh mạch tinh
+      ["27.349", 87], // cắt chỏm nang thận sau phúc mạc
+      ["27.347", 88], // cắt chỏm nang thận qua phúc mạc
+      ["27.348", 89], // cắt nang thận qua phúc mạc
+      ["27.350", 90], // cắt nang thận sau phúc mạc
+      ["27.384", 91], // nội soi cắt polyp cổ bàng quang
+      ["27.339", 92], // cắt thận phụ
+      ["27.341", 93], // cắt u thận
+      ["27.343", 94], // cắt thận tận gốc
+      ["27.344", 95], // cắt thận đơn giản
+      ["27.391", 98], // nội soi bàng quang tán sỏi
+      ["27.392", 99], // khâu lỗ thủng bàng quang
+      ["27.408", 100], // nội soi tán sỏi niệu đạo
+      ["27.409", 101], // nội soi cắt u niệu đạo, van niệu đạo
+      // Khớp gối
+      ["27.466", 29], // tái tạo dây chằng chéo trước bằng gân bánh chè tự thân
+      ["27.471", 31], // tái tạo dây chằng chéo trước bằng kỹ thuật 2 bó
+      ["27.474", 32], // tái tạo dây chằng chéo trước bằng gân bánh chè đồng loại một bó
+      ["27.475", 33], // tái tạo dây chằng chéo trước bằng gân bánh chè đồng loại hai bó
+      ["27.476", 48], // tái tạo dây chằng chéo trước bằng gân Achille đồng loại một bó
+      ["27.477", 49], // tái tạo dây chằng chéo trước bằng gân Achille đồng loại hai bó
+      ["27.478", 35], // tái tạo đồng thời nhiều dây chằng (chéo trước, chéo sau) bằng gân đồng loại
+      ["27.460", 39], // cắt bao hoạt mạc viêm khớp gối
+      ["27.461", 41], // nội soi điều trị rách sụn chêm
+      ["27.462", 44], // khâu sụn chêm
+      ["27.463", 40], // cắt lọc sụn khớp gối
+      ["27.464", 45], // khoan kích thích tủy
+      // Tiêu hóa, gan mật, ổ bụng
+      ["27.158", 109], // cắt toàn bộ dạ dày nội soi và cắt lách
+      ["27.156", 113], // cắt 3/4 dạ dày nội soi
+      ["27.177", 114], // gỡ dính ruột
+      ["27.178", 115], // cắt dây chằng
+      ["27.195", 116], // cắt đại tràng phải mở rộng
+      ["27.196", 117], // cắt đại tràng phải mở rộng, nạo vét hạch
+      ["27.194", 119], // cắt đại tràng phải, nạo vét hạch
+      ["27.198", 120], // cắt đoạn đại tràng ngang, nạo vét hạch
+      ["27.197", 121], // cắt đoạn đại tràng ngang không nạo vét hạch
+      ["27.204", 123], // cắt toàn bộ đại tràng, nạo vét hạch
+      ["27.233", 132], // cắt đoạn đại tràng xích ma trực tràng điều trị sa trực tràng
+      ["27.234", 133], // điều trị sa trực tràng bằng nội soi
+      ["27.235", 134], // điều trị sa trực tràng bằng nội soi sử dụng mesh
+      ["27.172", 145], // khâu thủng ruột non
+      ["27.181", 146], // mở ruột non lấy dị vật
+      ["27.184", 147], // cắt túi thừa Meckel
+      ["27.210", 150], // nối tắt hồi tràng – đại tràng ngang
+      ["27.212", 151], // hậu môn nhân tạo nội soi
+      ["27.299", 155], // cắt lách bán phần nội soi
+      ["27.143", 163], // khâu thủng dạ dày + nối dạ dày hỗng tràng
+      ["27.152", 164], // nối dạ dày hỗng tràng
+      ["27.154", 165], // cắt dạ dày không điển hình
+      ["27.179", 167], // mở hỗng tràng ra da
+      ["27.180", 168], // mở hồi tràng ra da
+      ["27.183", 170], // tháo lồng ruột và cố định hồi manh tràng
+      ["20.63", 191], // nội soi ổ bụng chẩn đoán
+      ["27.304", 192], // cắt u mạc treo ruột không cắt đoạn ruột non
+      ["27.305", 193], // cắt u mạc treo ruột có cắt đoạn ruột non
     ] as const
   ).map(([code, no]) => [code, { qd: "7708/QĐ-BYT", nos: [no] }]),
 );

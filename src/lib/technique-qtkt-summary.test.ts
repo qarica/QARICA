@@ -63,7 +63,7 @@ describe("Tóm tắt QTKT QĐ 7708/QĐ-BYT (Phẫu thuật nội soi) gắn vào
     const nos = qd7708.procedures.map((p) => p.no);
     expect(new Set(nos).size).toBe(nos.length);
     for (const p of qd7708.procedures) {
-      expect(p.page, `quy trình ${p.no}`).toBeGreaterThan(400);
+      expect(p.page, `quy trình ${p.no}`).toBeGreaterThan(0);
       expect(p.indications.length).toBeGreaterThan(0);
       expect(p.contraindications.length).toBeGreaterThan(0);
       expect(p.steps.length).toBeGreaterThan(2);
@@ -93,7 +93,25 @@ describe("Tóm tắt QTKT QĐ 7708/QĐ-BYT (Phẫu thuật nội soi) gắn vào
   });
   it("mã chưa có quy trình cùng tên thì không gắn", () => {
     expect(qtktSummariesFor("27.188")).toEqual([]); // cắt ruột thừa + rửa bụng
-    expect(qtktSummariesFor("27.156")).toEqual([]); // cắt 3/4 dạ dày
+    expect(qtktSummariesFor("27.468")).toEqual([]); // tái tạo DCCT bằng gân tứ đầu: QĐ 7708 không có
+    expect(qtktSummariesFor("27.469")).toEqual([]); // tái tạo lại DCCT: quy trình 34 là tái tạo lần đầu
+    expect(qtktSummariesFor("27.413")).toEqual([]); // phụ khoa: QĐ 7708 không có quy trình cùng tên
+  });
+  it("tiết niệu, khớp gối, tiêu hóa đợt 2 lấy đúng quy trình và trang bản gốc", () => {
+    const pick = (c: string) => qtktSummariesFor(c).map((x) => [x.qd, x.no, x.page]);
+    expect(pick("27.0356.0475")).toEqual([["7708/QĐ-BYT", 72, 273]]); // lấy sỏi bể thận qua ổ bụng
+    expect(pick("27.357")).toEqual([["7708/QĐ-BYT", 73, 278]]); // sau phúc mạc: quy trình khác
+    expect(pick("27.466")).toEqual([["7708/QĐ-BYT", 29, 108]]); // DCCT gân bánh chè tự thân (Phần 1)
+    expect(pick("27.461")).toEqual([["7708/QĐ-BYT", 41, 154]]);
+    expect(pick("27.156")).toEqual([["7708/QĐ-BYT", 113, 441]]); // cắt 3/4 dạ dày
+    expect(pick("27.195")).toEqual([["7708/QĐ-BYT", 116, 454]]);
+    expect(pick("20.63")).toEqual([["7708/QĐ-BYT", 191, 730]]);
+    expect(pick("27.304").map((x) => x[1])).toEqual([192]);
+    expect(pick("27.305").map((x) => x[1])).toEqual([193]);
+  });
+  it("cắt chỏm nang và cắt nang, qua và sau phúc mạc là bốn quy trình khác nhau", () => {
+    const nos = ["27.347", "27.348", "27.349", "27.350"].map((c) => qtktSummariesFor(c)[0].no);
+    expect(nos).toEqual([88, 89, 87, 90]);
   });
   it("thẻ ghi rõ quyết định cạnh số quy trình", () => {
     expect(readFileSync("src/components/pay-sheet.tsx", "utf8")).toContain('Quy trình kỹ thuật số {p.no} (QĐ {p.qd.split("/")[0]})');
