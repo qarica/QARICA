@@ -10,7 +10,8 @@ import { VnDateInput } from "@/components/vn-date-input";
 
 type Dept = { id: string; name: string };
 type Equiv = { code: string; name: string | null; price_bhyt: number | null };
-type Tech = { code: string; name: string; group_name?: string | null; price_bhyt: number | null; pay_conditions?: DvktPayView[]; conditions?: { equivs?: Equiv[] } };
+type Variant = { code: string; name: string; traits: string[] };
+type Tech = { code: string; name: string; group_name?: string | null; price_bhyt: number | null; pay_conditions?: DvktPayView[]; conditions?: { equivs?: Equiv[] }; traits?: string[]; variants?: Variant[]; matched_via?: string | null };
 type Drug = { code: string; active: string; brands: string[]; routes: { route: string; hits: DrugPayHit[] }[]; star: boolean };
 type Found = { techniques: Tech[]; drugs?: Drug[]; vtyt?: TenderSummary[] };
 /** Một dòng của ca: dữ liệu gửi máy chủ + dữ liệu hiển thị (điều kiện riêng, lựa chọn mã/tên/đường dùng). */
@@ -108,14 +109,22 @@ export function BhytCheckCasePanel({ departments }: { departments: Dept[] }) {
     <section className="panel">
       <div className="panel-head"><h2>Kiểm điều kiện thanh toán BHYT</h2></div>
       <div className="panel-body bhyt-case">
-        <p className="scope-note">Gõ tên hoặc mã dịch vụ kỹ thuật, thuốc, vật tư: mỗi mục hiện ngay điều kiện để BHYT thanh toán. Nhập thêm ICD (và khoa nếu có) rồi bấm <strong>Kiểm ca này</strong> để biết ca có được thanh toán không, thiếu gì và cần làm gì. Dùng <strong>cùng bộ quy tắc với Rà soát</strong>; kết quả chỉ để cảnh báo, không ghi vào sổ.</p>
+        <p className="scope-note">Gõ tên hoặc mã dịch vụ kỹ thuật, thuốc, vật tư, kể cả tên vắn tắt bác sĩ ghi trong tường trình (ví dụ “PTNS cắt RT”, “mổ KHX cổ xương đùi”): mỗi DVKT ghi điểm nhận biết và các DVKT dễ nhầm, mỗi mục hiện ngay điều kiện để BHYT thanh toán. Nhập thêm ICD (và khoa nếu có) rồi bấm <strong>Kiểm ca này</strong> để biết ca có được thanh toán không, thiếu gì và cần làm gì. Dùng <strong>cùng bộ quy tắc với Rà soát</strong>; kết quả chỉ để cảnh báo, không ghi vào sổ.</p>
 
         <h3>1. Dịch vụ, thuốc, vật tư</h3>
-        <label className="search-box"><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Gõ mã hoặc tên dịch vụ kỹ thuật, thuốc, vật tư…" aria-label="Tìm dịch vụ, thuốc, vật tư" /></label>
+        <label className="search-box"><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Gõ mã, tên, hoặc tên vắn tắt như tường trình (vd PTNS cắt RT)…" aria-label="Tìm dịch vụ, thuốc, vật tư" /></label>
         {searching ? <p className="tiny" role="status">Đang tìm…</p> : null}
         {found && q.trim().length >= 2 ? (
           <div className="bhyt-case-pick" role="listbox" aria-label="Kết quả để thêm">
-            {found.techniques.map((t) => <button type="button" role="option" aria-selected={false} key={`t-${t.code}`} onClick={() => addTech(t)}><span className="status-badge info">DVKT</span><strong>{t.name}</strong><span className="subline">{t.code}{t.conditions?.equivs?.[0] ? ` · ${t.conditions.equivs[0].code}` : ""} · {money(t.conditions?.equivs?.[0]?.price_bhyt ?? t.price_bhyt)}</span></button>)}
+            {found.techniques.map((t) => (
+              <button type="button" role="option" aria-selected={false} key={`t-${t.code}`} onClick={() => addTech(t)}>
+                <span className="status-badge info">DVKT</span><strong>{t.name}</strong>
+                <span className="subline">{t.code}{t.conditions?.equivs?.[0] ? ` · ${t.conditions.equivs[0].code}` : ""} · {money(t.conditions?.equivs?.[0]?.price_bhyt ?? t.price_bhyt)}</span>
+                {t.traits?.length ? <span className="pay-sheet-pills">{t.traits.map((x) => <span key={x} className="code-pill">{x}</span>)}</span> : null}
+                {t.matched_via && t.matched_via !== t.name ? <span className="subline">Tên trên HIS: {t.matched_via}</span> : null}
+                {t.variants?.length ? <span className="subline">Dễ nhầm với: {t.variants.slice(0, 3).map((v) => `${v.code} ${v.name}${v.traits.length ? ` (${v.traits.join(", ")})` : ""}`).join(" · ")}</span> : null}
+              </button>
+            ))}
             {(found.drugs ?? []).map((d) => <button type="button" role="option" aria-selected={false} key={`d-${d.code}-${d.active}`} onClick={() => addDrug(d)}><span className="status-badge warning">Thuốc</span><strong>{d.active}</strong><span className="subline">{d.code} · {d.brands.join(", ")}</span></button>)}
             {(found.vtyt ?? []).slice(0, 6).map((v, i) => <button type="button" role="option" aria-selected={false} key={`v-${v.code}-${i}`} onClick={() => addVtyt(v)}><span className="status-badge muted">VTYT</span><strong>{v.name ?? v.code}</strong><span className="subline">{v.code} · {money(v.price_bh ?? v.price)}</span></button>)}
             {!found.techniques.length && !(found.drugs ?? []).length && !(found.vtyt ?? []).length ? <p className="empty-state compact">Không thấy trong danh mục kỹ thuật, thuốc, vật tư của bệnh viện.</p> : null}

@@ -6,6 +6,7 @@ import { loadTechniqueIcd } from "@/lib/technique-icd-server";
 import { matchDvktPayConditions } from "@/lib/bhyt-pay-conditions";
 import { toDvktPayView } from "@/lib/bhyt-pay-conditions-meta";
 import { pl1CodesForQuery } from "@/lib/technique-code-search-server";
+import { shortNamePl1Codes } from "@/lib/technique-shortname-server";
 
 const PAGE_SIZE = 50;
 const like = (value: string) => `%${value.replace(/[%_\\,()]/g, " ").trim()}%`;
@@ -21,8 +22,8 @@ export async function GET(request: Request) {
   const tt23 = clean(sp.get("tt23_status"));
   const cls = clean(sp.get("class"));
   let query = ctx.admin.from("technique_catalog_items").select(TECHNIQUE_ITEM_SELECT, { count: "exact" }).eq("organization_id", ctx.organizationId);
-  // Gõ mã tương đương (02.0085.1778) hoặc mã HIS cũng tìm ra kỹ thuật, dù danh mục chỉ lưu mã PL1.
-  const viaCodes = q ? await pl1CodesForQuery(ctx.admin, ctx.organizationId, q) : [];
+  // Mã đầy đủ / mã HIS và tên vắn tắt như tường trình ("PTNS cắt RT") đều đổi ra mã trong danh mục.
+  const viaCodes = q ? [...new Set([...(await pl1CodesForQuery(ctx.admin, ctx.organizationId, q)), ...(await shortNamePl1Codes(ctx.admin, ctx.organizationId, q, 20)).map((h) => h.code)])] : [];
   const inCodes = viaCodes.filter((c) => /^[\w.\-]+$/.test(c)).map((c) => `"${c}"`).join(",");
   if (q) query = query.or(`code.ilike.${like(q)},name.ilike.${like(q)},tt23_code.ilike.${like(q)}${inCodes ? `,code.in.(${inCodes})` : ""}`);
   if (group) query = query.eq("group_name", group);
