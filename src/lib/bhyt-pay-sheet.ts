@@ -5,6 +5,7 @@ import type { IcdHint } from "./bhyt-icd-guidance";
 import type { DvktPayView, DrugPayHit } from "./bhyt-pay-conditions-meta";
 import type { TenderSummary } from "./bhyt-vtyt-tender";
 import { icdListText } from "./bhyt-icd-advice";
+import type { QtktSummary } from "./technique-qtkt-summary";
 
 export type SheetStatus = "PASS" | "FAIL" | "UNKNOWN" | "NO_BASIS" | "INFO";
 export type SheetGroup = "APPROVAL" | "CODE_PRICE" | "ICD" | "DOC" | "COMPANION" | "OTHER";
@@ -29,11 +30,11 @@ export type SheetCheck = {
   hints?: IcdHint[];
 };
 export type SheetVerdict = "OK" | "FAIL" | "UNKNOWN" | "REQUIRE";
-export type PaySheet = { kind: SheetItem["kind"]; code: string; name: string; verdict: SheetVerdict; headline: string; checks: SheetCheck[] };
+export type PaySheet = { kind: SheetItem["kind"]; code: string; name: string; verdict: SheetVerdict; headline: string; checks: SheetCheck[]; qtkt?: QtktSummary[] };
 
 export type SheetEquiv = { code: string; name: string | null; price_bhyt: number | null; needs_device?: boolean };
 export type SheetTech = { kind: "DVKT"; code: string; name: string; approved?: string[]; proposed?: string[]; price_bhyt?: number | null; equivs?: SheetEquiv[]; dm3?: string | null; robot?: boolean;
-  pay_conditions?: DvktPayView[]; icd_allow?: IcdPat[]; icd_deny?: IcdPat[]; icd_hints?: IcdHint[]; companions?: CompanionVtyt[]; credentials?: number };
+  pay_conditions?: DvktPayView[]; icd_allow?: IcdPat[]; icd_deny?: IcdPat[]; icd_hints?: IcdHint[]; companions?: CompanionVtyt[]; credentials?: number; qtkt?: QtktSummary[] };
 export type SheetDrug = { kind: "THUOC"; code: string; name: string; in_catalog?: boolean; hits?: DrugPayHit[]; star?: boolean; icd_allow?: IcdPat[]; icd_deny?: IcdPat[]; icd_hints?: IcdHint[] };
 export type SheetVtyt = { kind: "VTYT"; code: string; name: string; tender?: TenderSummary | null };
 export type SheetItem = SheetTech | SheetDrug | SheetVtyt;
@@ -153,14 +154,14 @@ export function buildPaySheet(item: SheetItem, kase?: SheetCase): PaySheet {
   const headline = fails.length ? `Chưa đủ điều kiện: ${[...new Set(fails.map((f) => lowerFirst(SHEET_GROUP_LABEL[f.group])))].join(", ")}.`
     : kase ? (unknown.length ? `Chưa kiểm được đủ: ${[...new Set(unknown.map((f) => lowerFirst(SHEET_GROUP_LABEL[f.group])))].join(", ")}.` : "Đủ điều kiện theo dữ liệu đã nhập.")
     : `BHYT thanh toán khi đáp ứng các điều kiện dưới đây.${unknown.length ? ` Chưa có căn cứ: ${[...new Set(unknown.map((f) => lowerFirst(SHEET_GROUP_LABEL[f.group])))].join(", ")}.` : ""}`;
-  return { kind: item.kind, code: item.code, name: item.name, verdict, headline, checks };
+  return { kind: item.kind, code: item.code, name: item.name, verdict, headline, checks, ...(item.kind === "DVKT" && item.qtkt?.length ? { qtkt: item.qtkt } : {}) };
 }
 
 /** Chuyển dữ liệu tra cứu (Tra cứu nhanh / Kiểm một ca) sang đầu vào của phiếu. */
-export type LookupTechLite = { code: string; name: string; approved: string[]; proposed: string[]; price_bhyt: number | null; pay_conditions?: DvktPayView[]; icd_allow?: IcdPat[]; icd_deny?: IcdPat[]; icd_hints?: IcdHint[]; companions?: CompanionVtyt[];
+export type LookupTechLite = { code: string; name: string; approved: string[]; proposed: string[]; price_bhyt: number | null; pay_conditions?: DvktPayView[]; icd_allow?: IcdPat[]; icd_deny?: IcdPat[]; icd_hints?: IcdHint[]; companions?: CompanionVtyt[]; qtkt?: QtktSummary[];
   conditions?: { dm3: string | null; robot: boolean; equivs: SheetEquiv[]; credentials: number } };
 export const techToSheet = (t: LookupTechLite, code?: string): SheetTech => ({ kind: "DVKT", code: code ?? t.code, name: t.name, approved: t.approved, proposed: t.proposed, price_bhyt: t.price_bhyt, equivs: t.conditions?.equivs,
-  dm3: t.conditions?.dm3 ?? null, robot: t.conditions?.robot ?? false, pay_conditions: t.pay_conditions, icd_allow: t.icd_allow, icd_deny: t.icd_deny, icd_hints: t.icd_hints, companions: t.companions, credentials: t.conditions?.credentials });
+  dm3: t.conditions?.dm3 ?? null, robot: t.conditions?.robot ?? false, pay_conditions: t.pay_conditions, icd_allow: t.icd_allow, icd_deny: t.icd_deny, icd_hints: t.icd_hints, companions: t.companions, credentials: t.conditions?.credentials, qtkt: t.qtkt });
 export type LookupDrugLite = { code: string; active: string; brands: string[]; routes: { route: string; hits: DrugPayHit[] }[]; star: boolean; icd_allow: IcdPat[]; icd_deny: IcdPat[]; icd_hints?: IcdHint[] };
 export const drugToSheet = (d: LookupDrugLite, route?: string | null, name?: string): SheetDrug => {
   const r = (route ? d.routes.find((x) => x.route === route) : null) ?? null;

@@ -89,6 +89,27 @@ export function PaySheetCard({ sheet, sub, open = true, onAddCompanion }: { shee
           </li>
         ))}
       </ol>
+      {sheet.qtkt?.length ? <QtktBlock items={sheet.qtkt} /> : null}
     </details>
+  );
+}
+
+/** Quy trình kỹ thuật của Bộ Y tế (tóm tắt): để đối chiếu phương pháp ghi trong tường trình với đúng DVKT trước khi tính tiền. */
+function QtktBlock({ items }: { items: NonNullable<PaySheet["qtkt"]> }) {
+  return (
+    <div className="pay-sheet-qtkt">
+      {items.map((p) => (
+        <details key={`${p.qd}-${p.no}`} className="pay-sheet-more">
+          <summary>Quy trình kỹ thuật số {p.no}: {p.title}</summary>
+          <span className="subline">Căn cứ: QĐ {p.qd} năm {p.qd_year} ({p.qd_title}){p.page ? `, quy trình số ${p.no}, trang ${p.page}` : ""}. {p.note}</span>
+          <strong>Chỉ định</strong>
+          <ul>{p.indications.map((x, i) => <li key={i}>{x}</li>)}</ul>
+          <strong>Chống chỉ định</strong>
+          <ul>{p.contraindications.map((x, i) => <li key={i}>{x}</li>)}</ul>
+          <strong>Các bước tiến hành</strong>
+          <ol>{p.steps.map((x, i) => <li key={i}>{x}</li>)}</ol>
+        </details>
+      ))}
+    </div>
   );
 }
