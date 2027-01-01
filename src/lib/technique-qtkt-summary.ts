@@ -5,12 +5,13 @@
 import qd201 from "@/data/qtkt/qd201-2014.json";
 import qd7708 from "@/data/qtkt/qd7708-2016.json";
 import qd4484 from "@/data/qtkt/qd4484-2016.json";
+import qd3338 from "@/data/qtkt/qd3338-2013.json";
 
 export type QtktProcedure = { no: number; title: string; page?: number; indications: string[]; contraindications: string[]; steps: string[] };
 export type QtktVolume = { qd: string; qd_date: string; title: string; note: string; procedures: QtktProcedure[] };
 export type QtktSummary = QtktProcedure & { qd: string; qd_year: string; qd_title: string; note: string };
 
-const VOLUMES: QtktVolume[] = [qd201 as QtktVolume, qd7708 as QtktVolume, qd4484 as QtktVolume];
+const VOLUMES: QtktVolume[] = [qd201 as QtktVolume, qd7708 as QtktVolume, qd4484 as QtktVolume, qd3338 as QtktVolume];
 
 // Mã PL1 (chương.số theo TT 23) → [quyết định, các số quy trình]. Chỉ các mã mà dữ liệu liên kết của bệnh viện ghi căn cứ QĐ 201/QĐ-BYT (16/01/2014).
 // Mổ mở và nội soi là hai quy trình khác nhau: ví dụ 10.506 (cắt ruột thừa mổ mở đơn thuần) và 10.621 (cắt túi mật mổ mở)
@@ -253,7 +254,62 @@ export const QTKT_LINKS_4484: Record<string, { qd: string; nos: number[] }> = Ob
   ).map(([code, no]) => [code, { qd: "4484/QĐ-BYT", nos: [no] }]),
 );
 
-const LINK_TABLES = [QTKT_LINKS, QTKT_LINKS_7708, QTKT_LINKS_4484];
+// Mã PL1 → quy trình trong QĐ 3338/QĐ-BYT (09/9/2013, Hướng dẫn QTKT chuyên ngành Ung bướu).
+// Chỉ các mã mà dữ liệu liên kết của bệnh viện ghi căn cứ QĐ 3338 và tên DVKT trùng nghĩa tên quy trình.
+// Chưa gắn: 12.11 u lành tuyến giáp (quy trình 103 là cắt một thùy, khác tên), 12.199 cắt dạ dày (không rõ bán phần hay toàn bộ),
+// 10.697 u thành bụng (không có quy trình cùng tên), và các mã chưa tìm được trang trong file gốc:
+// 12.253, 12.266 (dương vật), 12.255 (dây chằng rộng, đáy chậu), 12.292 (tử cung + vét hạch chậu), 12.300 (buồng trứng),
+// 12.331, 12.332 (tháo khớp bàn chân, cổ chân), 12.367 (hóa chất động mạch), 12.369 (hóa chất màng bụng).
+export const QTKT_LINKS_3338: Record<string, { qd: string; nos: number[] }> = Object.fromEntries(
+  (
+    [
+      ["12.10", [101]], // Cắt các u lành vùng cổ
+      ["12.13", [101]], // Cắt các u nang mang
+      ["12.12", [102]], // Cắt các u nang giáp móng
+      ["12.15", [2]], // Cắt các u ác tuyến giáp
+      ["12.14", [207]], // Cắt các u ác tuyến mang tai
+      ["12.168", [10]], // Phẫu thuật cắt u sụn phế quản
+      ["12.169", [11]], // Phẫu thuật bóc kén màng phổi
+      ["12.172", [13]], // Phẫu thuật bóc u thành ngực
+      ["12.167", [14]], // Cắt u xương sườn 1 xương
+      ["12.173", [110]], // Cắt u xương sườn nhiều xương
+      ["12.181", [109]], // Cắt một bên phổi do ung thư
+      ["12.200", [23]], // Cắt bán phần dạ dày cực dưới do ung thư kèm vét hạch D1 D2
+      ["12.201", [24]], // Cắt toàn bộ dạ dày do ung thư và vét hạch hệ thống
+      ["12.202", [124]], // Cắt toàn bộ dạ dày do ung thư tạo hình bằng đoạn ruột non
+      ["3.2653", [124]], // Cắt toàn bộ dạ dày do ung thư tạo hình bằng đoạn ruột non
+      ["12.203", [25]], // Mở thông dạ dày ra da do ung thư
+      ["12.206", [125]], // Cắt lại đại tràng do ung thư
+      ["12.210", [22]], // Cắt u trực tràng ống hậu môn đường dưới
+      ["3.2665", [22]], // Cắt u trực tràng ống hậu môn đường dưới
+      ["12.216", [126]], // Cắt u sau phúc mạc
+      ["12.236", [224]], // Nối mật-Hỗng tràng do ung thư
+      ["3.2687", [224]], // Nối mật-Hỗng tràng do ung thư
+      ["12.240", [26]], // Cắt bỏ khối u tá tuỵ
+      ["10.648", [26]], // Cắt khối tá tụy
+      ["12.242", [227]], // Cắt lách bệnh lý, ung thư, áp xe, xơ lách
+      ["12.254", [228]], // Cắt âm vật, vét hạch bẹn 2 bên do ung thư
+      ["12.268", [42]], // Mổ bóc nhân xơ vú
+      ["12.269", [38]], // Phẫu thuật cắt một phần tuyến vú
+      ["12.270", [37]], // Phẫu thuật cắt khối u vú ác tính + vét hạch nách
+      ["12.272", [37]], // Phẫu thuật cắt bỏ tuyến vú cải biên (Patey) do ung thư vú
+      ["12.273", [38]], // Phẫu thuật bảo tồn, vét hạch nách trong ung thư tuyến vú
+      ["12.275", [36]], // Tái tạo tuyến vú sau cắt ung thư vú
+      ["12.276", [132]], // Cắt buồng trứng, hai bên phần phụ trong điều trị ung thư vú
+      ["12.277", [39]], // Sinh thiết hạch gác cửa trong ung thư vú
+      ["12.290", [137]], // Cắt cổ tử cung trên bệnh nhân đã mổ cắt tử cung bán phần
+      ["12.293", [133]], // Phẫu thuật Wertheim- Meig điều trị ung thư cổ tử cung
+      ["12.305", [140]], // Cắt bỏ âm hộ đơn thuần
+      ["12.306", [136]], // Cắt u thành âm đạo
+      ["3.2734", [229]], // Bóc nang tuyến Bartholin
+      ["2.221", [266]], // Nội soi bàng quang
+      ["3.1078", [266]], // Nội soi bàng quang
+      ["12.368", [252, 64]], // Truyền hoá chất tĩnh mạch
+    ] as const
+  ).map(([code, nos]) => [code, { qd: "3338/QĐ-BYT", nos: [...nos] }]),
+);
+
+const LINK_TABLES = [QTKT_LINKS, QTKT_LINKS_7708, QTKT_LINKS_4484, QTKT_LINKS_3338];
 
 /** Mã bất kỳ (PL1 "10.507", mã tương đương "10.0507.0459", có hậu tố _GT) → mã PL1 "10.507". */
 export function qtktKey(code: string): string {
