@@ -48,4 +48,11 @@ describe("Tóm tắt QTKT QĐ 201/QĐ-BYT gắn vào DVKT trong Tra cứu", () =
     const card = readFileSync("src/components/pay-sheet.tsx", "utf8");
     for (const t of ["Chỉ định", "Chống chỉ định", "Các bước tiến hành", "Quy trình kỹ thuật số"]) expect(card).toContain(t);
   });
+  it("mọi quy trình đang gắn vào DVKT đều có số trang bản gốc đã đối chiếu, và thẻ hiện số trang", () => {
+    const byNo = new Map(qd201.procedures.map((p) => [p.no, p as { no: number; page?: number }]));
+    for (const l of Object.values(QTKT_LINKS)) for (const n of l.nos) expect(byNo.get(n)?.page, `quy trình ${n}`).toBeGreaterThan(5);
+    expect(qtktSummariesFor("10.536")[0].page).toBe(12);
+    expect(qtktSummariesFor("10.555")[0].title).toBe("Phẫu thuật áp xe cạnh hậu môn");
+    expect(readFileSync("src/components/pay-sheet.tsx", "utf8")).toContain("trang ${p.page}");
+  });
 });

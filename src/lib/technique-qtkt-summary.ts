@@ -4,7 +4,7 @@
 // và tên kỹ thuật trùng nghĩa với tên quy trình trong tài liệu. DVKT chưa có quy trình cùng tên thì không gắn (không suy đoán).
 import qd201 from "@/data/qtkt/qd201-2014.json";
 
-export type QtktProcedure = { no: number; title: string; indications: string[]; contraindications: string[]; steps: string[] };
+export type QtktProcedure = { no: number; title: string; page?: number; indications: string[]; contraindications: string[]; steps: string[] };
 export type QtktVolume = { qd: string; qd_date: string; title: string; note: string; procedures: QtktProcedure[] };
 export type QtktSummary = QtktProcedure & { qd: string; qd_year: string; qd_title: string; note: string };
 
