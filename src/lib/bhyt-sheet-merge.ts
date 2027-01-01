@@ -72,6 +72,32 @@ export function collectCaseInfo(sheets: { rows: unknown[][] }[]): Map<string, Ca
   return info;
 }
 
+/** Sheet XML5 (diễn biến lâm sàng): có MA_LK, PHAU_THUAT và DIEN_BIEN_LS/THOI_DIEM_DBLS. */
+const isSurgerySheet = (rows: unknown[][]): boolean => {
+  if (isLinesSheet(rows)) return false;
+  const h = findLinesHeader(rows);
+  const names = (rows[h] ?? []).map((c) => normHeader(text(c)));
+  return locateColumns(rows[h] ?? []).case_ref !== undefined && names.includes("phau thuat") && (names.includes("dien bien ls") || names.includes("thoi diem dbls"));
+};
+/** Mô tả phẫu thuật theo MA_LK từ XML5: một ca có thể nhiều dòng diễn biến, gộp các mô tả khác nhau (không bỏ khi khác nhau như chỉ tiêu cấp ca). */
+export function collectSurgeryInfo(sheets: { rows: unknown[][] }[]): CaseInfo | null {
+  const byRef = new Map<string, string | null>();
+  for (const s of sheets) {
+    const h = findLinesHeader(s.rows);
+    const header = s.rows[h] ?? [];
+    const ref = locateColumns(header).case_ref;
+    const col = header.findIndex((c) => normHeader(text(c)) === "phau thuat");
+    if (ref === undefined || col < 0) continue;
+    for (const r of s.rows.slice(h + 1)) {
+      const k = text(r?.[ref]).toLowerCase(), v = text(r?.[col]).replace(/\s+/g, " ");
+      if (!k || !v) continue;
+      const prev = byRef.get(k);
+      if (!prev) byRef.set(k, v); else if (!prev.split(" | ").includes(v)) byRef.set(k, `${prev} | ${v}`.slice(0, 4000));
+    }
+  }
+  return byRef.size ? { label: "PHAU_THUAT_XML5", byRef } : null;
+}
+
 const sameCols = (a: Partial<Record<string, number>>, b: Partial<Record<string, number>>, keys: string[]) => keys.every((k) => a[k] === b[k]);
 
 /** Ghép thông tin ca vào một sheet dòng: điền ô trống của cột có sẵn, thêm cột ở cuối khi sheet chưa có — chỉ khi cột thêm vào được nhận đúng chỉ tiêu và không làm lệch cột khác. */
@@ -209,6 +235,9 @@ export function planLineSheets(tagged: TaggedSheet[]): SheetPlan {
   const lines = all.filter((s) => isLinesSheet(s.rows));
   if (tagged.length <= 1) return { tables: lines.map((s) => s.rows), merged: [], joined: [] };
   const info = collectCaseInfo(all.filter((s) => isCaseSheet(s.rows)));
+  // Tường trình (XML5.PHAU_THUAT) ghép vào dòng chi phí để so với DVKT đã tính tiền.
+  const surgery = collectSurgeryInfo(all.filter((s) => isSurgerySheet(s.rows)));
+  if (surgery) info.set("surgery_text", surgery);
   const joinedLabels = new Set<string>();
   const joined: Sheet[] = lines.map((s) => { const j = joinCaseInfo(s.rows, info); j.joined.forEach((l) => joinedLabels.add(l)); return { ...s, rows: j.rows, h: findLinesHeader(j.rows) }; });
   const cost = joined.filter((s) => isCostSheet(s.rows));

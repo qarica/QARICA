@@ -5,6 +5,7 @@ import { EXCESS_NOTE, excessByLine, qtyKnown, qtyOf } from "./bhyt-excess";
 import { normHeader, minutesBetween } from "./technique-sources";
 import type { FindingDraft, ReviewLine } from "./bhyt-review-engine";
 import { EYE_QTKT_TIMES } from "./bhyt-eye-qtkt-time.generated";
+import { PTTT_REPORT_CODE, runPtttReportChecks } from "./bhyt-pttt-report-check";
 import { PTTT_CDHA_PAIRS, PTTT_CDHA_RULE_CODES, PTTT_CDHA_RULE_GUIDE, runPtttCdhaChecks } from "./bhyt-pttt-cdha-rules";
 import { REFERENCE_RULE_CODES, REFERENCE_RULE_GUIDE } from "./bhyt-reference-rules";
 import { ADMIN_RULE_CODES, ADMIN_RULE_GUIDE, runAdminChecks } from "./bhyt-admin-rules";
@@ -272,6 +273,7 @@ export const DVKT_RULE_CODES = { ...Object.fromEntries(PAIR_RULES.map((r) => [`D
   DVKT_VENT_BOUNDARY_HOURS: "Thở máy — đối chiếu giờ ngày vào và ra viện",
   DVKT_REHAB_DAILY: "Phục hồi chức năng — đối chiếu số kỹ thuật khác nhau trong ngày",
   DVKT_EYE_QTKT_SHORT_TIME: "Kỹ thuật Mắt có thời gian thực hiện ngắn hơn mức tối thiểu của quy trình kỹ thuật",
+  PTTT_REPORT_MISMATCH: "Tường trình phẫu thuật (XML5) chưa khớp DVKT tính tiền hoặc phương pháp vô cảm",
   DVKT_REHAB_HAND_VISIT_CAP: "Tập tay và bàn tay — đối chiếu số lần/ngày và số ngày/lượt",
   DVKT_SWALLOW_VISIT_COUNT: "Tập nuốt — đối chiếu số lần trong lượt khám chữa bệnh",
   DVKT_SEX_MISMATCH: "DVKT không phù hợp giới tính",
@@ -303,6 +305,7 @@ export const DVKT_RULE_GUIDE: Record<string, { title: string; todo: string }> = 
   DVKT_VENT_BOUNDARY_HOURS: { title: DVKT_RULE_CODES.DVKT_VENT_BOUNDARY_HOURS, todo: "Đối chiếu giờ nhận và ra viện với ngày y lệnh. Dung sai một giờ là tham số nội bộ." },
   DVKT_PARALLEL_STAFF: { title: DVKT_RULE_CODES.DVKT_PARALLEL_STAFF, todo: "9.27 — Cùng lượt có nhiều dịch vụ khác nhân sự trùng phút thực hiện. Chỉ sàng lọc nội bộ, không xác định tiền." },
   ...Object.fromEntries(billingPairs.map(r => [r.code, { title: DVKT_RULE_CODES[r.code], todo: r.note }])),
+  PTTT_REPORT_MISMATCH: { title: DVKT_RULE_CODES.PTTT_REPORT_MISMATCH, todo: "Mở tường trình phẫu thuật, thủ thuật của ca: đối chiếu cách làm (nội soi hay mổ mở), phương pháp vô cảm và tên phương pháp với DVKT đã tính tiền. Chọn lại đúng DVKT TT23 (dùng Tra cứu, gõ tên vắn tắt như tường trình để thấy các DVKT dễ nhầm) và sửa PP_VO_CAM nếu ghi sai. Chỉ cảnh báo, không tự tính tiền." },
   DVKT_EYE_QTKT_SHORT_TIME: { title: DVKT_RULE_CODES.DVKT_EYE_QTKT_SHORT_TIME, todo: "Đối chiếu giờ bắt đầu (NGAY_TH_YL) và giờ kết thúc (NGAY_KQ) với phiếu thủ thuật/phẫu thuật. Ghi đúng giờ thực tế nếu HIS ghi sai; nếu đúng là làm quá nhanh thì giải trình chuyên môn. Chỉ cảnh báo, không tự tính tiền." },
   DVKT_REHAB_HAND_VISIT_CAP: { title: DVKT_RULE_CODES.DVKT_REHAB_HAND_VISIT_CAP, todo: "DM2 mục 35 theo bảng đối chiếu nội bộ: một lần/ngày, 30 ngày/lượt KCB. Kiểm tra hồ sơ, hiệu lực và dữ liệu đủ; không tự tính tiền." },
   DVKT_REHAB_DAILY: { title: DVKT_RULE_CODES.DVKT_REHAB_DAILY, todo: "Kiểm tra ngày thực hiện và phân nhóm theo Chương XVII. Đối chiếu mục 18 Danh mục 2 và hồ sơ gốc. Không tự tính tiền từ số kỹ thuật." },
@@ -393,7 +396,7 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder, inter
   const out: FindingDraft[] = [];
   const R = rec ?? new EvidenceRecorder();
   R.ran(...billingPairs.map(r => r.code), ...timeChecks, ...respiratoryCodes);
-  R.ran("DVKT_REHAB_HAND_VISIT_CAP", "DVKT_REHAB_DAILY", "DVKT_SWALLOW_VISIT_COUNT", "DVKT_EYE_QTKT_SHORT_TIME");
+  R.ran("DVKT_REHAB_HAND_VISIT_CAP", "DVKT_REHAB_DAILY", "DVKT_SWALLOW_VISIT_COUNT", "DVKT_EYE_QTKT_SHORT_TIME", PTTT_REPORT_CODE);
   R.ran(...PAIR_RULES.map((p) => `DVKT_PAIR_${p.id}`), "DVKT_SEX_MISMATCH", "DVKT_OBSTETRIC_MONITOR_REPEAT", "DVKT_CATHETER_IN_SURGERY", "DVKT_CESAREAN_DRESSING_OVER_3", "DVKT_HDF_ONLINE_FREQUENCY", "DVKT_TRANSFER_CLS_CODE_FORMAT", "DVKT_BIOPSY_WITHOUT_PATHOLOGY", ...CASE_CAP_RULES.map((r) => r.code));
   const rehab: FindingDraft[] = [];
   const byCase = new Map<string, ReviewLine[]>();
@@ -647,8 +650,11 @@ export function runDvktChecks(lines: ReviewLine[], rec?: EvidenceRecorder, inter
     out.push(mk(l, eyeCode, "LOW", `Thực hiện ${mins} phút (${l.exec_at} → ${l.result_at}), ngắn hơn mức tối thiểu ${t[4]} phút của quy trình "${t[3]}" (QĐ ${t[1]}/QĐ-BYT ngày 12/11/2025, STT ${t[2]}: ${t[4]}–${t[5]} phút).${prop} Đối chiếu phiếu thủ thuật/phẫu thuật.`, null));
   }
 
+  // Tường trình (XML5.PHAU_THUAT) so với DVKT phẫu thuật, thủ thuật tính tiền và PP_VO_CAM (chuẩn dữ liệu QĐ 130 sửa đổi). Chỉ cảnh báo.
+  out.push(...runPtttReportChecks(lines, R, mk));
+
   const uniq = new Map<string, FindingDraft>();
-  for (const f of out) { const perLine = f.rule_code === "DVKT_OBSTETRIC_MONITOR_REPEAT" || f.rule_code === "DVKT_EYE_QTKT_SHORT_TIME" || f.rule_code === "DVKT_CESAREAN_DRESSING_OVER_3" || CASE_CAP_RULES.some((r) => r.code === f.rule_code); const k = JSON.stringify([f.case_ref.toLowerCase(), f.rule_code, f.item_code.toLowerCase(), f.order_date ?? "", perLine ? f.line_id ?? null : null]); if (!uniq.has(k)) uniq.set(k, f); }
+  for (const f of out) { const perLine = f.rule_code === "DVKT_OBSTETRIC_MONITOR_REPEAT" || f.rule_code === "DVKT_EYE_QTKT_SHORT_TIME" || f.rule_code === PTTT_REPORT_CODE || f.rule_code === "DVKT_CESAREAN_DRESSING_OVER_3" || CASE_CAP_RULES.some((r) => r.code === f.rule_code); const k = JSON.stringify([f.case_ref.toLowerCase(), f.rule_code, f.item_code.toLowerCase(), f.order_date ?? "", perLine ? f.line_id ?? null : null]); if (!uniq.has(k)) uniq.set(k, f); }
   const base = [...uniq.values()];
   // Nội soi chẩn đoán đã bị bắt trong cặp "nội soi can thiệp cùng cơ quan" thì không báo thêm lần nữa ở quy tắc tỷ lệ nhiều phẫu thuật/thủ thuật cùng ngày.
   const endoPair = new Set(base.filter((f) => f.rule_code === "DVKT_PAIR_UPPER_ENDOSCOPY_WITH_INTERVENTION").map((f) => JSON.stringify([f.case_ref.toLowerCase(), f.line_id ?? f.item_code.toLowerCase()])));
