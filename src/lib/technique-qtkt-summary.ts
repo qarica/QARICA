@@ -6,12 +6,13 @@ import qd201 from "@/data/qtkt/qd201-2014.json";
 import qd7708 from "@/data/qtkt/qd7708-2016.json";
 import qd4484 from "@/data/qtkt/qd4484-2016.json";
 import qd3338 from "@/data/qtkt/qd3338-2013.json";
+import qd3978 from "@/data/qtkt/qd3978-2012.json";
 
 export type QtktProcedure = { no: number; title: string; page?: number; indications: string[]; contraindications: string[]; steps: string[] };
 export type QtktVolume = { qd: string; qd_date: string; title: string; note: string; procedures: QtktProcedure[] };
 export type QtktSummary = QtktProcedure & { qd: string; qd_year: string; qd_title: string; note: string };
 
-const VOLUMES: QtktVolume[] = [qd201 as QtktVolume, qd7708 as QtktVolume, qd4484 as QtktVolume, qd3338 as QtktVolume];
+const VOLUMES: QtktVolume[] = [qd201 as QtktVolume, qd7708 as QtktVolume, qd4484 as QtktVolume, qd3338 as QtktVolume, qd3978 as QtktVolume];
 
 // Mã PL1 (chương.số theo TT 23) → [quyết định, các số quy trình]. Chỉ các mã mà dữ liệu liên kết của bệnh viện ghi căn cứ QĐ 201/QĐ-BYT (16/01/2014).
 // Mổ mở và nội soi là hai quy trình khác nhau: ví dụ 10.506 (cắt ruột thừa mổ mở đơn thuần) và 10.621 (cắt túi mật mổ mở)
@@ -311,7 +312,118 @@ export const QTKT_LINKS_3338: Record<string, { qd: string; nos: number[] }> = Ob
   ).map(([code, nos]) => [code, { qd: "3338/QĐ-BYT", nos: [...nos] }]),
 );
 
-const LINK_TABLES = [QTKT_LINKS, QTKT_LINKS_7708, QTKT_LINKS_4484, QTKT_LINKS_3338];
+// Mã PL1 → quy trình trong QĐ 3978/QĐ-BYT (18/10/2012, Hướng dẫn QTKT khám bệnh, chữa bệnh chuyên ngành Tai Mũi Họng).
+// Chỉ các mã mà dữ liệu liên kết của bệnh viện ghi căn cứ QĐ 3978 và tên DVKT trùng nghĩa tên quy trình.
+// Mã có hai cách làm trong một tên (cắt amidan gây tê hoặc gây mê) gắn cả hai quy trình.
+// Chưa gắn vì QĐ 3978 không có quy trình cùng tên: nội soi chỉnh hình cuốn mũi giữa/dưới, nội soi chỉnh hình vách ngăn,
+// Caldwell-Luc, nội soi mở xoang sàng, xoang bướm, nội soi cắt polyp mũi, vi phẫu thanh quản cắt u nang/polyp dây thanh,
+// nội soi hạ họng, thanh quản, khí quản ống mềm, tiệt căn xương chũm nội soi, mở sào bào - thượng nhĩ, tạo hình tai giữa,
+// các thủ thuật nhỏ (làm thuốc tai, thay băng, khâu vết thương đơn giản, chích áp xe nhỏ, khí dung) và các mã khác.
+export const QTKT_LINKS_3978: Record<string, { qd: string; nos: number[] }> = Object.fromEntries(
+  (
+    [
+      ["3.2104", [7]], // Vá nhĩ đơn thuần
+      ["3.2137", [65]], // Phẫu thuật xoang trán
+      ["3.2140", [60]], // Khoan thăm dò xoang trán
+      ["3.2178", [33]], // Lấy dị vật hạ họng
+      ["3.2179", [80, 81]], // Phẫu thuật cắt Amidan gây tê hoặc gây mê
+      ["3.2180", [83]], // Phẫu thuật lấy đường rò luân nhĩ
+      ["3.2614", [61]], // Cắt polyp mũi
+      ["15.4", [13]], // Phẫu thuật khoét mê nhĩ
+      ["15.5", [21]], // Phẫu thuật mở túi nội dịch
+      ["15.11", [22]], // Phẫu thuật giảm áp dây VII
+      ["15.17", [19]], // Phẫu thuật tai xương chũm trong viêm tắc tĩnh mạch bên
+      ["15.19", [24]], // Phẫu thuật thay thế xương bàn đạp
+      ["15.20", [6]], // Phẫu thuật xương chũm đơn thuần
+      ["15.21", [10]], // Phẫu thuật tiệt căn xương chũm
+      ["15.23", [20]], // Phẫu thuật tiệt căn xương chũm cải biên
+      ["15.26", [14]], // Phẫu thuật chỉnh hình hốc mổ tiệt căn xương chũm
+      ["15.27", [5]], // Mở sào bào
+      ["15.29", [9]], // Mở sào bào thượng nhĩ - vá nhĩ
+      ["15.31", [23]], // Chỉnh hình tai giữa có tái tạo chuỗi xương con
+      ["15.34", [7]], // Vá nhĩ đơn thuần
+      ["15.35", [8]], // Phẫu thuật vá nhĩ bằng nội soi
+      ["15.37", [27]], // Phẫu thuật chỉnh hình tai giữa type I, II, III, IV
+      ["15.38", [28]], // Phẫu thuật nội soi chỉnh hình tai giữa type I, II, III, IV
+      ["15.46", [83]], // Phẫu thuật lấy đường rò luân nhĩ
+      ["15.48", [3]], // Đặt ống thông khí màng nhĩ
+      ["15.49", [4]], // Phẫu thuật nội soi đặt ống thông khí màng nhĩ
+      ["15.50", [2]], // Chích rạch màng nhĩ
+      ["15.52", [1]], // Bơm hơi vòi nhĩ
+      ["15.54", [34]], // Lấy dị vật tai gây mê (gây tê)
+      ["15.64", [51]], // Phẫu thuật nội soi thắt/ đốt động mạch bướm khẩu cái
+      ["15.70", [52]], // Phẫu thuật nội soi giảm áp ổ mắt
+      ["15.71", [53]], // Phẫu thuật nội soi giảm áp thần kinh thị giác
+      ["15.75", [66]], // Phẫu thuật nội soi mở xoang trán
+      ["15.78", [64]], // Phẫu thuật nội soi mở xoang hàm
+      ["15.80", [61]], // Cắt Polyp mũi
+      ["15.90", [72]], // Phẫu thuật mở cạnh mũi
+      ["15.93", [74]], // Phẫu thuật nội soi cắt u xơ mạch vòm mũi họng
+      ["15.97", [45]], // Phẫu thuật nội soi cầm máu mũi
+      ["15.101", [71]], // Phẫu thuật tịt lỗ mũi sau bẩm sinh
+      ["15.107", [57]], // Phẫu thuật cuốn mũi dưới bằng sóng cao tần
+      ["15.109", [69]], // Phẫu thuật nội soi cắt cuốn dưới
+      ["15.110", [68]], // Phẫu thuật thủng vách ngăn mũi
+      ["15.112", [67]], // Phẫu thuật chỉnh hình vách ngăn
+      ["15.114", [46]], // Phẫu thuật chấn thương xoang trán
+      ["15.117", [62]], // Phẫu thuật mở xoang hàm
+      ["15.118", [47]], // Phẫu thuật chấn thương xoang sàng - hàm
+      ["15.122", [41]], // Phẫu thuật chấn thương khối mũi sàng
+      ["15.130", [56]], // Đốt điện cuốn mũi dưới
+      ["15.132", [55]], // Bẻ cuốn mũi
+      ["15.135", [58]], // Sinh thiết hốc mũi
+      ["15.138", [59]], // Chọc rửa xoang hàm
+      ["15.139", [54]], // Phương pháp Proetz
+      ["15.140", [31]], // Nhét bấc mũi sau
+      ["15.141", [30]], // Nhét bấc mũi trước
+      ["15.142", [32]], // Cầm máu mũi bằng vật liệu cầm máu
+      ["15.143", [29]], // Lấy dị vât mũi
+      ["15.148", [115]], // Phẫu thuật chỉnh hình họng màn hầu lưỡi gà (UPPP )
+      ["15.149", [80]], // Phẫu thuật cắt Amidan
+      ["15.150", [82]], // Phẫu thuật cắt Amidan bằng sóng cao tần
+      ["15.154", [79]], // Phẫu thuật nạo VA gây mê nội khí quản
+      ["15.155", [78]], // Phẫu thuật nạo VA nội soi
+      ["15.159", [89]], // Phẫu thuật nội soi cắt u nang hạ họng/ hố lưỡi thanh thiệt
+      ["15.160", [91]], // Phẫu thuật dính mép trước dây thanh
+      ["15.164", [92]], // Phẫu thuật điều trị liệt cơ mở thanh quản hai bên
+      ["15.165", [93]], // Phẫu thuật treo sụn phễu
+      ["15.174", [44]], // Phẫu thuật mở khí quản (Gây tê/ gây mê)
+      ["15.197", [95]], // Phẫu thuật cắt một phần đáy lưỡi
+      ["15.207", [37]], // Chích áp xe quanh Amidan
+      ["15.209", [90]], // Cắt phanh lưỡi
+      ["15.213", [33]], // Lấy dị vật hạ họng
+      ["15.215", [76]], // Đốt họng hạt bằng nhiệt
+      ["15.216", [76]], // Áp lạnh họng hạt (Nitơ, CO2 lỏng)
+      ["15.223", [38]], // Chích áp xe thành sau họng gây tê/ gây mê
+      ["15.234", [36]], // A- Nội soi thực quản ống cứng lấy dị vật gây tê/gây mê
+      ["15.238", [105]], // Nội soi thanh quản ống cứng chẩn đoán gây tê
+      ["15.240", [35]], // Nội soi thanh quản ống cứng lấy dị vật gây tê, gây mê
+      ["15.242", [106]], // Nội soi thanh quản ống cứng sinh thiết u gây tê/ gây mê
+      ["15.244", [35]], // Nội soi khí quản ống cứng chẩn đoán gây tê/gây mê
+      ["15.246", [35]], // Nội soi khí quản ống cứng lấy dị vật gây tê/ gây mê
+      ["15.282", [112]], // Phẫu thuật cắt thùy nông tuyến mang tai, bảo tồn dây VII
+      ["15.283", [113]], // Phẫu thuật cắt tuyến mang tai có hoặc không bảo tồn dây VII
+      ["15.284", [94]], // Phẫu thuật cắt tuyến dưới hàm
+      ["15.287", [96]], // Phẫu thuật cắt thuỳ giáp
+      ["15.289", [101]], // Phẫu thuật khối u khoảng bên họng
+      ["15.290", [43]], // Phẫu thuật mở cạnh cổ dẫn lưu áp xe
+      ["15.291", [75]], // Phẫu thuật rò sống mũi
+      ["15.292", [88]], // Phẫu thuật nang rò giáp lưỡi
+      ["15.293", [85]], // Phẫu thuật rò khe mang I
+      ["15.294", [85]], // Phẫu thuật rò khe mang I có bộc lộ dây VII
+      ["15.295", [86]], // Phẫu thuật lấy nang rò khe mang II
+      ["15.296", [87]], // Phẫu thuật rò xoang lê
+      ["15.297", [97]], // Phẫu thuật túi thừa Zenker
+      ["15.300", [102]], // Phẫu thuật sinh thiết hạch cổ
+      ["15.321", [39]], // Nắn chỉnh hình tháp mũi sau chấn thương
+      ["15.352", [17]], // Phẫu thuật tạo hình vành tai bằng sụn sườn
+      ["27.2", [66]], // Phẫu thuật nội soi xoang trán
+      ["27.7", [69]], // Phẫu thuật nội soi cắt cuốn mũi dưới
+    ] as const
+  ).map(([code, nos]) => [code, { qd: "3978/QĐ-BYT", nos: [...nos] }]),
+);
+
+const LINK_TABLES = [QTKT_LINKS, QTKT_LINKS_7708, QTKT_LINKS_4484, QTKT_LINKS_3338, QTKT_LINKS_3978];
 
 /** Mã bất kỳ (PL1 "10.507", mã tương đương "10.0507.0459", có hậu tố _GT) → mã PL1 "10.507". */
 export function qtktKey(code: string): string {

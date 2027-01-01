@@ -4,7 +4,8 @@ import qd201 from "@/data/qtkt/qd201-2014.json";
 import qd7708 from "@/data/qtkt/qd7708-2016.json";
 import qd4484 from "@/data/qtkt/qd4484-2016.json";
 import qd3338 from "@/data/qtkt/qd3338-2013.json";
-import { QTKT_LINKS, QTKT_LINKS_3338, QTKT_LINKS_4484, QTKT_LINKS_7708, qtktKey, qtktSummariesFor } from "./technique-qtkt-summary";
+import qd3978 from "@/data/qtkt/qd3978-2012.json";
+import { QTKT_LINKS, QTKT_LINKS_3338, QTKT_LINKS_3978, QTKT_LINKS_4484, QTKT_LINKS_7708, qtktKey, qtktSummariesFor } from "./technique-qtkt-summary";
 import { buildPaySheet } from "./bhyt-pay-sheet";
 
 describe("Tóm tắt QTKT QĐ 201/QĐ-BYT gắn vào DVKT trong Tra cứu", () => {
@@ -197,5 +198,42 @@ describe("Tóm tắt QTKT QĐ 3338/QĐ-BYT (Ung bướu) gắn vào DVKT trong T
     expect(qtktSummariesFor("12.11")).toEqual([]);
     expect(qtktSummariesFor("12.199")).toEqual([]);
     expect(qtktSummariesFor("12.300")).toEqual([]);
+  });
+});
+
+describe("Tóm tắt QTKT QĐ 3978/QĐ-BYT (Tai Mũi Họng) gắn vào DVKT trong Tra cứu", () => {
+  it("mỗi quy trình có số trang, chỉ định, chống chỉ định và các bước", () => {
+    expect(qd3978.procedures.length).toBe(87);
+    for (const p of qd3978.procedures) {
+      expect(p.page, `quy trình ${p.no}`).toBeGreaterThan(14);
+      expect(p.indications.length, `quy trình ${p.no}`).toBeGreaterThan(0);
+      expect(p.contraindications.length, `quy trình ${p.no}`).toBeGreaterThan(0);
+      expect(p.steps.length, `quy trình ${p.no}`).toBeGreaterThan(2);
+    }
+  });
+
+  it("mọi số quy trình trong bảng liên kết 3978 đều có trong tài liệu", () => {
+    const nos = new Set(qd3978.procedures.map((p) => p.no));
+    for (const l of Object.values(QTKT_LINKS_3978)) {
+      expect(l.qd).toBe("3978/QĐ-BYT");
+      for (const n of l.nos) expect(nos.has(n), `quy trình ${n}`).toBe(true);
+    }
+  });
+
+  it("lấy đúng quy trình và trang in của bản gốc", () => {
+    const pick = (c: string) => qtktSummariesFor(c).map((x) => [x.qd, x.no, x.page]);
+    expect(pick("15.149")).toEqual([["3978/QĐ-BYT", 80, 227]]); // cắt amidan
+    expect(pick("3.2179")).toEqual([["3978/QĐ-BYT", 80, 227], ["3978/QĐ-BYT", 81, 231]]); // gây tê hoặc gây mê
+    expect(pick("15.112")).toEqual([["3978/QĐ-BYT", 67, 193]]); // chỉnh hình vách ngăn
+    expect(pick("15.37")).toEqual([["3978/QĐ-BYT", 27, 89]]); // chỉnh hình tai giữa mổ mở
+    expect(pick("15.38")).toEqual([["3978/QĐ-BYT", 28, 94]]); // chỉnh hình tai giữa nội soi
+    expect(pick("15.0174.0001")).toEqual([["3978/QĐ-BYT", 44, 135]]); // mã tương đương vẫn ra mở khí quản
+    expect(pick("15.148")).toEqual([["3978/QĐ-BYT", 115, 326]]); // UPPP
+  });
+
+  it("không gắn khi QĐ 3978 không có quy trình cùng tên", () => {
+    expect(qtktSummariesFor("15.81")).toEqual([]); // nội soi cắt polyp mũi
+    expect(qtktSummariesFor("15.113")).toEqual([]); // nội soi chỉnh hình vách ngăn
+    expect(qtktSummariesFor("15.166")).toEqual([]); // vi phẫu thanh quản
   });
 });
