@@ -1,0 +1,831 @@
+{
+  "qd": "3338/QĐ-BYT",
+  "qd_date": "2013-09-09",
+  "title": "Hướng dẫn quy trình kỹ thuật chuyên ngành Ung bướu",
+  "note": "Tóm tắt theo bản gốc đăng trên kcb.vn của Cục Quản lý Khám, chữa bệnh (Bộ Y tế); số trang in trên bản gốc trùng số trang của file PDF, khi cần nguyên văn xem bản gốc.",
+  "procedures": [
+    {
+      "no": 2,
+      "title": "Phẫu thuật toàn bộ tuyến giáp trong điều trị ung thư",
+      "page": 113,
+      "indications": [
+        "Ung thư tuyến giáp có một trong các yếu tố tiên lượng xấu: tuổi > 40; tiền sử tiếp xúc phóng xạ; u > 4 cm; ung thư biểu mô biệt hóa, không biệt hóa; nhiều ổ ung thư trong tuyến giáp; di căn hạch cổ; di căn xa (phổi, xương…)"
+      ],
+      "contraindications": [
+        "Người bệnh quá già yếu; u to xâm lấn thực quản, khí quản không còn khả năng cắt toàn bộ tuyến giáp",
+        "Suy tim, suy thận nặng không chịu được phẫu thuật lớn"
+      ],
+      "steps": [
+        "Nằm ngửa, cổ ngửa tối đa bằng gối lót dưới 2 vai; gây mê nội khí quản",
+        "Rạch da hình chữ U cách trên hõm ức 2 cm (có thể kéo dài theo bờ ngoài cơ ức đòn chũm); bóc tách vạt da đến bờ dưới sụn giáp, thắt tĩnh mạch cảnh trước",
+        "Mở dọc giữa các cơ dưới móng, bộc lộ toàn bộ tuyến giáp",
+        "Cắt từng thùy: giải phóng cực dưới, bộc lộ thần kinh quặt ngược và tuyến cận giáp dưới; buộc riêng nhánh động mạch giáp trên, giải phóng cực trên, tránh thần kinh thanh quản trên",
+        "Phẫu tích bảo tồn thần kinh quặt ngược và tuyến cận giáp, bóc tách eo giáp khỏi khí quản, cắt hết cả thùy tháp; cầm máu",
+        "Theo dõi tai biến: liệt dây thanh âm (tạm thời hoặc vĩnh viễn), suy tuyến cận giáp sau mổ (cơn tetani), chảy máu, khó thở do xẹp khí quản"
+      ]
+    },
+    {
+      "no": 10,
+      "title": "Phẫu thuật cắt u sụn phế quản",
+      "page": 185,
+      "indications": [
+        "Tất cả các u sụn phế quản đều có chỉ định phẫu thuật, đặc biệt u ở phế quản trung tâm cần mổ sớm tránh bít tắc gây xẹp phổi"
+      ],
+      "contraindications": [
+        "Không có chống chỉ định tuyệt đối; cân nhắc khi có viêm nhiễm do bít tắc gây ứ mủ phế quản",
+        "Bệnh phối hợp nguy cơ cao (hen phế quản, COPD, cao huyết áp, đái đường); chức năng thông khí phổi thấp, không chịu được gây mê"
+      ],
+      "steps": [
+        "Gây mê nội khí quản ống 2 nòng (Carlens, Robert Shaw) để xẹp một bên phổi; đặt đường truyền tĩnh mạch trung ương; nằm nghiêng 90° về bên đối diện",
+        "Mở ngực đường sau bên khoang liên sườn 5-6; u ở khí quản thì nằm ngửa, bộc lộ khí quản vùng cổ, không mở ngực",
+        "U ở tiểu phế quản ngoại vi: tách nhu mô sát tổn thương, lấy bỏ khối u, khâu kín phế quản (PDS 3.0-4.0), khâu phục hồi nhu mô",
+        "U ở phế quản gốc, thùy, phân thùy: tách lấy u hoặc cắt đoạn phế quản rồi tạo hình, khâu nối bảo tồn thùy phổi; có thể phải cắt thùy, phân thùy hoặc cả lá phổi; u nhỏ < 1 cm có thể cắt qua nội soi phế quản ống cứng",
+        "Cầm máu, rửa khoang màng phổi NaCl 0,9%, đặt 1-2 dẫn lưu silicon 30-32F; kiểm tra phổi nở tốt, đóng ngực kín, hút -20 cmH2O",
+        "Theo dõi monitor, chảy máu, suy hô hấp, xẹp phổi, X-quang sau 24 giờ; xử trí dò phế quản, nhiễm trùng vết mổ"
+      ]
+    },
+    {
+      "no": 11,
+      "title": "Phẫu thuật bóc kén màng phổi",
+      "page": 188,
+      "indications": [
+        "Kén màng phổi (nguyên phát hoặc hậu quả viêm nhiễm, áp xe, lao, nấm mạn tính): chỉ định phẫu thuật là tuyệt đối"
+      ],
+      "contraindications": [
+        "Không có chống chỉ định tuyệt đối; cân nhắc khi người bệnh thể trạng yếu, nhiễm trùng, suy kiệt, tuổi cao",
+        "Bệnh phối hợp nguy cơ cao (suy tim nặng, COPD, lao tiến triển) hoặc viêm phổi nặng kèm theo"
+      ],
+      "steps": [
+        "Gây mê nội khí quản, ống 2 nòng để làm xẹp một bên phổi khi cần; nằm nghiêng 45° hoặc 90° tùy vị trí tổn thương",
+        "Mở ngực đường sau bên vào khoang liên sườn gần tổn thương nhất (có thể đường trước bên)",
+        "Vào khoang màng phổi, gỡ dính, phẫu tích cô lập sát vỏ kén, tôn trọng tối đa màng phổi tạng; dính nhiều thì cắt cả màng phổi tạng hoặc một phần nhu mô, khâu kín nhu mô; tổn thương không phức tạp có thể bóc qua nội soi",
+        "Lau rửa khoang màng phổi bằng NaCl 0,9%, đặt dẫn lưu silicon 32F; kiểm tra phổi nở tốt rồi đóng ngực, hút dẫn lưu áp lực -20 cmH2O",
+        "Theo dõi monitor, dẫn lưu, X-quang sau 24 giờ; tai biến: chảy máu, xẹp phổi, tràn dịch/tràn khí màng phổi, nhiễm trùng, rò"
+      ]
+    },
+    {
+      "no": 13,
+      "title": "Phẫu thuật bóc u thành ngực",
+      "page": 233,
+      "indications": [
+        "Tất cả các u thành ngực (u phần mềm: u xơ thần kinh, u xơ, u cơ, u mỡ, u máu, u bạch huyết…; u xương, sụn sườn) đều có chỉ định phẫu thuật"
+      ],
+      "contraindications": [
+        "Không có chống chỉ định tuyệt đối; cân nhắc khi người bệnh già yếu, suy kiệt không chịu được phẫu thuật",
+        "Bệnh phối hợp nguy cơ cao (COPD, cao huyết áp, suy tim nặng, lao phổi tiến triển, tai biến mạch não)",
+        "Chống chỉ định ngoại khoa: rối loạn đông máu, đang viêm cấp, sốt cao"
+      ],
+      "steps": [
+        "Gây mê nội khí quản; tư thế nằm nghiêng, ngửa hoặc sấp tùy vị trí khối u",
+        "Mở trực tiếp vào tổn thương, cắt ít cơ nhất có thể",
+        "Phẫu tích bộc lộ, cô lập khối u, thắt hoặc đốt mạch nuôi, lấy bỏ toàn bộ khối u; u lành có thể bóc trong hoặc ngoài vỏ, u ác tính cắt rộng bảo đảm diện cắt R0",
+        "Cầm máu, lau rửa, khâu phục hồi lấy kín đáy; tổn thương rộng đặt dẫn lưu; rách màng phổi thì dẫn lưu hút liên tục -20 cmH2O",
+        "Theo dõi monitor, dịch dẫn lưu, X-quang ngực sau 24 giờ; tai biến chảy máu, hematom (mổ lại), nhiễm trùng vết mổ"
+      ]
+    },
+    {
+      "no": 14,
+      "title": "Phẫu thuật cắt u xương sườn",
+      "page": 236,
+      "indications": [
+        "Tất cả các u xương sườn lành tính hay ác tính nguyên phát tại xương (thường ở 1 xương sườn) đều phải đặt khả năng phẫu thuật"
+      ],
+      "contraindications": [
+        "U thứ phát nhiều ổ trên 1 xương hoặc nhiều xương do ung thư nơi khác di căn tới",
+        "Người bệnh già yếu, suy kiệt không chịu được phẫu thuật",
+        "Chống chỉ định ngoại khoa: rối loạn đông máu, đang viêm nhiễm cấp, sốt cao"
+      ],
+      "steps": [
+        "Gây mê nội khí quản; nằm nghiêng, ngửa hoặc sấp tùy vị trí khối u",
+        "Mở trực tiếp vào tổn thương, song song theo hướng xương sườn",
+        "Bộc lộ đoạn xương sườn định cắt, róc màng xương trên và dưới khối u, luồn Deschamp dưới xương sườn, cắt 2 đầu bằng kìm Liston lấy bỏ đoạn xương tổn thương; thao tác nhẹ tránh rách màng phổi",
+        "Cầm máu, lau rửa NaCl 0,9% hoặc oxy già, đặt dẫn lưu, đóng vết mổ; rách màng phổi thì dẫn lưu khoang màng phổi silicon 30F, hút -20 cmH2O (xương sườn số 1 đường mổ từ hố thượng đòn, phức tạp hơn)",
+        "Theo dõi monitor và dẫn lưu; tai biến: chảy máu, máu tụ (mổ lại), tràn khí, tràn dịch, tràn máu màng phổi, nhiễm trùng vết mổ"
+      ]
+    },
+    {
+      "no": 22,
+      "title": "Cắt u trực tràng ống hậu môn đường dưới",
+      "page": 341,
+      "indications": [
+        "Các polyp tại trực tràng thấp hoặc ống hậu môn",
+        "Ung thư trên nền một polyp hoặc ung thư tại chỗ, u chưa xâm lấn hết 1/4 chu vi, chưa xâm lấn qua lớp hạ niêm mạc, chưa di căn hạch vùng và độ mô học thấp",
+        "Người bệnh không chấp nhận mổ bụng, không chấp nhận mang hậu môn nhân tạo vĩnh viễn: mổ lấy u qua hậu môn rồi điều trị bổ sung bằng xạ trị tại chỗ"
+      ],
+      "contraindications": [
+        "Các bệnh toàn thân nặng",
+        "Ung thư xâm lấn đến lớp cơ, xâm lấn quá 1/4 chu vi, độ ác tính cao, di căn hạch hoặc di căn xa"
+      ],
+      "steps": [
+        "Chuẩn bị: làm sạch ruột (uống Fortrans 3 gói chiều hôm trước mổ), an thần đêm trước mổ, nhịn ăn uống sáng hôm mổ; xét nghiệm thường quy, đông máu, sinh hóa, điện tim",
+        "Vô cảm: gây mê toàn thân hoặc gây tê vùng; tư thế nằm ngửa, gác dạng 2 chân lên giá tư thế sản khoa, phẫu thuật viên ngồi giữa 2 chân người bệnh",
+        "Mở hậu môn, nong cơ tròn hậu môn; bộc lộ rõ u, kéo ra ngoài",
+        "Khâu cầm máu vòng quanh chân u, cắt u vòng quanh chân u với khoảng cách an toàn",
+        "Khâu phục hồi lại niêm mạc ruột, chú ý không làm hẹp trực tràng hậu môn",
+        "Xử trí tai biến: thủng ruột (mổ lại khâu lỗ thủng, làm sạch ổ phúc mạc); chảy máu (mổ lại khâu cầm máu); hẹp lòng trực tràng (mổ lại cắt chỉ khâu, phục hồi niêm mạc)"
+      ]
+    },
+    {
+      "no": 23,
+      "title": "Cắt bán phần dạ dày cực dưới do ung thư và vét hạch hệ thống D2",
+      "page": 262,
+      "indications": [
+        "Ung thư dạ dày cực dưới vùng hang môn vị"
+      ],
+      "contraindications": [
+        "Ung thư phần đứng bờ cong nhỏ lan lên trên, phần thân vị, phần tâm phình vị",
+        "Ung thư di căn xa: gan, phổi, phúc mạc, não",
+        "Thể trạng chung suy yếu"
+      ],
+      "steps": [
+        "Gây mê nội khí quản; nằm ngửa; rạch trắng giữa trên rốn kéo dài xuống dưới rốn; thăm dò toàn bộ ổ bụng",
+        "Cắt mạc nối lớn, dây chằng vị đại tràng, mặt trên mạc treo đại tràng ngang, kèm hạch nhóm 4",
+        "Thắt mạch vị mạc nối phải tại gốc, nạo vét hạch nhóm 6; thắt động mạch môn vị tận gốc, vét hạch nhóm 3, 5, dọc động mạch gan chung (8, 9, 11) và nhóm 12",
+        "Cắt tá tràng, đóng mỏm tá tràng (máy GIA hoặc khâu); thắt mạch vị trái tận gốc, vét hạch nhóm 7 và nhóm 1",
+        "Cắt dạ dày cách bờ khối u tối thiểu 5 cm; lập lại lưu thông tiêu hóa kiểu Billroth II hoặc Billroth I",
+        "Kiểm tra miệng nối, lau rửa, dẫn lưu dưới gan khi cần, đóng bụng; ghi chi tiết bệnh phẩm và các nhóm hạch gửi giải phẫu bệnh",
+        "Theo dõi 48 giờ đầu mạch, huyết áp, nước tiểu, dẫn lưu; biến chứng: chảy máu, tổn thương lách, đường mật, tĩnh mạch cửa, viêm phúc mạc do rò, áp xe tồn dư, tắc ruột sớm"
+      ]
+    },
+    {
+      "no": 24,
+      "title": "Cắt toàn bộ dạ dày do ung thư và vét hạch hệ thống D2",
+      "page": 265,
+      "indications": [
+        "Ung thư dạ dày cực trên vùng thân, tâm phình vị"
+      ],
+      "contraindications": [
+        "Ung thư di căn xa: gan, phổi, phúc mạc, não",
+        "Thể trạng chung suy yếu"
+      ],
+      "steps": [
+        "Gây mê nội khí quản; nằm ngửa kê gối ở lưng ngang mũi ức; rạch trắng giữa trên rốn kéo dài xuống dưới rốn; thăm dò toàn bộ ổ bụng",
+        "Cắt mạc nối lớn khỏi đại tràng từ phải sang trái tới rốn lách, thắt mạch máu ngắn, kèm hạch nhóm 4; thắt mạch vị mạc nối phải tận gốc, vét hạch nhóm 6",
+        "Thắt động mạch môn vị, vét hạch nhóm 3, 5; cắt tá tràng, đóng mỏm; thắt bó mạch vị trái tận gốc, vét hạch nhóm 7",
+        "Cắt tâm vị thực quản: giải phóng thực quản bụng, vét hạch nhóm 1, 2, cắt 2 dây thần kinh X; khâu mốc thực quản, sinh thiết tức thì diện cắt",
+        "Vét hạch nhóm 8, 9, 12, 10, 11; nếu nhóm 9, 10 có di căn thì cắt toàn bộ dạ dày mở rộng kèm đuôi tụy, lách",
+        "Lập lại lưu thông: nối thực quản hỗng tràng kiểu Roux en Y (hoặc Omega); treo miệng nối lên lỗ hoành, dẫn lưu cạnh miệng nối, đóng bụng; ghi chi tiết bệnh phẩm, nhóm hạch gửi giải phẫu bệnh",
+        "Sau mổ: theo dõi 48 giờ, kháng sinh phổ rộng kết hợp Metronidazol, nuôi dưỡng tĩnh mạch 5-7 ngày; xử trí chảy máu, viêm phúc mạc do rò, áp xe tồn dư, tắc ruột sớm"
+      ]
+    },
+    {
+      "no": 25,
+      "title": "Mở thông dạ dày nuôi dưỡng",
+      "page": 286,
+      "indications": [
+        "Nuôi dưỡng trong ung thư thực quản, hầu họng không có khả năng phẫu thuật",
+        "Nuôi dưỡng tạm thời: hẹp thực quản do bỏng, viêm và sau phẫu thuật lớn ở bụng cần được nuôi dưỡng bổ sung",
+        "Hút dịch dạ dày - ruột để giảm áp lực đường tiêu hóa trong một thời gian"
+      ],
+      "contraindications": [
+        "Quy trình gốc không có mục chống chỉ định"
+      ],
+      "steps": [
+        "Tư thế người bệnh nằm ngửa, đầu hơi cao; vô cảm bằng gây mê nội khí quản, tĩnh mạch hoặc gây tê tại chỗ",
+        "Yêu cầu: đặt dẫn lưu vào lòng dạ dày càng cao càng tốt (phình vị), cố định dẫn lưu lâu ngày, không được tuột ít nhất 10 ngày",
+        "Mở bụng đường trắng giữa trên rốn hay bờ ngoài cơ thẳng to bên trái",
+        "Vào ổ bụng, tìm phình vị, đục lỗ qua thành dạ dày, đặt ống dẫn lưu (Malecot, Pezzer, Nelaton cỡ 22-24 Ch) và cố định bằng 2-3 mũi khâu túi",
+        "Theo phương pháp Witzel: khâu ép dẫn lưu trên dọc thành dạ dày dài 8-10 cm, khâu đính đường hầm vào thành bụng",
+        "Đưa dẫn lưu ra ngoài bằng lỗ đối chiếu trên thành dạ dày, cố định ống dẫn lưu vào thành bụng, khâu lại thành bụng và da",
+        "Theo dõi: thay băng hàng ngày; bắt đầu bơm cho ăn qua ống thông sau 24 giờ, sau ăn rửa ống bằng 20 ml nước; từ ngày thứ 10 có thể thay ống thông mới nếu cần",
+        "Xử trí tai biến: rơi ống dẫn lưu quá sớm thì phẫu thuật đặt lại; viêm phúc mạc do dò dịch dạ dày vào ổ bụng thì phẫu thuật lại"
+      ]
+    },
+    {
+      "no": 26,
+      "title": "Cắt khối tá tụy do ung thư đầu tụy",
+      "page": 390,
+      "indications": [
+        "Tổn thương ung thư đầu tụy, tá tràng, đoạn thấp ống mật chủ"
+      ],
+      "contraindications": [
+        "Ung thư lan rộng tại chỗ: xâm lấn rộng cuống gan, tĩnh mạch cửa, mạch mạc treo tràng trên",
+        "Ung thư di căn xa: gan, phổi, não",
+        "Thể trạng suy yếu, bệnh phối hợp nặng: hen phế quản, đái đường, cao huyết áp, rối loạn đông máu"
+      ],
+      "steps": [
+        "Gây mê nội khí quản; nằm ngửa kê gối ở lưng; mở bụng trắng giữa trên rốn (có thể thêm dưới rốn hoặc dưới sườn hai bên), đánh giá gan, phúc mạc, các tạng",
+        "Bộc lộ đầu và thân tụy: giải phóng mạc nối lớn, hạ đại tràng góc gan, giải phóng khối tá tụy (Kocher); phẫu tích cuống gan, nạo vét hạch tới bó mạch thân tạng, cắt túi mật, thắt động mạch môn vị và vị tá tràng",
+        "Phẫu tích bờ dưới tụy, mặt sau đầu tụy tá tràng; giải phóng góc tá hỗng tràng, cắt đoạn hỗng tràng đầu 15-20 cm dưới góc Treitz",
+        "Cắt hang vị dạ dày (1/3 dưới), cắt đầu tụy ở mức eo tụy theo trục tĩnh mạch cửa - mạc treo tràng (sinh thiết tức thì diện cắt), cắt ống mật chủ đoạn thấp",
+        "Lập lại lưu thông: nối mỏm tụy, ống gan, mỏm dạ dày với quai hỗng tràng đầu tiên (phương pháp Child) hoặc nối mỏm tụy vào mặt sau dạ dày; dẫn lưu silicon cạnh miệng nối tụy và ống gan, đóng bụng",
+        "Theo dõi 48 giờ đầu, kháng sinh (có Metronidazol), thuốc dự phòng viêm tụy cấp, dinh dưỡng tĩnh mạch; xử trí chảy máu, rách tĩnh mạch cửa, viêm phúc mạc do rò miệng nối, áp xe tồn dư, tắc ruột"
+      ]
+    },
+    {
+      "no": 35,
+      "title": "Kỹ thuật cắt buồng trứng trong điều trị nội tiết ung thư vú",
+      "page": 431,
+      "indications": [
+        "Người bệnh ung thư biểu mô tuyến vú còn kinh, có tình trạng thụ thể nội tiết dương tính"
+      ],
+      "contraindications": [
+        "Người bệnh có bệnh nặng chống chỉ định về ngoại khoa và gây mê",
+        "Ung thư vú có thụ thể nội tiết âm tính",
+        "Người bệnh ung thư vú đã mãn kinh",
+        "Tương đối: thụ thể nội tiết dương tính nhưng ở tuổi sắp mãn kinh (có thể dùng biện pháp ức chế buồng trứng bằng thuốc)"
+      ],
+      "steps": [
+        "Gây mê nội khí quản, nằm ngửa đầu thấp; nhịn ăn trước thủ thuật",
+        "Mổ mở: mở bụng đường giữa dưới rốn, gạt ruột và mạc nối lớn lên trên, đánh giá gan và ổ bụng; cặp 2 cuống mạch buồng trứng bằng 2 pince Kocher, cắt bỏ buồng trứng, khâu cầm máu kỹ; làm tương tự bên đối diện; kiểm tra cầm máu, dẫn lưu Douglas khi cần, đóng bụng",
+        "Mổ nội soi: đặt trocart 10 dưới rốn, bơm hơi, đưa camera kiểm tra ổ bụng; đặt 2 trocart 5; nâng buồng trứng, đốt 2 cuống mạch bằng dao lưỡng cực rồi cắt, cầm máu kỹ; làm tương tự bên đối diện",
+        "Cho 2 buồng trứng vào túi lấy bệnh phẩm, rút qua lỗ trocart 10 (kiểm tra túi không thủng, bệnh phẩm lấy đủ); khâu phúc mạc, cân, da các lỗ trocart",
+        "Theo dõi chảy máu, dẫn lưu; xử trí tai biến bơm khí (rối loạn nhịp tim, tụt huyết áp), tai biến chọc trocart (chảy máu, tổn thương ruột), chảy máu sau mổ (mổ lại)"
+      ]
+    },
+    {
+      "no": 36,
+      "title": "Kỹ thuật tái tạo tuyến vú sau phẫu thuật ung thư vú",
+      "page": 437,
+      "indications": [
+        "Người bệnh ung thư vú đã có chỉ định cắt một phần hoặc toàn bộ tuyến vú và có nhu cầu tạo hình (chất liệu tùy thể tích mô vú cần bù đắp và khả năng của vạt hay vật liệu thay thế)"
+      ],
+      "contraindications": [
+        "Ung thư vú giai đoạn muộn, nhất là đã xâm lấn, vỡ loét ra da",
+        "Bệnh nặng về chuyển hóa (béo phì, đái tháo đường) có thể chống chỉ định sử dụng vạt cơ thẳng bụng",
+        "Các chống chỉ định ngoại khoa nói chung"
+      ],
+      "steps": [
+        "Gây mê nội khí quản; vẽ trước đường mổ trên da tuyến vú dự định cắt bỏ, ước lượng thể tích tuyến vú bị cắt; chọn vạt tự thân hoặc chất liệu thay thế (implant)",
+        "Tạo hình một thì: cắt tuyến vú triệt căn cải biên (dùng implant thì cắt qua đường mổ tiết kiệm da)",
+        "Vạt tự thân: bóc vạt da cơ mạch máu, giải phóng tới gốc cuống mạch, tạo đường hầm dưới da, chuyển vạt đến vị trí nhận không căng xoắn, tạo bầu vú cân xứng bên đối diện, khâu cố định đáy vạt, đặt dẫn lưu, khâu da; tạo núm vú, xăm quầng vú",
+        "Chất liệu thay thế: đưa implant vào vị trí nhận, hiệu chỉnh cân xứng với bên đối diện, đặt dẫn lưu, khâu da",
+        "Tạo hình hai thì: sau khi hoàn tất điều trị bổ trợ, ổn định (tốt nhất tối thiểu sau 2 năm); có thể đặt túi giãn da, bơm dần 2-3 tuần rồi lấy bỏ và tạo hình như một thì",
+        "Theo dõi chảy máu, tụ máu, hoại tử vạt (sát trong 24-48 giờ đầu); chỉnh sửa nếu chưa đạt thẩm mỹ"
+      ]
+    },
+    {
+      "no": 37,
+      "title": "Phẫu thuật cắt tuyến vú vét hạch nách",
+      "page": 440,
+      "indications": [
+        "Ung thư vú giai đoạn 0, I ở người bệnh nhiều tuổi không có nhu cầu bảo tồn vú hoặc u ở vị trí trung tâm",
+        "Ung thư vú giai đoạn II, IIIA, IIIB",
+        "Ung thư vú giai đoạn IIIB, IV sau điều trị tân hỗ trợ"
+      ],
+      "contraindications": [
+        "Ung thư vú giai đoạn IIIB, IV chưa điều trị tân hỗ trợ",
+        "Ung thư vú thể viêm",
+        "Người bệnh đang mắc bệnh nội khoa (đái tháo đường, huyết áp cao, tim mạch…) có chống chỉ định với gây mê hồi sức"
+      ],
+      "steps": [
+        "Gây mê nội khí quản (hoặc gây mê tĩnh mạch); nằm ngửa, cánh tay cùng bên dang rộng bằng vai, đệm nhỏ dưới vai; tạo hình vú một thì thì sát trùng cả vú đối bên",
+        "Rạch da hình múi cam nằm ngang bao quanh chu vi vú (hoặc hình elip gồm cả sẹo sinh thiết cũ và núm vú)",
+        "Cắt tuyến vú (kỹ thuật Patey cải biên): bóc tách hai vạt da bằng dao điện (dưới da khoảng 5 mm), bóc tuyến vú tới cân cơ ngực lớn (u dính sâu thì lấy một phần cơ ngực lớn), lật bỏ tuyến vú từ trong ra ngoài tới đuôi nách",
+        "Vét hạch nách: bộc lộ bờ ngoài cơ lưng to, tĩnh mạch nách, bảo tồn thần kinh ngực dài, ngực lưng và bó mạch thần kinh cơ ngực bé; lấy tổ chức hạch từ ngoài vào trong, hạn chế vét lên trên tránh tổn thương đám rối thần kinh cánh tay",
+        "Rửa vết mổ, cầm máu kỹ, đặt dẫn lưu (hố nách và thành ngực), đóng vết mổ"
+      ]
+    },
+    {
+      "no": 38,
+      "title": "Cắt một phần tuyến vú, vét hạch nách",
+      "page": 444,
+      "indications": [
+        "Ung thư vú đã khẳng định bằng mô bệnh học, với: kích thước u ≤ 3 cm, một ổ, hạch vùng N0, N1, chưa có di căn xa, canxi hóa khu trú trên phim chụp vú"
+      ],
+      "contraindications": [
+        "Tuyệt đối: nhiều u (đa ổ); canxi hóa lan tỏa trên phim chụp vú; u ở trung tâm hoặc sát quầng vú; tiền sử chiếu xạ vào vùng vú; có thai",
+        "Tương đối: u vú lớn trên tuyến vú nhỏ; vú lớn thõng xuống quá nhiều gây khó khăn xạ trị; tiền sử bệnh collagen mạch máu"
+      ],
+      "steps": [
+        "Gây mê nội khí quản hoặc mask thanh quản; nằm ngửa, cánh tay bên bệnh dang rộng bằng vai, đệm nhỏ dưới vai; sát trùng vú và 1/3 trên cánh tay",
+        "Đường rạch: một đường cùng với đường mổ rộng để vét hạch nách nếu u ở 1/4 trên ngoài; u xa hố nách thì hai đường riêng; đã sinh thiết thì đường rạch bao cả vị trí cũ",
+        "Lấy bỏ rộng tổn thương: cắt u kèm mô lành xung quanh khoảng 2 cm thành một khối; sinh thiết tức thì các diện cắt, đặt clip đánh dấu vị trí u cho xạ trị; cầm máu, che lấp khuyết hổng bằng vạt tại chỗ",
+        "Vét hạch nách như trong phẫu thuật cắt tuyến vú: bộc lộ bờ ngoài cơ lưng to, tĩnh mạch nách, bảo tồn thần kinh ngực dài, ngực lưng, lấy tổ chức hạch từ ngoài vào trong",
+        "Rửa, cầm máu kỹ, đặt 1-2 dẫn lưu (hố nách, thành ngực), đóng vết mổ; theo dõi chảy máu, dịch dẫn lưu, nuôi dưỡng vạt da và nhiễm khuẩn"
+      ]
+    },
+    {
+      "no": 39,
+      "title": "Kỹ thuật sinh thiết hạch cửa bằng chỉ thị màu trong đánh giá di căn hạch nách của người bệnh ung thư vú",
+      "page": 428,
+      "indications": [
+        "Người bệnh đã được chẩn đoán ung thư biểu mô tuyến vú",
+        "Giai đoạn bệnh T1, T2, T3, N0 trên lâm sàng",
+        "Ung thư biểu mô tại chỗ của tuyến vú nhưng có nguy cơ cao (u to, đa ổ trên phim X-quang tuyến vú)"
+      ],
+      "contraindications": [
+        "Ung thư vú tiến triển tại chỗ; T4",
+        "Có tiền sử phẫu thuật vùng nách",
+        "Hạch nách di căn rõ trên lâm sàng",
+        "U lympho, sarcom của vú",
+        "Tiền sử dị ứng với chất chỉ thị"
+      ],
+      "steps": [
+        "Gây mê nội khí quản; nằm ngửa, tay bên thủ thuật vuông góc với thân, gối kê dưới vai",
+        "Tiêm 3-5 ml xanh methylen vào 4 vị trí dưới da quanh khối u (có thể bổ sung dưới quầng vú), xoa bóp nhẹ 5 phút",
+        "Rạch da dọc bờ cơ ngực lớn dài 3-3,5 cm (để đường mổ cắt tuyến vú có thể bao trọn), mở lá cân đòn - quạ - nách vào hố nách, lần theo đường bạch huyết bắt màu xanh đến hạch",
+        "Lấy bỏ các hạch nhuộm xanh (và hạch to chắc xung quanh), cầm máu kỹ, rửa, khâu phục hồi và khâu da",
+        "Hạch cửa gửi sinh thiết tức thì, nhuộm HE; theo dõi dị ứng tại chỗ tiêm (mẩn đỏ, phản vệ), nước tiểu xanh 2 ngày đầu (bình thường), nhiễm khuẩn vết mổ"
+      ]
+    },
+    {
+      "no": 42,
+      "title": "Phẫu thuật u xơ tuyến vú",
+      "page": 449,
+      "indications": [
+        "Chẩn đoán xác định u xơ tuyến vú dựa vào lâm sàng, chẩn đoán hình ảnh (siêu âm, chụp vú) và chọc hút tế bào"
+      ],
+      "contraindications": [
+        "Có ít nhất một trong ba yếu tố nghi ngờ ung thư: lâm sàng, chẩn đoán hình ảnh hoặc chọc hút tế bào",
+        "Đang mắc bệnh cấp tính khác hoặc rối loạn các yếu tố đông máu",
+        "Dị ứng với thuốc gây tê, gây mê",
+        "Làm nặng thêm bệnh cũ hoặc đe dọa tính mạng người bệnh"
+      ],
+      "steps": [
+        "Nằm ngửa, sát trùng rộng, trải săng; gây tê tại chỗ (lidocain 1% hoặc novocain 3%)",
+        "Rạch da theo đường quầng vú hoặc nếp lằn vú tùy vị trí khối u",
+        "Phẫu tích bộc lộ và lấy gọn u xơ (cả vỏ); bệnh phẩm gửi giải phẫu bệnh bắt buộc",
+        "Cầm máu kỹ, khâu phục hồi tuyến vú (chỉ tự tiêu 3.0 hoặc 4.0), diện bóc tách rộng thì đặt dẫn lưu; khâu da thẩm mỹ, cắt chỉ sau 1 tuần",
+        "Xử trí tai biến: lo lắng hốt hoảng, chảy máu sau mổ (mở lại cầm máu, băng ép), đau choáng (giảm đau), sốc do thuốc tê (xử trí như sốc phản vệ)"
+      ]
+    },
+    {
+      "no": 64,
+      "title": "Truyền hoá chất tĩnh mạch trung tâm qua buồng tiêm",
+      "page": 740,
+      "indications": [
+        "Người bệnh có chỉ định hóa trị",
+        "Người bệnh cần truyền dịch, điện giải, các dung dịch để nuôi dưỡng"
+      ],
+      "contraindications": [
+        "Buồng tiêm truyền đang được theo dõi vì nghi có nhiễm khuẩn",
+        "Người bệnh có sốt nhiễm khuẩn chưa loại trừ khả năng do buồng tiêm"
+      ],
+      "steps": [
+        "Lấy dấu hiệu sinh tồn trước khi truyền (mạch, huyết áp, nhịp thở, nhiệt độ)",
+        "Điều dưỡng đeo khẩu trang, rửa tay, kiểm tra dụng cụ, đặt cọc truyền cạnh giường",
+        "Kiểm tra chai dịch lần 2 (tên dịch, chất lượng, số lượng, hạn dùng) và lắp vào quang treo; sát khuẩn nút chai",
+        "Sát khuẩn kỹ mặt da và xung quanh buồng tiêm truyền bằng cồn iốt pha loãng",
+        "Cắm kim gập góc vào buồng tiêm theo chiều thẳng đứng; điều chỉnh bầu dây truyền và khóa để đạt tốc độ truyền như y lệnh",
+        "Lót gạc đã hấp lên kim và vùng buồng truyền, cố định băng dính vào da; đặt người bệnh tư thế thoải mái",
+        "Ghi phiếu truyền để cạnh chai dịch (họ tên, tuổi, số giường, tên thuốc, số giọt, giờ bắt đầu, người truyền)",
+        "Theo dõi sát người bệnh, cứ 15 phút quan sát một lần để phát hiện tai biến trong suốt quá trình truyền"
+      ]
+    },
+    {
+      "no": 101,
+      "title": "Phẫu thuật cắt u nang vùng cổ",
+      "page": 34,
+      "indications": [
+        "Cắt bỏ nang khe mang (khe mang thứ 2 và thứ 3) khi nang không bị nhiễm trùng",
+        "Nang nhiễm trùng: dùng kháng sinh, trì hoãn phẫu thuật đến khi nang trở lại bình thường; áp xe hóa thì rạch dẫn lưu trước, tái phát thì mổ lấy trọn"
+      ],
+      "contraindications": [
+        "Người bệnh già yếu, suy tim, suy thận nặng không có khả năng chịu đựng được phẫu thuật"
+      ],
+      "steps": [
+        "Gây mê nội khí quản; nằm ngửa, mặt nghiêng về bên lành, độn gối mỏng dưới vai bên bệnh",
+        "Rạch da theo nếp nhăn tự nhiên, dài ngắn tùy vị trí và kích thước u",
+        "Bóc tách vạt da phía trên và dưới, bộc lộ và bảo vệ mạch, thần kinh quan trọng",
+        "Phẫu tích lấy gọn u, tránh làm rách vỏ bao; có đường dò thì cắt theo đường dò tới họng, bảo vệ thần kinh hạ thiệt, phế vị",
+        "Cầm máu, rửa sạch, đặt dẫn lưu, đóng vết mổ theo lớp giải phẫu; rút dẫn lưu thường sau 72 giờ"
+      ]
+    },
+    {
+      "no": 102,
+      "title": "Phẫu thuật cắt u và rò của nang giáp móng (phẫu thuật Sistrunk)",
+      "page": 111,
+      "indications": [
+        "U nang, rò giáp móng: chỉ có phẫu thuật cắt bỏ toàn bộ mới khỏi vĩnh viễn, không cắt hết sẽ tái phát; chọc hút, bơm thuốc, dùng thuốc đều không khỏi"
+      ],
+      "contraindications": [
+        "Thường không có chống chỉ định tuyệt đối"
+      ],
+      "steps": [
+        "Gây mê nội khí quản (không nên gây tê); nằm ngửa, cổ duỗi tối đa bằng gối lót dưới 2 vai",
+        "Rạch ngang phía trước u; nếu có rò thì rạch vòng quanh lỗ rò và rộng hơn lỗ rò",
+        "Bóc tách u, ống giáp lưỡi theo hướng xương móng (có thể dùng que thăm trong đường rò), bóc vòng quanh xương móng",
+        "Cắt 1 đoạn thân xương móng dài khoảng 1 cm, tiếp tục phẫu tích ống giáp lưỡi sâu vào đáy lưỡi (ngón tay ấn đỉnh V lưỡi từ trong miệng), lấy toàn bộ nang hay ống rò",
+        "Cầm máu, khâu khít 2 mảnh xương móng, đặt dẫn lưu nhỏ, khâu cân và da",
+        "Theo dõi mạch, huyết áp đến khi rút nội khí quản; tai biến: nhiễm trùng, tái phát, chảy máu sau mổ gây khó thở (khai khí đạo, gây mê cầm máu lại)"
+      ]
+    },
+    {
+      "no": 109,
+      "title": "Cắt một bên phổi do ung thư",
+      "page": 197,
+      "indications": [
+        "Ung thư phế quản gốc cách Carina > 2 cm",
+        "U to lan nhiều thùy",
+        "Giai đoạn bệnh dưới IIIA"
+      ],
+      "contraindications": [
+        "Chống chỉ định của gây mê",
+        "Chức năng thông khí phổi thấp (VC < 90%)",
+        "Giai đoạn bệnh IIIB – IV"
+      ],
+      "steps": [
+        "Gây mê nội khí quản ống Carlens, 2-3 đường truyền tĩnh mạch (ngoại vi, trung tâm); nằm nghiêng 90° sang bên đối diện",
+        "Mở ngực đường sau bên khoang liên sườn V (có thể cắt ngang cơ răng to)",
+        "Phẫu tích riêng động mạch và 2 tĩnh mạch phổi, kẹp, cắt, khâu đầu trung tâm (Prolen 4-5/0)",
+        "Cắt ngang phế quản gốc đến phần lành, lấy diện cắt làm giải phẫu bệnh, khâu mỏm cắt (chỉ tiêu chậm 3-4/0); vét hạch theo nhóm (trái 2L–10L, phải 2R–10R)",
+        "Thử độ kín mỏm phế quản bằng huyết thanh, đặt dẫn lưu khí màng phổi không hút áp lực (ghi rõ vào hồ sơ), đóng ngực",
+        "Theo dõi mạch, huyết áp, chảy máu (dẫn lưu > 200 ml/giờ trong 2-3 giờ đầu thì mổ lại), X-quang ngay và sau 24 giờ, bục mỏm phế quản; sau mổ hóa chất bổ trợ, tia xạ khi hạch di căn hoặc diện cắt còn tế bào ung thư"
+      ]
+    },
+    {
+      "no": 110,
+      "title": "Cắt mảng thành ngực trong u một hoặc nhiều xương sườn",
+      "page": 239,
+      "indications": [
+        "U xương sườn lành tính (u tế bào khổng lồ, u sụn lành, u quá phát xương, lao xương…)",
+        "Sarcom sụn sườn, osteosarcoma xương sườn, ung thư phần mềm thành ngực",
+        "Loét phá hủy xương sau tia xạ điều trị ung thư vú"
+      ],
+      "contraindications": [
+        "Chống chỉ định của gây mê",
+        "Chức năng thông khí phổi thấp (VC < 70%)",
+        "Ung thư xương giai đoạn muộn",
+        "Tổn thương > 4 khoang liên sườn"
+      ],
+      "steps": [
+        "Gây mê nội khí quản ống Carlens, 2-3 đường truyền tĩnh mạch; nằm ngửa, nghiêng 90° hoặc sấp tùy vị trí; mở vào khoang lồng ngực cách rìa u ít nhất 3 cm nếu là ung thư",
+        "Cắt đoạn xương sườn không vào khoang lồng ngực (một hoặc hai xương) khi u lành",
+        "Cắt mảng thành ngực khi loét, phá hủy xương sau tia xạ, hoặc theo diện u xâm lấn cách rìa u 3 cm nếu ung thư; cắt tối đa 4 khoang liên sườn liên tiếp",
+        "Khâu phục hồi chỗ khuyết: khâu treo nhu mô phổi vào chỗ khuyết hoặc che bằng màng prolene, khâu phủ cơ, da; cắt rộng không đủ cơ thì dùng vạt da cơ",
+        "Theo dõi mạch, huyết áp, thở; chảy máu (dẫn lưu > 200 ml/giờ trong 2-3 giờ đầu thì mổ lại); X-quang ngay và sau 48 giờ; vỗ rung, tập thở sớm; ung thư thì xét tia xạ hậu phẫu"
+      ]
+    },
+    {
+      "no": 123,
+      "title": "Cắt dạ dày toàn bộ do ung thư và vét hạch",
+      "page": 277,
+      "indications": [
+        "Ung thư vùng tâm phình vị, ung thư toàn bộ dạ dày",
+        "Ung thư vùng hang vị lan lên thân vị dạ dày"
+      ],
+      "contraindications": [
+        "Ung thư ăn lan lên thực quản kèm di căn xa: gan, phổi",
+        "Người bệnh yếu, suy kiệt"
+      ],
+      "steps": [
+        "Nằm ngửa, gối nhỏ ở lưng ngang D11-D12; gây mê nội khí quản có dãn cơ; rạch đường giữa trên rốn vòng qua rốn; đánh giá tổn thương dạ dày và các tạng",
+        "Tách mạc nối lớn khỏi đại tràng ngang; kẹp cắt bó mạch vị mạc nối phải, bó mạch môn vị sát gốc, vét hạch dưới và trên môn vị",
+        "Cắt tá tràng dưới môn vị tối thiểu 2 cm, đóng mỏm tá 1-2 lớp; vét hạch cuống gan, dọc động mạch gan chung, động mạch lách; kẹp cắt bó mạch vành vị sát gốc, vét hạch thân tạng và rốn lách",
+        "Giải phóng góc His, thực quản bụng, vét hạch bờ phải và trái tâm vị, cắt thực quản",
+        "Lập lại lưu thông tiêu hóa theo Roux en Y, đặt sonde qua miệng nối; cầm máu, lau bụng, dẫn lưu dưới gan, đóng bụng theo lớp (có thể mở rộng cắt gan, lách, đuôi tụy, đoạn đại tràng)",
+        "Theo dõi toàn trạng, dẫn lưu, nước tiểu; xử trí chảy máu lách, tổn thương đường mật, tĩnh mạch cửa, viêm phúc mạc, rò mỏm tá tràng, áp xe dưới hoành, tắc ruột; hóa trị bổ trợ"
+      ]
+    },
+    {
+      "no": 124,
+      "title": "Cắt toàn bộ dạ dày do ung thư có tạo hình bằng ruột non",
+      "page": 279,
+      "indications": [
+        "Ung thư vùng tâm phình vị",
+        "Ung thư vùng hang vị lan lên thân vị dạ dày"
+      ],
+      "contraindications": [
+        "Ung thư ăn lan lên thực quản kèm di căn xa: gan, phổi",
+        "Người bệnh yếu, suy kiệt"
+      ],
+      "steps": [
+        "Nằm ngửa, gối nhỏ ngang D11-D12; gây mê nội khí quản có dãn cơ; rạch đường giữa trên rốn vòng qua rốn; đánh giá tổn thương",
+        "Tách mạc nối lớn, kẹp cắt bó mạch vị mạc nối phải, môn vị, vành vị sát gốc, vét hạch dưới, trên môn vị, cuống gan, động mạch gan chung, lách, thân tạng, rốn lách",
+        "Giải phóng góc His, thực quản bụng, vét hạch bờ phải và trái tâm vị, cắt thực quản",
+        "Tạo hình bằng ruột non: chọn đoạn ruột non cách góc Treitz trên 40 cm tưới máu tốt, nối thực quản 1-2 lớp, đầu dưới nối với tá tràng; miệng nối kín, không căng",
+        "Đặt sonde qua miệng nối thực quản ruột, cầm máu, lau bụng, dẫn lưu dưới gan, đóng bụng theo lớp",
+        "Theo dõi toàn trạng, dẫn lưu, nước tiểu; xử trí chảy máu, tổn thương đường mật, tĩnh mạch cửa, viêm phúc mạc do bục miệng nối, áp xe dưới hoành, tắc ruột; hóa chất bổ trợ"
+      ]
+    },
+    {
+      "no": 125,
+      "title": "Cắt lại đại tràng do ung thư",
+      "page": 327,
+      "indications": [
+        "Ung thư đại tràng tái phát",
+        "Ung thư đại tràng mới xuất hiện ở người bệnh đã mổ ung thư đại tràng"
+      ],
+      "contraindications": [
+        "Bệnh toàn thân nặng; chống chỉ định tương đối khi ung thư đã di căn xa đến các tạng",
+        "Ung thư gây biến chứng thủng ruột viêm phúc mạc",
+        "Tắc ruột"
+      ],
+      "steps": [
+        "Gây mê toàn thân; nằm ngửa; mổ đường trắng giữa dưới rốn hoặc đường trắng bên",
+        "Thăm khám toàn bộ ổ bụng tìm di căn; đánh giá thương tổn: vị trí (miệng nối cũ, vùng mổ cũ hay khối u mới), kích thước, xâm lấn, hạch vùng",
+        "Tùy tình huống: cắt đại tràng phải hoặc trái, cắt toàn bộ phần đại tràng còn lại (bảo tồn trực tràng) hoặc cắt toàn bộ đại trực tràng",
+        "Di động đoạn đại tràng chứa khối u, thắt các cuống mạch, cắt cách mép u tối thiểu 5 cm về hai phía",
+        "Lập lại lưu thông tiêu hóa bằng miệng nối (khâu tay hoặc máy); miệng nối nguy cơ thì làm hậu môn nhân tạo bảo vệ; không bảo tồn được cơ tròn thì hậu môn nhân tạo vĩnh viễn; dẫn lưu, đóng bụng 2 lớp",
+        "Xử trí tai biến: chảy máu, tổn thương niệu quản (khâu nối, đặt sonde JJ), dò miệng nối (mổ lại, hậu môn nhân tạo trên dòng), áp xe tồn dư"
+      ]
+    },
+    {
+      "no": 126,
+      "title": "Phẫu thuật các khối u sau phúc mạc",
+      "page": 396,
+      "indications": [
+        "Các trường hợp u sau phúc mạc, thể trạng chung cho phép người bệnh vượt qua một cuộc đại phẫu thuật"
+      ],
+      "contraindications": [
+        "Các trường hợp có chống chỉ định chung của phẫu thuật và gây mê hồi sức",
+        "Người bệnh và gia đình không chấp nhận phẫu thuật",
+        "U xâm lấn rộng không còn khả năng cắt bỏ"
+      ],
+      "steps": [
+        "Gây mê toàn thân hoặc tê tủy sống (có thể kết hợp giảm đau ngoài màng cứng); nằm ngửa hai chân dạng hoặc duỗi thẳng, tư thế phụ khoa nếu khối u ở tiểu khung",
+        "Đường mổ giữa trên dưới rốn, mở rộng tùy vị trí u; u lệch phải hay trái có thể đi đường trắng bên, trong hay ngoài phúc mạc",
+        "Bộc lộ khoang sau phúc mạc quanh khối u, phẫu tích kiểm soát các nguồn mạch vào và ra khỏi khối u; có thể cắt một phần hoặc cắt tạng bị xâm lấn (đoạn ruột, lách, tuyến thượng thận…)",
+        "Kiểm tra cầm máu kỹ, lập lại khoang phúc mạc, đặt dẫn lưu, đóng bụng theo các lớp giải phẫu",
+        "Sau mổ: nuôi dưỡng tĩnh mạch, kháng sinh, giảm đau, theo dõi nước tiểu 24 giờ và dẫn lưu (rút sau 3-4 ngày); tai biến: mất máu do tổn thương mạch lớn, thủng tạng rỗng, hoại tử ruột, bục miệng nối; hóa xạ trị bổ trợ tùy mô bệnh học"
+      ]
+    },
+    {
+      "no": 132,
+      "title": "Phẫu thuật cắt buồng trứng, hai phần phụ trong điều trị ung thư vú",
+      "page": 435,
+      "indications": [
+        "Người bệnh ung thư vú còn kinh nguyệt",
+        "Kết quả mô bệnh học có thụ thể nội tiết ER và/hoặc PR dương tính",
+        "Người bệnh không mắc bệnh nội khoa nặng khác không cho phép gây mê nội khí quản hoặc gây tê tủy sống"
+      ],
+      "contraindications": [
+        "Người bệnh đã mãn kinh",
+        "Ung thư đã di căn xa tới não, phổi, gan, xương",
+        "Người bệnh mắc bệnh nội khoa nặng: tim mạch"
+      ],
+      "steps": [
+        "Gây mê nội khí quản hoặc tê tủy sống; nằm ngửa, bàn mổ hơi thấp về phía đầu; thụt tháo trước mổ",
+        "Rạch đường giữa dưới rốn hoặc đường ngang ngay trên mu; kiểm tra ổ bụng (dịch, gan, thận, tử cung, hai vòi trứng, hai buồng trứng)",
+        "Chèn gạc đẩy ruột lên cao, phẫu tích bộc lộ bó mạch buồng trứng, kẹp cắt thắt bó mạch buồng trứng hai bên",
+        "Kẹp cắt thắt buồng trứng và vòi trứng khỏi tử cung, buộc cầm máu và khâu vùi mỏm cắt; kiểm tra cầm máu kỹ, lau sạch ổ bụng",
+        "Đóng thành bụng theo từng lớp; theo dõi mạch, huyết áp, nhịp thở, nhiệt độ, vết mổ, trung đại tiện, chảy máu qua ống dẫn lưu"
+      ]
+    },
+    {
+      "no": 133,
+      "title": "Phẫu thuật Wertheim Meigs điều trị ung thư cổ tử cung",
+      "page": 513,
+      "indications": [
+        "Ung thư cổ tử cung giai đoạn IA2 ở phụ nữ nhiều tuổi, giai đoạn IB với u = 2 cm (Wertheim typ III)",
+        "Ung thư cổ tử cung giai đoạn IB (u > 2 cm) - giai đoạn IIB proximal đã xạ trị tiền phẫu (Wertheim typ II)"
+      ],
+      "contraindications": [
+        "Người bệnh quá già, yếu, có các bệnh phối hợp",
+        "Ung thư cổ tử cung giai đoạn IIB xâm lấn xa (IIB distal), giai đoạn III, IV"
+      ],
+      "steps": [
+        "Gây mê nội khí quản, nằm ngửa bàn hơi thấp về phía đầu; kháng sinh dự phòng, thuốc tẩy ruột tối hôm trước; mở bụng đường trắng giữa dưới rốn, mở rộng trên rốn 2-3 cm",
+        "Thăm dò: di căn phúc mạc, gan, tình trạng hạch chậu, hạch chủ bụng (nghi ngờ thì sinh thiết tức thì), parametrium 2 bên, tử cung và buồng trứng",
+        "Khâu kéo đáy tử cung, thắt cắt cao bó mạch tử cung - buồng trứng, dây chằng tròn, mở phúc mạc bóc tách tử cung, âm đạo khỏi bàng quang",
+        "Vét hạch chậu (trên chỗ chia đôi động mạch chậu gốc, theo động mạch chậu ngoài, nhóm hố bịt); hạch chủ bụng dương tính thì vét tới tĩnh mạch thận trái",
+        "Thắt động mạch tử cung, cắt parametre (typ II: bóc niệu quản, cắt tại vị trí cũ niệu quản; typ III: mở hố cạnh bàng quang, cạnh trực tràng, cắt ngoài niệu quản); mở Douglas, cắt dây chằng tử cung - cùng sát xương cùng",
+        "Cắt sâu âm đạo 2-3 cm tới tổ chức lành, để hở phúc mạc, dẫn lưu túi cùng Douglas ra hố chậu phải; kiểm tra, đóng bụng; theo dõi rách tĩnh mạch, tổn thương thần kinh bịt, niệu quản, chảy máu, bục miệng nối"
+      ]
+    },
+    {
+      "no": 136,
+      "title": "Phẫu thuật cắt u thành âm đạo",
+      "page": 497,
+      "indications": [
+        "Các khối u lành tính ở âm đạo (u nang, u xơ cơ…) gây cảm giác khó chịu",
+        "Các khối u ác tính ở âm đạo"
+      ],
+      "contraindications": [
+        "Người bệnh già yếu, mắc bệnh nội khoa nặng không có khả năng gây mê hoặc gây tê tủy sống",
+        "Ung thư âm đạo lan rộng hoặc di căn xa vượt quá khả năng phẫu thuật"
+      ],
+      "steps": [
+        "Vô cảm: tê tại chỗ với u lành kích thước nhỏ; gây mê nội khí quản hoặc tê tủy sống với u lớn và ung thư; nằm tư thế phụ khoa",
+        "Nang ở âm đạo: nang nhỏ rạch ngang vòng cung, tách sâu quá đáy nang, cắt, khâu lại thành âm đạo; nang lớn rạch đủ rộng ở chỗ lồi, khâu cầm máu nhiều lớp chéo nhau; nang vách âm đạo - trực tràng rạch rộng tầng sinh môn, bóc tách cẩn thận có ngón tay trong trực tràng hướng dẫn",
+        "U xơ cơ ở âm đạo: u nhỏ bóc tận đáy; u có cuống rạch vòng quanh cuống, cắt sâu đáy cuống, khâu thành âm đạo (không xoắn cuống u); u to thăm dò kỹ bàng quang, trực tràng, cuống u, có thể cắt u thành từng mảnh, lấy hết đáy cuống",
+        "U ác tính: u ở 1/3 dưới cắt rộng âm hộ sâu vào phía trong (sinh thiết tức thì diện cắt); u ở 1/3 giữa và trên cắt toàn bộ âm đạo, cắt tử cung rộng và vét hạch chậu 2 bên như ung thư cổ tử cung",
+        "Xử trí biến chứng gây tê, gây mê (dừng cuộc mổ, hồi sức); chảy máu, nhiễm khuẩn, tổn thương bàng quang, trực tràng"
+      ]
+    },
+    {
+      "no": 137,
+      "title": "Cắt cổ tử cung còn lại trên người bệnh đã mổ cắt tử cung bán phần",
+      "page": 517,
+      "indications": [
+        "Đã cắt tử cung bán phần, sau đó chảy máu tại cổ tử cung không cầm được",
+        "Ung thư cổ tử cung giai đoạn I, hoặc tại chỗ, CIN III",
+        "Ung thư thân tử cung (ung thư nội mạc, sarcom tử cung) hoặc ung thư buồng trứng mà người bệnh đã cắt tử cung bán phần (có thể kèm vét hạch chậu bịt hoặc cắt các tạng khác)"
+      ],
+      "contraindications": [
+        "Người bệnh quá già yếu",
+        "Bệnh nội khoa nặng không có khả năng gây mê nội khí quản",
+        "Ung thư đã di căn xa tới não, phổi",
+        "Ung thư xâm lấn rộng không còn chỉ định phẫu thuật"
+      ],
+      "steps": [
+        "Nội khí quản hoặc tê tủy sống; đặt ống thông tiểu; kháng sinh dự phòng, thụt tháo trước mổ",
+        "Đường bụng: rạch giữa dưới rốn hoặc ngang trên mu cắt bỏ sẹo mổ cũ, kiểm tra ổ bụng, gỡ dính, chèn gạc đẩy ruột bộc lộ tiểu khung",
+        "Bóc tách mở phúc mạc bộc lộ cổ tử cung còn lại, phẫu tích đáy bàng quang ra trước, mặt sau khỏi trực tràng; thắt động mạch tử cung hai bên (bộc lộ rõ niệu quản, đẩy ra ngoài), phẫu tích xuống 1/3 trên âm đạo, cắt bỏ cổ tử cung, khâu khép mỏm cắt",
+        "Kiểm tra cầm máu, phục hồi phúc mạc tiểu khung, đặt ống thông Douglas, rút hết gạc chèn (đếm đủ), đóng bụng",
+        "Đường âm đạo: tư thế phụ khoa, kẹp Pozzi kéo cổ tử cung ra, rạch niêm mạc âm đạo quanh túi bịt, đẩy bàng quang ra trước, cặp thắt động mạch cổ tử cung hai bên, giải phóng phần phúc mạc dính, phục hồi Douglas, khâu khép mỏm cụt, đặt meche âm đạo rút trước 24 giờ",
+        "Theo dõi chảy máu sau mổ (mổ lại), tổn thương bàng quang, niệu quản, nhiễm trùng mỏm cụt (dẫn lưu áp xe, rửa âm đạo)"
+      ]
+    },
+    {
+      "no": 140,
+      "title": "Cắt âm hộ đơn thuần",
+      "page": 492,
+      "indications": [
+        "Vết trắng âm hộ gây ngứa, đã điều trị lâu dài không kết quả",
+        "Ung thư âm hộ chưa xâm lấn niệu đạo"
+      ],
+      "contraindications": [
+        "Những thương tổn viêm nhiễm thông thường",
+        "Những tổn thương sừng hóa, sùi mào gà nghi ngờ là ung thư cần xác định để điều trị"
+      ],
+      "steps": [
+        "Gây tê tủy sống hoặc mê nội khí quản; nằm ngửa tư thế phụ khoa; kháng sinh dự phòng, thuốc tẩy ruột tối hôm trước",
+        "Thì 1, rạch da: hai đường đối xứng khoanh hết vùng tổn thương; bờ ngoài hình bầu dục từ dưới khớp mu qua 2 bên môi lớn xuống mép sau âm hộ, bờ trong vòng khép kín từ trên lỗ niệu đạo sang 2 bên đến chỗ tiếp giáp niêm mạc âm đạo với âm hộ",
+        "Thì 2, bóc tách và cắt bỏ vùng tổn thương: lấy toàn bộ da, tổ chức dưới da, mỡ giữa 2 đường rạch; cắt bỏ âm vật, cặp và khâu cầm máu kỹ các mạch nuôi",
+        "Thì 3, khâu phục hồi: kéo mép đường rạch ngoài khâu vào mép đường rạch ở âm đạo bằng mũi rời chỉ không tiêu, khâu cực trên trước để tránh co kéo lỗ niệu đạo"
+      ]
+    },
+    {
+      "no": 207,
+      "title": "Phẫu thuật cắt toàn bộ tuyến mang tai bảo tồn dây thần kinh VII",
+      "page": 56,
+      "indications": [
+        "Khối u lành tính (thường là u tuyến đa hình) kích thước lớn hơn 3 cm hoặc u nằm ở thùy sâu của tuyến",
+        "Khối u ác tính tuyến mang tai"
+      ],
+      "contraindications": [
+        "Khối u lan rộng không có khả năng cắt bỏ rộng rãi hoặc không vét hạch cổ triệt để được, hoặc đã di căn xa",
+        "Người bệnh già yếu, suy dinh dưỡng, bệnh toàn thân (tim mạch, tiểu đường, hô hấp…) chưa điều trị ổn định, không gây mê nội khí quản được hoặc nguy cơ vết mổ không liền"
+      ],
+      "steps": [
+        "Gây mê toàn thân, nội khí quản qua đường mũi; nằm ngửa, đầu nghiêng sang bên lành",
+        "Rạch da theo đường Redon hình lưỡi lê từ trước tai xuống dưới dái tai và dọc bờ trước cơ ức đòn chũm; cầm máu, thắt bó mạch thái dương nông",
+        "Bộc lộ dây VII ở bờ trên cơ nhị thân (có thể dùng bút thử thần kinh), đi theo dây VII từ sau ra trước",
+        "Cắt thùy nông: bóc tách theo mặt phẳng thần kinh, bảo tồn các nhánh dây VII",
+        "Cắt thùy sâu: bóc tách thùy sâu ra khỏi các sợi thần kinh, khi cần thắt động mạch cảnh ngoài; kiểm tra cầm máu và hoạt động thần kinh",
+        "Đóng vết mổ 2 lớp, đặt dẫn lưu áp lực âm, băng ép nhẹ; theo dõi chảy máu, nhiễm trùng, liệt mặt, hội chứng Frey, rò tuyến nước bọt"
+      ]
+    },
+    {
+      "no": 224,
+      "title": "Nối mật - hỗng tràng do ung thư",
+      "page": 288,
+      "indications": [
+        "Ung thư bóng Vater không còn chỉ định mổ cắt",
+        "Ung thư đầu tụy không còn cắt được triệt để khối tá tụy",
+        "Ống mật chủ rãn, tắc mật do hạch di căn vùng đầu tụy và hạch sau đầu tụy",
+        "Ung thư đường mật ngoài gan đầu tụy"
+      ],
+      "contraindications": [
+        "Toàn bộ đường mật ngoài gan bị chèn ép do khối ung thư (hạch cuống gan, ung thư bóng Vater lan quá ngã ba đường mật, ung thư đầu tụy lan rộng vào cuống gan)",
+        "Chức năng đông máu không bảo đảm (Prothrombin ≤ 65%)"
+      ],
+      "steps": [
+        "Gây mê nội khí quản, đặt sonde dạ dày, sonde tiểu; nằm ngửa",
+        "Mổ bụng đường trắng giữa trên rốn; thăm dò di căn gan, phúc mạc, khối u đầu tụy (sinh thiết khi cần), ống mật chủ và ống gan chung",
+        "Nối mật hỗng tràng kiểu Roux-en-Y: cắt đôi quai hỗng tràng thứ nhất, đưa đầu quai qua mạc treo đại tràng ngang lên cuống gan; mở dọc ống mật chủ kéo lên ống gan chung, nối hỗng tràng với ống gan 1 lớp tận bên (Vicryl 3.0); nối chân chữ Y",
+        "Kiểm tra cầm máu, rửa vùng mổ dưới gan, đặt dẫn lưu khe Winslow qua hạ sườn phải",
+        "Theo dõi hậu phẫu như đại phẫu, bilirubin máu sau mổ 24-72 giờ, dẫn lưu dưới gan (dò mật); dùng vitamin K sau mổ, xử trí chảy máu (mổ lại); có thể kết hợp nối vị tràng nếu khối u gây hẹp tá tràng"
+      ]
+    },
+    {
+      "no": 227,
+      "title": "Cắt lách bệnh lý, ung thư, áp xe",
+      "page": 393,
+      "indications": [
+        "Cắt lách bệnh lý (chảy máu do giảm tiểu cầu tự miễn, do sốt rét, xơ gan giai đoạn còn bù, Hodgkin, lymphom ác tính ở lách), do áp xe"
+      ],
+      "contraindications": [
+        "ASA 3-4 (ASA 2 cần xem xét; chảy máu do giảm tiểu cầu tự miễn vẫn có chỉ định)",
+        "Rối loạn đông máu (trừ giảm tiểu cầu tự miễn gây chảy máu)"
+      ],
+      "steps": [
+        "Gây mê; mổ bụng đường giữa trên rốn (lách to có thể kéo xuống dưới rốn hoặc đường chữ L), thăm dò ổ bụng, đánh giá tăng áp lực tĩnh mạch cửa; xơ gan teo, tăng áp lực tĩnh mạch cửa rõ thì hội chẩn dừng cuộc mổ",
+        "Thắt động mạch và tĩnh mạch lách chủ động qua hậu cung mạc nối ở bờ trên thân và đuôi tụy",
+        "Gỡ dính lách khỏi thành bụng, cơ hoành; đưa lách ra ngoài, cặp cắt giây chằng tỳ đại tràng, vị tỳ, các động mạch ngắn, cắt thắt mạch lách sát rốn lách (ung thư lách thì vét hạch quanh đuôi tụy)",
+        "Kiểm tra cầm máu vết mổ, đuôi tụy, đại tràng góc lách, phình vị; cắt lách do giảm tiểu cầu tự miễn cần tìm và lấy lách phụ",
+        "Đóng bụng 2 lớp; theo dõi chảy máu, áp xe dư; bệnh Hodgkin, lymphoma điều trị tiếp theo chuyên khoa"
+      ]
+    },
+    {
+      "no": 228,
+      "title": "Phẫu thuật ung thư âm hộ âm vật",
+      "page": 489,
+      "indications": [
+        "Ung thư âm hộ giai đoạn I đến giai đoạn IVA có thể mổ được"
+      ],
+      "contraindications": [
+        "Người bệnh quá già, yếu, có các bệnh phối hợp",
+        "Ung thư âm hộ âm vật giai đoạn IVB"
+      ],
+      "steps": [
+        "Gây tê tủy sống hoặc mê nội khí quản; nằm ngửa tư thế phụ khoa; kháng sinh dự phòng, uống thuốc tẩy ruột tối hôm trước",
+        "Thì 1, vét hạch bẹn 2 bên: rạch 10-12 cm theo nếp lằn bẹn, lấy hết tổ chức mỡ và hạch giữa cân Camper và cân sàng (hạch bẹn nông) và quanh bó mạch đùi (hạch bẹn sâu), cố gắng bảo tồn tĩnh mạch hiển; cầm máu, đặt dẫn lưu, khâu phục hồi vạt da",
+        "Thì 2, cắt toàn bộ âm hộ: rạch từ giữa trên khớp mu vòng quanh chu vi môi lớn 2 bên đến đáy chậu, phía trong vòng quanh lỗ âm đạo tới trên lỗ sáo niệu đạo; lấy xa tổn thương (lan lỗ sáo thì cắt một phần niệu đạo dưới; không lấy rộng được thì ghi hồ sơ để xạ trị phối hợp)",
+        "Kiểm tra cầm máu, đặt dẫn lưu gò mu, khâu phục hồi"
+      ]
+    },
+    {
+      "no": 229,
+      "title": "Bóc nang tuyến Bartholin",
+      "page": 495,
+      "indications": [
+        "Nang tuyến Bartholin"
+      ],
+      "contraindications": [
+        "Không bóc tách khi nang đang viêm mủ, cần cho kháng sinh trước"
+      ],
+      "steps": [
+        "Khâu miệng túi: rạch rộng nang ở bên trong môi bé, bóc hết nang rồi khâu lại bằng chỉ tiêu; áp xe thì rạch dẫn lưu mủ, khâu viền quanh lỗ rạch bằng chỉ tiêu để tránh tái phát; không cần dẫn lưu, đặt dẫn lưu tiểu 24 giờ",
+        "Cắt bỏ tuyến: khi khâu miệng túi thất bại, bệnh thành mạn tính (có nguy cơ chảy máu khó kiểm soát, khối máu tụ sau mổ)",
+        "Sau thủ thuật cho kháng sinh phòng nhiễm khuẩn; chảy máu thì băng ép hoặc khâu lại; bóc chưa hết vỏ nang có thể tái phát, phải mổ lại bóc hết nang"
+      ]
+    },
+    {
+      "no": 251,
+      "title": "Truyền hoá chất động mạch",
+      "page": 820,
+      "indications": [
+        "Ung thư gan nguyên phát giai đoạn muộn khi không còn khả năng phẫu thuật",
+        "Ung thư vú có di căn gan",
+        "Ung thư đại trực tràng có di căn gan",
+        "Ung thư lưỡi"
+      ],
+      "contraindications": [
+        "Rối loạn đông máu",
+        "Ung thư giai đoạn muộn đã di căn gan nhiều ổ"
+      ],
+      "steps": [
+        "Chuẩn bị: pha thuốc trong buồng riêng (tốt nhất có tủ pha thuốc), nắm chắc y lệnh về tên thuốc, liều, loại dịch pha, số lượng dịch; không pha hai loại hóa chất trong một chai; chuẩn bị thuốc chống nôn, chống sốc, máy bơm tiêm điện",
+        "Người bệnh nằm tư thế thoải mái; tùy loại ung thư mà đặt catheter ở các vị trí khác nhau (ung thư lưỡi đặt catheter động mạch lưỡi trong quá trình phẫu thuật)",
+        "Tiêm thuốc chống nôn qua đường tĩnh mạch 30 phút trước khi bơm hóa chất động mạch",
+        "Bơm hóa chất động mạch (Cisplatin, Mitomycin C, 5FU, Doxorubicin tùy loại bệnh) theo thời gian và số ngày bác sĩ chỉ định; dùng 5000 đơn vị heparin hàng ngày bơm vào catheter để chống đông vón tiểu cầu",
+        "Theo dõi sát các chỉ số, sự lưu thông của thuốc, tốc độ truyền và tác dụng phụ (nôn, buồn nôn, đau bụng) trong và sau khi truyền",
+        "Xử trí thoát hóa chất ra mô xung quanh: ngừng truyền, đánh dấu vùng tổn thương, rút 3-5 ml máu, rửa bằng bicarbonat 8,4%, tiêm dexamethason dưới da quanh vùng tổn thương, chườm nóng hoặc lạnh tùy thuốc; hoại tử thì rửa ổ bằng dung dịch sát trùng pha loãng"
+      ]
+    },
+    {
+      "no": 252,
+      "title": "Truyền hoá chất tĩnh mạch ngoại vi",
+      "page": 823,
+      "indications": [
+        "Các trường hợp có chỉ định điều trị hóa chất toàn thân; chỉ định cụ thể do bác sĩ chuyên khoa cân nhắc theo loại bệnh, giai đoạn bệnh, mục đích điều trị, thể trạng, bệnh kèm theo, chức năng các cơ quan và các hóa chất đã điều trị trước đó",
+        "Người bệnh ung thư cần có chẩn đoán xác định bằng mô bệnh học (hoặc tế bào học trong một số trường hợp không xác định được bằng mô bệnh học)"
+      ],
+      "contraindications": [
+        "Tiền sử quá mẫn cảm với bất kỳ loại thuốc nào sử dụng trong phác đồ điều trị",
+        "Suy giảm nghiêm trọng chức năng các cơ quan quan trọng (tim, gan, thận, tủy xương, não)",
+        "Đã sử dụng đến liều tối đa cho phép các thuốc hóa chất có độc tính tích lũy với các cơ quan, bộ phận của cơ thể"
+      ],
+      "steps": [
+        "Tiến hành tại buồng bệnh sạch; kiểm tra hồ sơ về chẩn đoán, chỉ định thuốc, liều dùng, đường dùng; tuân thủ 3 kiểm tra, 5 đối chiếu",
+        "Kiểm tra người bệnh: hỏi tiền sử bệnh tật, dị ứng; đo mạch, nhiệt độ, huyết áp, nhịp thở",
+        "Chuẩn bị trước truyền: pha thuốc hóa chất trong buồng pha thuốc đúng lượng, đúng loại dịch; ghi và dán nhãn chai thuốc đã pha; che ánh sáng với thuốc cần che",
+        "Mở bộ dây truyền cắm vào chai dung dịch đẳng trương (Natri clorua 0,9% hoặc Glucose 5%) để đặt đường truyền trước khi đưa thuốc",
+        "Đặt đường truyền: chọn tĩnh mạch lớn, ít di động, tránh tĩnh mạch ở khớp; buộc ga-rô, sát khuẩn da, đâm kim vào tĩnh mạch, cố định kim, điều chỉnh số giọt theo y lệnh",
+        "Truyền hóa chất: tiêm thuốc hỗ trợ (chống nôn, kháng histamine, corticoid) theo y lệnh; chuyển sang các chai có hóa chất theo thứ tự y lệnh; sau đó truyền dịch đẳng trương tráng ven",
+        "Kết thúc truyền: khóa dây truyền, rút kim; dọn dẹp dụng cụ; ghi hồ sơ giờ bắt đầu, giờ kết thúc, phản ứng của người bệnh",
+        "Theo dõi người bệnh và đường truyền 15 phút một lần; nếu phản ứng với thuốc phải ngừng truyền và báo bác sĩ; nếu thoát mạch phải khóa đường truyền và báo bác sĩ"
+      ]
+    },
+    {
+      "no": 253,
+      "title": "Tiêm truyền hoá chất vào màng bụng điều trị ung thư",
+      "page": 827,
+      "indications": [
+        "Sau phẫu thuật lấy u tối đa của ung thư buồng trứng giai đoạn III (tổn thương còn lại ≤ 1 cm)"
+      ],
+      "contraindications": [
+        "Viêm phúc mạc",
+        "Dính trong ổ bụng"
+      ],
+      "steps": [
+        "Chuẩn bị túi cổng dưới da vùng dưới lồng ngực và ống thông màng bụng bằng silicon (thường lắp trong lần phẫu thuật công phá u), kim Huber, buồng pha thuốc cách ly, hộp thuốc cấp cứu",
+        "Kiểm tra người bệnh: hỏi tiền sử bệnh tật, dị ứng; đo mạch, nhiệt độ, huyết áp, nhịp thở",
+        "Thời gian: có thể bắt đầu ngay sau phẫu thuật công phá u hoặc đợi vết mổ lành và lưu thông tiêu hóa phục hồi (trung bình 21 ngày sau mổ); thường dùng phác đồ 21 ngày cùng hóa chất toàn thân",
+        "Tiêm thuốc chống nôn (ondansetron, dexamethason); truyền tĩnh mạch 1 lít nước muối đẳng trương trước khi bơm màng bụng Cisplatin để tránh độc tính trên thận",
+        "Người bệnh nằm ngửa hoặc đầu cao dưới 30°; gây tê tại chỗ bằng lidocain trước truyền 30 phút",
+        "Truyền Cisplatin 50-100 mg pha trong 1 lít nước muối đẳng trương ấm (37°C) vào khoang màng bụng, sau đó truyền tiếp 1 lít nước muối đẳng trương để thuốc phân bố đều; dừng nếu người bệnh quá khó chịu",
+        "Kết thúc: tráng ống thông và túi cổng với 10 ml heparin 100 UI/ml rồi rút kim; sau truyền người bệnh đổi tư thế nghiêng bên này sang bên kia mỗi bên 15 phút trong vòng 1 giờ",
+        "Theo dõi và xử trí: đau bụng (dừng lít nước muối thứ hai, giảm đau; độ 3 chuyển hóa chất tĩnh mạch), nhiễm trùng (kháng sinh, ngừng truyền màng bụng), tổn thương ruột, rò dịch qua vết mổ, tắc ống thông, nôn muộn"
+      ]
+    },
+    {
+      "no": 266,
+      "title": "Nội soi bàng quang",
+      "page": 472,
+      "indications": [
+        "Đái máu, đái mủ, đái dưỡng chấp, đái buốt, đái rắt",
+        "Chụp thận ngược dòng",
+        "Sinh thiết bàng quang để chẩn đoán xác định tổn thương",
+        "Đánh giá bàng quang sau đợt điều trị ung thư bàng quang"
+      ],
+      "contraindications": [
+        "Co thắt niệu đạo, hẹp niệu đạo, đứt niệu đạo do chấn thương",
+        "U phì đại tiền liệt tuyến",
+        "Viêm cấp niệu đạo do các nguyên nhân",
+        "Lao bàng quang",
+        "Thể trạng suy kiệt nặng"
+      ],
+      "steps": [
+        "Giải thích, ký cam đoan; kiểm tra hồ sơ, phiếu chỉ định, phim X-quang, siêu âm; tiêm thuốc theo y lệnh trước soi 15 phút; nằm tư thế sản khoa, rửa sạch bộ phận sinh dục ngoài",
+        "Sát khuẩn lỗ tiểu bằng Povidine 10%, gây tê theo chỉ định, nong niệu đạo",
+        "Đưa máy soi vào bàng quang như thông tiểu nam hoặc nữ; nối hệ thống dẫn nước, cho nước vào bàng quang mỗi lần khoảng 200 ml làm căng bàng quang",
+        "Có tổn thương thì đưa kìm sinh thiết qua máy soi bấm sinh thiết, cho bệnh phẩm vào lọ Formol 10%",
+        "Rút máy, sát khuẩn lỗ niệu đạo; theo dõi sắc mặt, đau, màu nước thải ra, đái máu, đái buốt, sốt, báo bác sĩ khi bất thường"
+      ]
+    }
+  ]
+}

@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import qd201 from "@/data/qtkt/qd201-2014.json";
 import qd7708 from "@/data/qtkt/qd7708-2016.json";
 import qd4484 from "@/data/qtkt/qd4484-2016.json";
-import { QTKT_LINKS, QTKT_LINKS_4484, QTKT_LINKS_7708, qtktKey, qtktSummariesFor } from "./technique-qtkt-summary";
+import qd3338 from "@/data/qtkt/qd3338-2013.json";
+import { QTKT_LINKS, QTKT_LINKS_3338, QTKT_LINKS_4484, QTKT_LINKS_7708, qtktKey, qtktSummariesFor } from "./technique-qtkt-summary";
 import { buildPaySheet } from "./bhyt-pay-sheet";
 
 describe("Tóm tắt QTKT QĐ 201/QĐ-BYT gắn vào DVKT trong Tra cứu", () => {
@@ -160,3 +161,41 @@ describe("Tóm tắt QTKT QĐ 4484/QĐ-BYT (Chấn thương chỉnh hình) gắn
   });
 });
 
+describe("Tóm tắt QTKT QĐ 3338/QĐ-BYT (Ung bướu) gắn vào DVKT trong Tra cứu", () => {
+  it("mỗi quy trình có số trang, chỉ định, chống chỉ định và các bước", () => {
+    expect(qd3338.procedures.length).toBe(39);
+    for (const p of qd3338.procedures) {
+      expect(p.page, `quy trình ${p.no}`).toBeGreaterThan(5);
+      expect(p.indications.length, `quy trình ${p.no}`).toBeGreaterThan(0);
+      expect(p.contraindications.length, `quy trình ${p.no}`).toBeGreaterThan(0);
+      expect(p.steps.length, `quy trình ${p.no}`).toBeGreaterThan(2);
+    }
+  });
+
+  it("mọi số quy trình trong bảng liên kết 3338 đều có trong tài liệu", () => {
+    const nos = new Set(qd3338.procedures.map((p) => p.no));
+    for (const l of Object.values(QTKT_LINKS_3338)) {
+      expect(l.qd).toBe("3338/QĐ-BYT");
+      for (const n of l.nos) expect(nos.has(n), `quy trình ${n}`).toBe(true);
+    }
+  });
+
+  it("lấy đúng quy trình và trang của file gốc", () => {
+    const pick = (c: string) => qtktSummariesFor(c).map((x) => [x.qd, x.no, x.page]);
+    expect(pick("12.272")).toEqual([["3338/QĐ-BYT", 37, 440]]); // Patey
+    expect(pick("12.293")).toEqual([["3338/QĐ-BYT", 133, 513]]); // Wertheim Meigs
+    expect(pick("12.15")).toEqual([["3338/QĐ-BYT", 2, 113]]); // cắt toàn bộ tuyến giáp do ung thư
+    expect(pick("12.0210.0001")).toEqual([["3338/QĐ-BYT", 22, 341]]); // mã tương đương vẫn ra quy trình
+    expect(pick("3.2665")).toEqual([["3338/QĐ-BYT", 22, 341]]);
+    expect(pick("12.203")).toEqual([["3338/QĐ-BYT", 25, 286]]); // mở thông dạ dày
+    expect(pick("12.368")).toEqual([["3338/QĐ-BYT", 252, 823], ["3338/QĐ-BYT", 64, 740]]); // tĩnh mạch ngoại vi và qua buồng tiêm
+    expect(pick("12.367")).toEqual([["3338/QĐ-BYT", 251, 820]]); // động mạch
+    expect(pick("12.369")).toEqual([["3338/QĐ-BYT", 253, 827]]); // màng bụng
+  });
+
+  it("không gắn khi tên quy trình khác hoặc chưa có trong tài liệu", () => {
+    expect(qtktSummariesFor("12.11")).toEqual([]);
+    expect(qtktSummariesFor("12.199")).toEqual([]);
+    expect(qtktSummariesFor("12.300")).toEqual([]);
+  });
+});
