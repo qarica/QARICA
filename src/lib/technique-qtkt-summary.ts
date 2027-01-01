@@ -3,12 +3,13 @@
 // Chỉ gắn khi DVKT được liên kết với đúng quyết định đó trong dữ liệu "Liên kết DVKT – QĐ" của bệnh viện
 // và tên kỹ thuật trùng nghĩa với tên quy trình trong tài liệu. DVKT chưa có quy trình cùng tên thì không gắn (không suy đoán).
 import qd201 from "@/data/qtkt/qd201-2014.json";
+import qd7708 from "@/data/qtkt/qd7708-2016.json";
 
 export type QtktProcedure = { no: number; title: string; page?: number; indications: string[]; contraindications: string[]; steps: string[] };
 export type QtktVolume = { qd: string; qd_date: string; title: string; note: string; procedures: QtktProcedure[] };
 export type QtktSummary = QtktProcedure & { qd: string; qd_year: string; qd_title: string; note: string };
 
-const VOLUMES: QtktVolume[] = [qd201 as QtktVolume];
+const VOLUMES: QtktVolume[] = [qd201 as QtktVolume, qd7708 as QtktVolume];
 
 // Mã PL1 (chương.số theo TT 23) → [quyết định, các số quy trình]. Chỉ các mã mà dữ liệu liên kết của bệnh viện ghi căn cứ QĐ 201/QĐ-BYT (16/01/2014).
 // Mổ mở và nội soi là hai quy trình khác nhau: ví dụ 10.506 (cắt ruột thừa mổ mở đơn thuần) và 10.621 (cắt túi mật mổ mở)
@@ -43,6 +44,41 @@ export const QTKT_LINKS: Record<string, { qd: string; nos: number[] }> = {
   "27.221": { qd: "201/QĐ-BYT", nos: [35] },
 };
 
+// Mã PL1 → quy trình trong QĐ 7708/QĐ-BYT (30/12/2016, Hướng dẫn QTKT Phẫu thuật nội soi). Chỉ các mã mà dữ liệu liên kết
+// của bệnh viện ghi căn cứ QĐ 7708 và tên DVKT trùng tên quy trình. Cắt bỏ "có/không nạo vét hạch" là hai quy trình khác nhau.
+// Mã cũng có quy trình cùng tên trong QĐ 201 (27.193, 27.199, 27.201, 27.215) thì hiện cả hai quyết định.
+export const QTKT_LINKS_7708: Record<string, { qd: string; nos: number[] }> = Object.fromEntries(
+  (
+    [
+      ["27.142", 141], // khâu thủng dạ dày
+      ["27.147", 142], // mở thông dạ dày
+      ["3.4026", 142],
+      ["27.155", 106], // cắt 2/3 dạ dày
+      ["27.157", 108], // cắt toàn bộ dạ dày
+      ["27.187", 148], // cắt ruột thừa
+      ["3.4071", 148],
+      ["27.190", 149], // áp xe ruột thừa
+      ["27.191", 171], // viêm phúc mạc do viêm ruột thừa
+      ["27.193", 118], // cắt đại tràng phải
+      ["27.199", 172], // cắt đại tràng trái
+      ["27.200", 173], // cắt đại tràng trái + nạo vét hạch
+      ["27.201", 174], // cắt đại tràng chậu hông
+      ["27.202", 175], // cắt đại tràng chậu hông + nạo vét hạch
+      ["27.203", 122], // cắt toàn bộ đại tràng
+      ["27.215", 194], // cắt đoạn đại trực tràng
+      ["27.216", 195], // cắt đoạn đại trực tràng + nạo vét hạch
+      ["27.217", 196], // cắt trực tràng thấp
+      ["27.218", 197], // cắt trực tràng thấp + nạo vét hạch
+      ["27.272", 182], // cắt túi mật, mở OMC lấy sỏi, dẫn lưu Kehr
+      ["27.273", 153], // cắt túi mật
+      ["3.4021", 153],
+      ["27.298", 154], // cắt lách
+    ] as const
+  ).map(([code, no]) => [code, { qd: "7708/QĐ-BYT", nos: [no] }]),
+);
+
+const LINK_TABLES = [QTKT_LINKS, QTKT_LINKS_7708];
+
 /** Mã bất kỳ (PL1 "10.507", mã tương đương "10.0507.0459", có hậu tố _GT) → mã PL1 "10.507". */
 export function qtktKey(code: string): string {
   const m = String(code).trim().toUpperCase().replace(/^BS_/, "").match(/^(\d+)\.(\d+)/);
@@ -51,12 +87,14 @@ export function qtktKey(code: string): string {
 
 /** Các quy trình đã tóm tắt của một DVKT (rỗng nếu chưa có quy trình cùng tên). */
 export function qtktSummariesFor(code: string): QtktSummary[] {
-  const link = QTKT_LINKS[qtktKey(code)];
-  if (!link) return [];
-  const vol = VOLUMES.find((v) => v.qd === link.qd);
-  if (!vol) return [];
-  return link.nos.flatMap((no) => {
-    const p = vol.procedures.find((x) => x.no === no);
-    return p ? [{ ...p, qd: vol.qd, qd_year: vol.qd_date.slice(0, 4), qd_title: vol.title, note: vol.note }] : [];
+  const key = qtktKey(code);
+  return LINK_TABLES.flatMap((table) => {
+    const link = table[key];
+    const vol = link && VOLUMES.find((v) => v.qd === link.qd);
+    if (!link || !vol) return [];
+    return link.nos.flatMap((no) => {
+      const p = vol.procedures.find((x) => x.no === no);
+      return p ? [{ ...p, qd: vol.qd, qd_year: vol.qd_date.slice(0, 4), qd_title: vol.title, note: vol.note }] : [];
+    });
   });
 }
