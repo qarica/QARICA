@@ -12,5 +12,7 @@ describe("tìm kỹ thuật theo mã đầy đủ", () => {
     const helper = readFileSync("src/lib/technique-code-search-server.ts", "utf8");
     expect(helper).toContain("technique_shared_codes");
     expect(helper).toContain('eq("source", "HIS")');
+    // mã HIS chỉ có chữ và dấu gạch (DO-ECG) vẫn được tìm
+    expect(helper).toContain("[\\d._-]");
   });
 });
