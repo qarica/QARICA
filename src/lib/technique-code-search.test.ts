@@ -14,5 +14,7 @@ describe("tìm kỹ thuật theo mã đầy đủ", () => {
     expect(helper).toContain('eq("source", "HIS")');
     // mã HIS chỉ có chữ và dấu gạch (DO-ECG) vẫn được tìm
     expect(helper).toContain("[\\d._-]");
+    // mã HIS trỏ tới mã tương đương, phải đổi tiếp sang PL1
+    expect(helper).toContain('.in("ma_dich_vu", hisRefs)');
   });
 });
