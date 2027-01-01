@@ -5,6 +5,843 @@
  "note": "Tóm tắt theo bản gốc đăng trên kcb.vn của Cục Quản lý Khám, chữa bệnh (Bộ Y tế); số trang là trang in trên bản gốc, khi cần nguyên văn xem bản gốc.",
  "procedures": [
   {
+   "no": 29,
+   "title": "Phẫu thuật nội soi tái tạo dây chằng chéo trước bằng gân bánh chè tự thân",
+   "page": 108,
+   "indications": [
+    "Chẩn đoán xác định tổn thương dây chằng chéo trước ở độ tuổi 17–45",
+    "Tổn thương dây chằng chéo trước có hoặc không có tổn thương sụn chêm kèm theo"
+   ],
+   "contraindications": [
+    "Có tổn thương xương vùng quanh khớp gối",
+    "Biên độ khớp gối hạn chế"
+   ],
+   "steps": [
+    "Người bệnh nằm ngửa, chân mổ để trên hoặc ngoài bàn mổ; garo hơi sát gốc đùi 400–450 mmHg",
+    "Chuẩn bị mảnh gân ghép: bộc lộ cực dưới bánh chè và lồi củ chày, lấy 1 phần xương bánh chè, gân bánh chè (rộng khoảng 10 mm) và 1 phần xương lồi củ chày",
+    "Đặt 2 lỗ trocar trước trong và trước ngoài khớp gối, đánh giá tổn thương theo 7 bước thăm khám nội soi, bộc lộ vị trí bám gân ở lồi cầu đùi và mâm chày; giải quyết tổn thương sụn chêm nếu có",
+    "Khoan đường hầm đùi và mâm chày theo vị trí giải phẫu của dây chằng chéo trước",
+    "Cố định mảnh ghép gân bằng vis chẹn; đánh giá lại mảnh ghép (vị trí, sức căng, vướng khi duỗi)",
+    "Bơm hút, cầm máu kỹ, khâu vết mổ theo lớp, tiêm Marcain vào khớp giảm đau; băng vô khuẩn, băng chun và nẹp gối giữ 4–6 tuần; hướng dẫn tập phục hồi chức năng ngay sau mổ"
+   ]
+  },
+  {
+   "no": 31,
+   "title": "Phẫu thuật nội soi tái tạo dây chằng chéo trước bằng kỹ thuật 2 bó",
+   "page": 114,
+   "indications": [
+    "Chẩn đoán xác định tổn thương dây chằng chéo trước ở độ tuổi 17–45",
+    "Tổn thương dây chằng chéo trước có hoặc không có tổn thương sụn chêm kèm theo"
+   ],
+   "contraindications": [
+    "Có tổn thương xương vùng quanh khớp gối",
+    "Biên độ khớp gối hạn chế"
+   ],
+   "steps": [
+    "Người bệnh nằm ngửa, chân mổ để trên hoặc ngoài bàn mổ; garo hơi sát gốc đùi 400–450 mmHg",
+    "Chuẩn bị mảnh gân ghép: gân đồng loại hay gân tự thân",
+    "Đặt 2 lỗ trocar trước trong và trước ngoài khớp gối, đánh giá tổn thương theo 7 bước thăm khám nội soi, bộc lộ vị trí bám gân; giải quyết tổn thương sụn chêm nếu có",
+    "Khoan đường hầm đùi và mâm chày theo vị trí giải phẫu của 2 bó trước trong và sau ngoài; chiều dài gân nằm trong đường hầm từ 20 mm trở lên là tốt nhất",
+    "Cố định mảnh ghép bằng dây treo (Endo, Retro, XO button) hoặc vis; đánh giá lại mảnh ghép (vị trí, sức căng, vướng khi duỗi)",
+    "Bơm hút, cầm máu kỹ, khâu vết mổ theo lớp, tiêm Marcain vào khớp; băng vô khuẩn, băng chun và nẹp gối giữ 4–6 tuần; hướng dẫn tập phục hồi chức năng ngay sau mổ"
+   ]
+  },
+  {
+   "no": 32,
+   "title": "Phẫu thuật nội soi tái tạo dây chằng chéo trước bằng gân bánh chè đồng loại một bó",
+   "page": 117,
+   "indications": [
+    "Đứt dây chằng chéo trước và dây chằng chéo sau đơn thuần gây mất vững khớp gối (ngăn kéo sau độ 3, 4)",
+    "Đứt dây chằng chéo trước và chéo sau kèm tổn thương phối hợp khác của khớp gối (dây chằng bên, sụn chêm)"
+   ],
+   "contraindications": [
+    "Nhiễm trùng khớp gối",
+    "Hạn chế gấp duỗi gối sau chấn thương",
+    "Gãy xương kèm theo vùng lồi cầu đùi và mâm chày",
+    "Bệnh lý nội khoa hoặc tình trạng toàn thân nặng không cho phép phẫu thuật"
+   ],
+   "steps": [
+    "Thì 1: chuẩn bị mảnh ghép gân bánh chè đồng loại (loại bỏ mỡ, giữ chốt xương 2 đầu, đo chiều dài, khâu tết thành mảnh ghép đủ dài và đường kính)",
+    "Thì 2: vào gối qua 2 lỗ trước ngoài và trước trong, bơm nước áp lực 60 mmHg; thăm khám từ túi cùng hoạt dịch tứ đầu đến khoang trong, khoang ngoài, kiểm tra dây chằng chéo trước và chéo sau; sửa tổn thương sụn chêm nếu có, dọn sạch phần mềm quanh vị trí khoan",
+    "Thì 3: tạo đường hầm xương đùi bằng thước định vị (vị trí tương ứng 10 giờ với gối trái ở tư thế gấp 90°), luồn chỉ chờ",
+    "Thì 4: tạo đường hầm mâm chày tại tâm điểm bám dây chằng chéo trước giữa 2 gai chày, trước bờ trước dây chằng chéo sau 5–7 mm, luồn chỉ chờ",
+    "Thì 5: kéo mảnh ghép vào đường hầm đùi và mâm chày, cố định mảnh ghép trong 2 đường hầm",
+    "Thì 6: kiểm tra lại độ căng của dây chằng và độ vững khớp gối qua nội soi và thăm khám lâm sàng"
+   ]
+  },
+  {
+   "no": 33,
+   "title": "Phẫu thuật nội soi tái tạo dây chằng chéo trước bằng gân bánh chè đồng loại hai bó",
+   "page": 120,
+   "indications": [
+    "Đứt dây chằng chéo trước và dây chằng chéo sau đơn thuần gây mất vững khớp gối (ngăn kéo sau độ 3, 4)",
+    "Đứt dây chằng chéo trước và chéo sau kèm tổn thương phối hợp khác của khớp gối (dây chằng bên, sụn chêm)"
+   ],
+   "contraindications": [
+    "Nhiễm trùng khớp gối",
+    "Hạn chế gấp duỗi gối sau chấn thương",
+    "Gãy xương kèm theo vùng lồi cầu đùi và mâm chày",
+    "Bệnh lý nội khoa hoặc tình trạng toàn thân nặng không cho phép phẫu thuật"
+   ],
+   "steps": [
+    "Người bệnh nằm ngửa, kê chặn chân ở đùi và bàn chân, garo hơi 1/3 trên đùi áp lực 400 mmHg",
+    "Thì 1: chia đôi mảnh ghép gân bánh chè đồng loại, loại bỏ mỡ, giữ chốt xương 2 đầu, đo chiều dài, khâu tết thành mảnh ghép",
+    "Thì 2: vào gối qua 2 lỗ trước ngoài và trước trong, bơm nước 60 mmHg, thăm khám toàn bộ khớp gối; sửa tổn thương sụn chêm nếu có, dọn sạch phần mềm quanh vị trí khoan",
+    "Thì 3: tạo 2 đường hầm xương đùi (bó trước trong và bó sau ngoài) ở tư thế gối gấp 110°, 2 đường hầm cách nhau tối thiểu 2 mm, luồn 2 sợi chỉ chờ",
+    "Thì 4: tạo 2 đường hầm mâm chày (bó sau ngoài góc 75°, bó trước trong góc 40° với mặt phẳng mâm chày), cách nhau ít nhất 2 mm, luồn chỉ chờ",
+    "Thì 5: kéo và cố định hai mảnh ghép trong đường hầm đùi và mâm chày; thì 6: kiểm tra độ căng dây chằng và độ vững khớp gối"
+   ]
+  },
+  {
+   "no": 34,
+   "title": "Phẫu thuật nội soi tái tạo dây chằng chéo trước",
+   "page": 124,
+   "indications": [
+    "Đứt dây chằng chéo trước đơn thuần gây mất vững khớp gối (ngăn kéo độ 3, 4)",
+    "Đứt dây chằng kèm tổn thương phối hợp khác của khớp gối (đa dây chằng, sụn chêm)"
+   ],
+   "contraindications": [
+    "Khớp gối có tình trạng nhiễm trùng",
+    "Hạn chế vận động gấp và duỗi gối",
+    "Gãy xương vùng khớp kèm theo (bánh chè, lồi cầu đùi, mâm chày)",
+    "Nhiễm trùng toàn thân cấp tính"
+   ],
+   "steps": [
+    "Người bệnh nằm ngửa, kê chặn chân ở đùi và bàn chân, garo hơi 1/3 trên đùi áp lực 400 mmHg",
+    "Thì 1: chuẩn bị mảnh ghép tự thân (gân bánh chè, gân Hamstring, gân cơ mác bên dài) hoặc đồng loại (gân Achille, gân bánh chè đồng loại); khâu tết thành mảnh ghép đủ dài và đường kính",
+    "Thì 2: vào gối qua lỗ trước ngoài và trước trong, bơm nước 60 mmHg, thăm khám từ túi cùng hoạt dịch tứ đầu đến khoang trong, khoang ngoài, dây chằng chéo trước và chéo sau; sửa tổn thương sụn chêm nếu có",
+    "Thì 3: tạo đường hầm xương đùi theo mốc giải phẫu chỗ bám dây chằng chéo trước (vị trí 10 giờ với gối phải, 2 giờ với gối trái ở tư thế gấp 90°), luồn chỉ chờ",
+    "Thì 4: tạo đường hầm mâm chày tại tâm điểm bám dây chằng giữa 2 gai chày, trước bờ trước dây chằng chéo sau 5–7 mm, luồn chỉ chờ",
+    "Thì 5–6: kéo và cố định mảnh ghép trong 2 đường hầm, kiểm tra độ căng và độ vững khớp gối"
+   ]
+  },
+  {
+   "no": 35,
+   "title": "Phẫu thuật nội soi tái tạo đồng thời nhiều dây chằng (chéo trước, chéo sau) bằng gân đồng loại",
+   "page": 128,
+   "indications": [
+    "Đứt dây chằng chéo trước và dây chằng chéo sau đơn thuần gây mất vững khớp gối (ngăn kéo sau độ 3, 4)",
+    "Đứt dây chằng chéo trước và chéo sau kèm tổn thương phối hợp khác của khớp gối (dây chằng bên, sụn chêm)"
+   ],
+   "contraindications": [
+    "Nhiễm trùng khớp gối",
+    "Hạn chế gấp duỗi gối sau chấn thương",
+    "Gãy xương kèm theo vùng lồi cầu đùi và mâm chày",
+    "Bệnh lý nội khoa hoặc tình trạng toàn thân nặng không cho phép phẫu thuật"
+   ],
+   "steps": [
+    "Người bệnh nằm ngửa, kê chặn chân ở đùi và bàn chân, garo hơi 1/3 trên đùi áp lực 400 mmHg",
+    "Thì 1: chuẩn bị mảnh ghép gân đồng loại (gân bánh chè, gân Achilles, gân chày sau…), khâu tết thành mảnh ghép đủ dài và đường kính để tạo hình hai dây chằng",
+    "Thì 2: vào gối qua 3 lỗ (trước ngoài, trước trong, sau trong), bơm nước 60 mmHg, thăm khám khớp gối; sửa tổn thương sụn chêm nếu có, dọn sạch phần mềm quanh vị trí khoan",
+    "Thì 3–4: tạo đường hầm xương đùi (vị trí 11 giờ với gối trái gấp 90°) và đường hầm mâm chày của dây chằng chéo sau qua 3 ngõ vào, luồn chỉ chờ",
+    "Thì 5–6: tạo đường hầm xương đùi (vị trí 10 giờ với gối trái gấp 90°) và đường hầm mâm chày của dây chằng chéo trước giữa 2 gai chày, luồn chỉ chờ",
+    "Thì 7: kéo mảnh ghép vào khớp theo thứ tự chéo sau rồi chéo trước, cố định gối ở tư thế trung gian (có thể kiểm tra trên C-arm), cố định hai mảnh ghép; thì 8: kiểm tra lại độ căng và độ vững khớp gối"
+   ]
+  },
+  {
+   "no": 39,
+   "title": "Phẫu thuật nội soi cắt bao hoạt mạc viêm khớp gối",
+   "page": 148,
+   "indications": [
+    "Viêm khớp gối đã điều trị nội khoa thất bại (uống steroid, giảm đau không steroid, vật lý trị liệu, băng thun ép, tiêm corticosteroid vào khớp)",
+    "Tình trạng viêm khớp gối tái diễn nhiều lần, thường sau 8–12 tuần điều trị nội khoa"
+   ],
+   "contraindications": [
+    "Hạn chế dùng trên người bệnh lớn tuổi có bệnh lý thoái hóa khớp kèm theo",
+    "Người bệnh đang có nhiễm trùng cấp tại chỗ hay toàn thân"
+   ],
+   "steps": [
+    "Garo chặn máu ở đùi; chuẩn bị bơm nước, camera và optic, dao đốt điện, dao mài (shaver), dụng cụ nội soi",
+    "Đặt hai đường vào khớp gối bên trong và bên ngoài trên đường khe khớp",
+    "Nội soi chẩn đoán, đánh giá toàn bộ bao hoạt mạc khớp gối, ghi nhận tổn thương viêm dày bao hoạt mạc, dải xơ, dây chằng plica, dị vật",
+    "Dùng shaver cắt lọc toàn bộ bao hoạt mạc bị viêm, các dải xơ hay dây chằng plica",
+    "Dùng dao đốt điện cắt lọc, cầm máu các vùng thương tổn",
+    "Lấy dịch khớp cấy tìm vi khuẩn, có thể lấy bao hoạt mạc đã cắt làm giải phẫu bệnh để xác định nguyên nhân"
+   ]
+  },
+  {
+   "no": 40,
+   "title": "Phẫu thuật nội soi cắt lọc sụn khớp gối",
+   "page": 151,
+   "indications": [
+    "Tổn thương sụn khớp do nguyên nhân cơ học: chỉ định phẫu thuật ngay",
+    "Các trường hợp điều trị nội khoa thất bại (chườm đá, giảm đau kháng viêm, tập vật lý trị liệu, giảm cân, băng thun ép), thường sau 6 tháng"
+   ],
+   "contraindications": [
+    "Hạn chế dùng trên người bệnh lớn tuổi có bệnh lý thoái hóa khớp kèm theo",
+    "Người bệnh đang có nhiễm trùng cấp tại chỗ hay toàn thân"
+   ],
+   "steps": [
+    "Người bệnh nằm ngửa, gối gấp 90° thả lỏng; garo chặn máu ở đùi",
+    "Hai đường vào khớp gối bên trong và bên ngoài trên đường khe khớp",
+    "Nội soi chẩn đoán, đánh giá toàn bộ mặt sụn khớp xương bánh chè, lồi cầu trong và ngoài đùi, mâm chày; dùng probe thăm sát bờ thương tổn, xác định sụn mất vững bị bong",
+    "Dùng shaver cắt lọc phần sụn mất vững đến phần bờ sụn vững chắc, kiểm tra lại bằng probe",
+    "Với thương tổn hoàn toàn sụn ở vùng chịu lực, người trẻ, diện khuyết sụn dưới 4 cm²: tạo thương tổn dưới sụn (microfracture) bằng móc nhọn, lỗ cách nhau 3–4 mm, sâu 2–4 mm",
+    "Khuyết sụn lớn hơn có thể điều trị bằng kỹ thuật ghép sụn tự thân"
+   ]
+  },
+  {
+   "no": 41,
+   "title": "Nội soi điều trị rách sụn chêm",
+   "page": 154,
+   "indications": [
+    "Mục đích: giảm đau, trả người bệnh về sinh hoạt bình thường, giữ lại chức năng của sụn chêm và giảm thoái hóa khớp",
+    "Khâu lại sụn chêm: rách dọc, rách mới trước 4 tuần, rách vùng có máu nuôi dưỡng",
+    "Cắt tạo hình sụn chêm: rách cũ trên 6 tuần, rách vùng vô mạch"
+   ],
+   "contraindications": [
+    "Rách sụn chêm độ I, II không ảnh hưởng đến chức năng",
+    "Viêm nhiễm vùng khớp gối"
+   ],
+   "steps": [
+    "Gây tê tủy sống",
+    "Nguyên tắc cắt tạo hình sụn chêm: cắt tiết kiệm phần rách, chừa lại phần giáp bao khớp để giữ vững khớp và chịu lực",
+    "Tùy vị trí rách: khâu từ trong ra ngoài (rách sừng sau, 1/3 giữa, rách quai xách lớn, rách sát bao khớp, ghép sụn chêm)",
+    "Hoặc khâu từ ngoài vào (rách sừng trước, 1/3 giữa, rách đứng dọc, rách quai xách nhỏ)",
+    "Hoặc cố định bằng dụng cụ (rách sừng sau, 1/3 giữa, rách quai xách, rách đứng dọc)"
+   ]
+  },
+  {
+   "no": 44,
+   "title": "Phẫu thuật nội soi khâu sụn chêm",
+   "page": 161,
+   "indications": [
+    "Rách sụn chêm gây triệu chứng đau hoặc kẹt khớp",
+    "Người bệnh còn nhu cầu vận động nhiều hoặc dưới 60 tuổi",
+    "Vị trí rách ở vùng có máu nuôi (1/3 ngoài và 1/3 giữa)",
+    "Loại rách có thể khâu được"
+   ],
+   "contraindications": [
+    "Rách vùng 1/3 trong",
+    "Rách do thoái hóa mạn với chất lượng mô kém",
+    "Rách dọc dưới 1 cm",
+    "Rách ngang (radial tears) không hoàn toàn, chưa lan ra 1/3 ngoài",
+    "Người bệnh trên 60 tuổi",
+    "Người bệnh không tuân thủ chương trình tập phục hồi sau mổ"
+   ],
+   "steps": [
+    "Người bệnh nằm ngửa, chân mổ để trên bàn hoặc đặt trên dụng cụ giữ chân; có thể dùng garo đùi hoặc không",
+    "Rạch da vào khớp bằng hai đường trước ngoài và trước trong",
+    "Thám sát các khoang trong khớp gối, đánh giá tổn thương sụn chêm và tổn thương phối hợp",
+    "Khâu sụn chêm tùy vị trí và kiểu rách: từ ngoài vào (outside in), từ trong ra (inside out) hoặc hoàn toàn bên trong (all inside) bằng neo hoặc chỉ neo",
+    "Rửa khớp, có thể dẫn lưu hoặc không, khâu vết mổ",
+    "Kháng sinh dự phòng một liều trước mổ và 24 giờ sau mổ; tập phục hồi: đi nạng chống chân một phần 3–6 tuần, hạn chế gấp gối quá 90°, không chạy trong 3 tháng đầu"
+   ]
+  },
+  {
+   "no": 45,
+   "title": "Phẫu thuật nội soi khoan kích thích tủy",
+   "page": 164,
+   "indications": [
+    "Tổn thương sụn khớp độ III, IV (theo phân loại Outerbridge cải biên)",
+    "Diện tích tổn thương từ 2 đến 3 cm²"
+   ],
+   "contraindications": [
+    "Tổn thương trên 3 cm² ở người bệnh có yêu cầu cao",
+    "Tổn thương thoái hóa lan tỏa"
+   ],
+   "steps": [
+    "Người bệnh nằm ngửa, chân mổ để trên bàn hoặc đặt trên dụng cụ giữ chân; có thể dùng garo đùi hoặc không",
+    "Vào khớp bằng hai đường trước ngoài và trước trong; chẩn đoán qua nội soi, đánh giá kích thước và độ sâu tổn thương, điều trị tổn thương phối hợp",
+    "Cắt lọc các mảnh sụn rời, cắt lọc bờ sụn tổn thương đến phần sụn bình thường",
+    "Lấy các chồi xương và mài bớt lớp xương chai ở đáy vùng tổn thương",
+    "Kích thích tủy vùng khuyết sụn: dùng dụng cụ (awl) đóng tạo các lỗ cách nhau 3–4 mm; ngưng bơm nước để xác định máu tủy chảy ra từ các lỗ",
+    "Không dẫn lưu khớp, khâu vết mổ; kháng sinh dự phòng một liều trước mổ và 24 giờ sau mổ; đi nạng chạm nhẹ chân đau 6–8 tuần"
+   ]
+  },
+  {
+   "no": 48,
+   "title": "Phẫu thuật nội soi tái tạo dây chằng chéo trước bằng gân Achille đồng loại một bó",
+   "page": 174,
+   "indications": [
+    "Đứt dây chằng chéo trước khớp gối đã được chẩn đoán trên lâm sàng và hình ảnh (cộng hưởng từ) gây mất vững khớp gối: gối lỏng, dấu hiệu ngăn kéo trước rõ, test Lachman dương tính, test Pivot shift dương tính"
+   ],
+   "contraindications": [
+    "Chống chỉ định chung của phẫu thuật: nhiễm trùng toàn thân, bệnh máu, suy gan, suy thận chưa kiểm soát tốt, bệnh lý toàn thân nặng chưa điều trị ổn định (tăng huyết áp, đái tháo đường…)",
+    "Khớp gối cứng hoặc hạn chế gấp duỗi nhiều",
+    "Vết thương phần mềm còn viêm nhiễm hay có nhiễm trùng tại chỗ",
+    "Còn rối loạn dinh dưỡng nặng tại chỗ: sưng nề, nhiều nốt phỏng"
+   ],
+   "steps": [
+    "Gây mê hoặc gây tê tủy sống; kháng sinh dự phòng trước rạch da 30 phút; nằm ngửa, garo trên gối áp lực 300–350 mmHg",
+    "Vào khớp qua đường trước trong và trước ngoài, đánh giá bao khớp, sụn khớp, dây chằng, sụn chêm; làm sạch khớp",
+    "Chuẩn bị mảnh ghép gân Achille đồng loại đường kính tối thiểu 7 mm, một đầu có mảnh xương gót, khoan 2–3 lỗ luồn dây kéo gân",
+    "Khoan đường hầm xương đùi ở điểm bám dây chằng chéo trước (10–11 giờ gối phải, 1–2 giờ gối trái), cách thành sau 1,5–2 mm; khoan đường hầm xương chày ngang bờ sau sừng trước sụn chêm ngoài, giữa hai gai chày",
+    "Kéo gân qua đường hầm chày lên đường hầm đùi; cố định phía lồi cầu đùi, cố định phía xương chày (thường dùng vis tự tiêu) ở tư thế gối gấp 20°",
+    "Rửa sạch khớp, đặt dẫn lưu áp lực, đóng vết mổ, xả garo, băng ép, nẹp gối"
+   ]
+  },
+  {
+   "no": 49,
+   "title": "Phẫu thuật nội soi tái tạo dây chằng chéo trước bằng gân Achille đồng loại hai bó",
+   "page": 177,
+   "indications": [
+    "Chỉ định chung như kỹ thuật một bó, kèm thêm một trong các điều kiện: gối có lỏng xoay rõ (test Pivot shift)",
+    "Hoặc người bệnh có khớp gối lớn, dây chằng lớn (có thể thấy trên MRI)",
+    "Hoặc người bệnh có mức độ vận động cao, chịu lực xoay nhiều (chạy đổi hướng, nhảy chịu lực một bên)",
+    "Hoặc người bệnh có đủ điều kiện thời gian để tập luyện lâu dài"
+   ],
+   "contraindications": [
+    "Chống chỉ định chung của phẫu thuật: nhiễm trùng toàn thân, bệnh máu, suy gan, suy thận chưa kiểm soát tốt, bệnh lý toàn thân nặng chưa điều trị ổn định (tăng huyết áp, đái tháo đường…)",
+    "Khớp gối cứng hoặc hạn chế gấp duỗi nhiều",
+    "Vết thương phần mềm còn viêm nhiễm hay có nhiễm trùng tại chỗ",
+    "Còn rối loạn dinh dưỡng nặng tại chỗ: sưng nề, nhiều nốt phỏng"
+   ],
+   "steps": [
+    "Gây mê hoặc gây tê tủy sống; kháng sinh dự phòng trước rạch da 30 phút; nằm ngửa, garo trên gối áp lực 300–350 mmHg",
+    "Vào khớp qua đường trước trong và trước ngoài, đánh giá và làm sạch khớp",
+    "Chuẩn bị mảnh ghép gân Achille đồng loại tạo hình thành 2 bó, đường kính tối thiểu 5 mm, một đầu có mảnh xương gót",
+    "Khoan 2 đường hầm xương đùi (bó trước trong đứng dọc, bó sau ngoài nằm ngang) ở điểm bám dây chằng chéo trước, cách nhau tối thiểu 5 mm; khoan 2 đường hầm xương chày, diện bám cách nhau ít nhất 5 mm, lỗ ngoài khớp cách nhau ít nhất 10 mm",
+    "Kéo 2 gân qua đường hầm chày lên đường hầm đùi; cố định phía lồi cầu đùi, cố định phía xương chày (thường dùng vis tự tiêu) ở tư thế gối gấp 20°",
+    "Rửa sạch khớp, đặt dẫn lưu áp lực, đóng vết mổ, xả garo, băng ép, nẹp gối"
+   ]
+  },
+  {
+   "no": 72,
+   "title": "Phẫu thuật nội soi ổ bụng lấy sỏi bể thận",
+   "page": 273,
+   "indications": [
+    "Sỏi đường kính trên 2 cm nằm trong bể thận vị trí trung gian hoặc ngoài xoang",
+    "Sỏi bể thận kèm hội chứng hẹp khúc nối bể thận – niệu quản hoặc niệu quản sau tĩnh mạch chủ dưới: lấy sỏi kết hợp tạo hình bể thận và niệu quản hẹp"
+   ],
+   "contraindications": [
+    "Chống chỉ định gây mê nội khí quản: bệnh mạch vành, suy tim, tâm phế mạn",
+    "Sỏi nằm trong bể thận vị trí trong xoang",
+    "Chít hẹp đường tiết niệu dưới sỏi do hẹp niệu quản, u niệu quản, lao tiết niệu, viêm xơ hóa sau phúc mạc",
+    "Sỏi bể thận kèm dị dạng tiết niệu khác như phình to niệu quản hay trào ngược bàng quang – niệu quản",
+    "Thận ứ nước mất chức năng do sỏi (ứ nước độ IV, chức năng thận dưới 10% trên xạ hình)",
+    "Tiền sử mổ cũ qua phúc mạc thành bụng bên",
+    "Nhiễm khuẩn tại chỗ thành bụng, nhiễm khuẩn tiết niệu chưa được điều trị"
+   ],
+   "steps": [
+    "Gây mê nội khí quản, đặt thông niệu đạo trước mổ",
+    "Đặt trocar: 10 mm ngang rốn trên đường trắng bên (mở nhỏ phúc mạc), bơm hơi 12 mmHg, camera ống kính 30°; thêm trocar 5 mm và 10 mm thành hình tam giác",
+    "Mở phúc mạc thành sau dọc mạc Toldt, hạ góc đại tràng (bên phải đẩy đại tràng và tá tràng vào giữa; bên trái cắt dây chằng lách – đại tràng)",
+    "Phẫu tích niệu quản, bể thận khỏi mạch sinh dục tới cực dưới thận và rốn thận, bộc lộ mặt trước và bờ dưới bể thận",
+    "Mở bể thận bằng dao lạnh hoặc móc nội soi lấy sỏi; bơm rửa lấy mảnh sỏi nhỏ",
+    "Kiểm tra lưu thông niệu quản, có thể đặt ống thông JJ; khâu phục hồi bể thận bằng chỉ tiêu chậm 4.0–5.0",
+    "Giảm áp lực ổ bụng dưới 5 mmHg kiểm tra chảy máu, lấy sỏi qua lỗ trocar hoặc túi, đặt dẫn lưu, đóng các lỗ trocar"
+   ]
+  },
+  {
+   "no": 73,
+   "title": "Phẫu thuật nội soi sau phúc mạc lấy sỏi bể thận",
+   "page": 278,
+   "indications": [
+    "Sỏi đường kính trên 2 cm nằm trong bể thận vị trí trung gian hoặc ngoài xoang",
+    "Sỏi bể thận kèm hội chứng hẹp khúc nối bể thận – niệu quản hoặc niệu quản sau tĩnh mạch chủ dưới: lấy sỏi kết hợp tạo hình bể thận và niệu quản hẹp"
+   ],
+   "contraindications": [
+    "Chống chỉ định gây mê nội khí quản: bệnh mạch vành, suy tim, tâm phế mạn",
+    "Sỏi nằm trong bể thận vị trí trong xoang",
+    "Chít hẹp đường tiết niệu dưới sỏi do hẹp niệu quản, u niệu quản, lao tiết niệu, viêm xơ hóa sau phúc mạc",
+    "Sỏi bể thận kèm dị dạng tiết niệu khác như phình to niệu quản hay trào ngược bàng quang – niệu quản",
+    "Thận ứ nước mất chức năng do sỏi (ứ nước độ IV, chức năng thận dưới 10% trên xạ hình)",
+    "Tiền sử can thiệp cũ vào khoang sau phúc mạc cùng bên (mổ mở hay nội soi)",
+    "Nhiễm khuẩn tại chỗ thành bụng, nhiễm khuẩn tiết niệu chưa được điều trị"
+   ],
+   "steps": [
+    "Gây mê nội khí quản, đặt thông niệu đạo trước mổ",
+    "Đặt trocar: 10 mm trên mào chậu đường nách giữa (camera), 10 mm đầu dưới xương sườn XII, 5 mm đường nách trước, thêm trocar 5 mm nếu cần",
+    "Tạo khoang sau phúc mạc bằng bóng tự tạo bơm 400–600 ml khí, bơm hơi 12 mmHg",
+    "Mở cân Gerota, vào lớp mỡ quanh thận, bộc lộ niệu quản lên đến rốn thận, mặt sau thận và bể thận",
+    "Bộc lộ bể thận có sỏi, mở bể thận bằng dao lạnh hoặc móc nội soi lấy sỏi; bơm rửa lấy mảnh sỏi nhỏ",
+    "Kiểm tra lưu thông niệu quản, có thể đặt ống thông JJ; khâu phục hồi bể thận bằng chỉ tiêu chậm 4.0–5.0",
+    "Giảm áp lực bơm hơi dưới 5 mmHg kiểm tra chảy máu, lấy sỏi qua lỗ trocar hoặc túi, đặt dẫn lưu, đóng các lỗ trocar"
+   ]
+  },
+  {
+   "no": 74,
+   "title": "Phẫu thuật nội soi cắt thận và niệu quản do u đường bài xuất",
+   "page": 284,
+   "indications": [
+    "Ung thư đường tiết niệu một bên, độ xâm lấn chưa sâu, độ ác tính thấp, đơn độc",
+    "Ung thư tế bào chuyển tiếp thận",
+    "Ung thư thể polype-fibro-epidermoide",
+    "Ung thư thể leiomyome, angiome, kystique"
+   ],
+   "contraindications": [
+    "Người bệnh có tiền sử bệnh lý nội khoa nặng nề, không thể gây mê hoặc gây tê"
+   ],
+   "steps": [
+    "Gây mê nội khí quản",
+    "Thì 1: nội soi qua niệu đạo, tư thế sản khoa, khoét lỗ niệu quản bên có u một đoạn 1–2 cm tương ứng chỗ niệu quản đổ vào bàng quang, cầm máu diện cắt",
+    "Thì 2: nội soi qua phúc mạc, nằm nghiêng 45° về bên đối diện; đặt trocar đầu tiên 12 mm cạnh rốn, bơm hơi 12 mmHg, đặt thêm 2–3 trocar dưới tầm nhìn camera",
+    "Mở dọc mạc Told, hạ đại tràng, bộc lộ cân Gerota và thận; giải phóng toàn bộ niệu quản đến sát thành bàng quang",
+    "Phẫu tích, cặp cắt động mạch và tĩnh mạch thận bằng clip (bên trái cặp cắt thêm tĩnh mạch sinh dục, thắt lưng, thượng thận)",
+    "Giải phóng toàn bộ thận gồm thận, lớp mỡ quanh thận và tuyến thượng thận; hạ áp lực bơm hơi xuống 6 mmHg, cầm máu",
+    "Lấy bệnh phẩm trong túi qua đường nối 2 trocar hoặc đường giữa bụng; dẫn lưu ổ mổ, đóng bụng, lưu sonde tiểu 24 giờ"
+   ]
+  },
+  {
+   "no": 75,
+   "title": "Phẫu thuật nội soi hẹp bể thận niệu quản (nội soi trong)",
+   "page": 289,
+   "indications": [
+    "Hẹp khúc nối bể thận – niệu quản tái phát sau tạo hình bể thận – niệu quản thất bại",
+    "Hẹp khúc nối bể thận – niệu quản tái phát sau mổ sỏi",
+    "Hẹp khúc nối bể thận – niệu quản mà tình trạng toàn thân không cho phép mổ tạo hình (nội soi hoặc mở)"
+   ],
+   "contraindications": [
+    "Hẹp khúc nối có biến chứng nhiễm khuẩn niệu cấp tính",
+    "Hẹp khúc nối có chức năng thận bệnh lý dưới 15% (xạ hình thận)",
+    "Bệnh nội khoa nặng đang tiến triển (tim mạch, phổi, nhiễm khuẩn…) không cho phép phẫu thuật",
+    "Hẹp khúc nối có mạch máu bất thường bắt chéo niệu quản"
+   ],
+   "steps": [
+    "Vô cảm: gây mê nội khí quản, tê tủy sống hoặc tê ngoài màng cứng; tư thế sản khoa",
+    "Luồn guide dẫn đường và ống soi niệu quản đến vị trí khúc nối hẹp",
+    "Dùng laser hoặc dụng cụ cắt trong cắt mở rộng khúc nối hẹp, luồn ống soi và guide lên bể thận",
+    "Đặt ống thông double J làm nòng",
+    "Kiểm tra tổng thể, rút máy, đặt thông tiểu"
+   ]
+  },
+  {
+   "no": 76,
+   "title": "Phẫu thuật nội soi tạo hình khúc nối niệu quản – bể thận",
+   "page": 291,
+   "indications": [
+    "Hẹp khúc nối bể thận – niệu quản bẩm sinh có triệu chứng ứ nước thận",
+    "Hẹp khúc nối bể thận – niệu quản có biến chứng của ứ nước thận"
+   ],
+   "contraindications": [
+    "Có tiền sử phẫu thuật vùng thắt lưng trước đó",
+    "Hẹp khúc nối tái phát, thứ phát sau mổ sỏi",
+    "Hẹp khúc nối có biến chứng nhiễm khuẩn niệu cấp tính",
+    "Hẹp khúc nối có chức năng thận bệnh lý dưới 15% (xạ hình thận)",
+    "Bệnh nội khoa nặng đang tiến triển (tim mạch, phổi, nhiễm khuẩn…)"
+   ],
+   "steps": [
+    "Gây mê nội khí quản; tư thế nằm nghiêng về phía đối diện",
+    "Vào khoang sau phúc mạc bằng 3 trocar (2 trocar 10 mm, 1 trocar 5 mm), có hoặc không dùng ngón tay găng",
+    "Lấy cơ thắt lưng chậu làm mốc bóc tách bộc lộ niệu quản, phẫu tích theo niệu quản lên đến bể thận",
+    "Phẫu tích hai mặt trước sau của bể thận, khúc nối, cực dưới thận, xem có động mạch bất thường",
+    "Tạo hình bể thận – niệu quản, đặt ống thông niệu quản sonde double J, khâu bằng chỉ vicryl 4/0, 5/0",
+    "Kiểm tra phẫu trường, cầm máu, đặt dẫn lưu, đóng các lỗ trocar"
+   ]
+  },
+  {
+   "no": 79,
+   "title": "Nội soi xẻ sa lồi lỗ niệu quản",
+   "page": 302,
+   "indications": [
+    "Sa lồi lỗ niệu quản đơn thuần hoặc đã gây biến chứng: bí đái, viêm bàng quang, suy thận, đái máu, sỏi trong túi sa lồi"
+   ],
+   "contraindications": [
+    "Bệnh toàn thân chưa được điều trị như rối loạn đông máu, suy tim, tiểu đường, nhiễm trùng tiết niệu",
+    "Hẹp niệu đạo",
+    "Cứng khớp háng"
+   ],
+   "steps": [
+    "Tư thế sản khoa, hai đùi dạng tối đa và gấp nhẹ vào bụng; bố trí dây sáng, dây điện, camera cùng một bên",
+    "Đặt máy qua niệu đạo vào bàng quang; nếu lỗ niệu đạo hẹp thì nong hoặc rạch lỗ sáo phía 6 giờ, khâu cầm máu bằng chỉ tự tiêu 4/0; trường hợp khó đặt máy dưới màn hình",
+    "Xác định vị trí túi sa lồi, cắt mở thành túi, gắp sỏi trong túi nếu có",
+    "Cầm máu kỹ diện cắt",
+    "Sau mổ rửa bàng quang liên tục bằng dung dịch mặn đẳng trương đến khi nước tiểu trong, kháng sinh, rút ống thông niệu đạo sau 24–48 giờ"
+   ]
+  },
+  {
+   "no": 81,
+   "title": "Nội soi bàng quang cắt u",
+   "page": 312,
+   "indications": [
+    "Khối u được xác định qua lâm sàng và cận lâm sàng là u nông, giai đoạn Ta–T1 theo phân loại UICC",
+    "U đơn độc, 2–3 u hoặc dạng u lan tỏa, kích thước dưới 3 cm",
+    "Người bệnh không có nhiễm khuẩn tiết niệu",
+    "Niệu đạo đủ rộng để đặt máy dễ dàng",
+    "Bàng quang không dị dạng, không có túi thừa quá lớn, u không nằm trong túi thừa, khớp háng không bị xơ cứng"
+   ],
+   "contraindications": [
+    "U từ giai đoạn T2 trở lên",
+    "Hẹp niệu đạo",
+    "Nhiễm khuẩn tiết niệu",
+    "Bệnh xương chậu và khớp háng không nằm được tư thế sản khoa",
+    "Bệnh đang tiến triển như suy gan, bệnh tim mạch, tiểu đường, rối loạn đông máu"
+   ],
+   "steps": [
+    "Tư thế sản khoa; gây mê nội khí quản hoặc tê tủy sống",
+    "Đặt máy nội soi vào bàng quang, đánh giá tổn thương u",
+    "Cắt u bàng quang đến lớp cơ bàng quang",
+    "Đốt cầm máu",
+    "Bơm rửa lấy bệnh phẩm gửi làm giải phẫu bệnh",
+    "Rút máy, đặt sonde tiểu 3 chạc rửa liên tục"
+   ]
+  },
+  {
+   "no": 82,
+   "title": "Cắt u bàng quang tái phát qua nội soi",
+   "page": 315,
+   "indications": [
+    "U bàng quang tái phát, xác định qua lâm sàng và cận lâm sàng là u nông, giai đoạn Ta–T1 theo phân loại UICC",
+    "U đơn độc, 2–3 u hoặc dạng u lan tỏa, kích thước dưới 3 cm",
+    "Người bệnh không có nhiễm khuẩn tiết niệu",
+    "Niệu đạo đủ rộng để đặt máy dễ dàng",
+    "Bàng quang không dị dạng, không có túi thừa quá lớn, u không nằm trong túi thừa, khớp háng không bị xơ cứng"
+   ],
+   "contraindications": [
+    "U từ giai đoạn T2 trở lên",
+    "Hẹp niệu đạo",
+    "Nhiễm khuẩn tiết niệu",
+    "Bệnh xương chậu và khớp háng không nằm được tư thế sản khoa",
+    "Bệnh đang tiến triển như suy gan, bệnh tim mạch, tiểu đường, rối loạn đông máu"
+   ],
+   "steps": [
+    "Tư thế sản khoa; gây mê nội khí quản hoặc tê tủy sống",
+    "Đặt máy nội soi vào bàng quang, đánh giá tổn thương u",
+    "Cắt u bàng quang đến lớp cơ bàng quang",
+    "Đốt cầm máu",
+    "Bơm rửa lấy bệnh phẩm gửi làm giải phẫu bệnh",
+    "Rút máy, đặt sonde tiểu 3 chạc rửa liên tục"
+   ]
+  },
+  {
+   "no": 83,
+   "title": "Nội soi xẻ cổ bàng quang điều trị xơ cứng cổ bàng quang",
+   "page": 318,
+   "indications": [
+    "Xơ cứng cổ bàng quang gây rối loạn tiểu tiện như đái khó, đái đêm, đái không hết bãi hay bí đái, ảnh hưởng tới sinh hoạt của người bệnh"
+   ],
+   "contraindications": [
+    "Có hẹp niệu đạo kèm theo",
+    "Nhiễm khuẩn niệu chưa điều trị ổn định",
+    "Bệnh toàn thân không thể phẫu thuật được: bệnh tim mạch, huyết áp, đái tháo đường",
+    "Rối loạn tiểu tiện lâu ngày đã ảnh hưởng nhiều tới chức năng thận (suy thận)"
+   ],
+   "steps": [
+    "Gây tê tủy sống, tư thế sản khoa, sát khuẩn vùng mổ",
+    "Nong kiểm tra niệu đạo, đặt máy theo đường niệu đạo vào bàng quang, lắp đường nước rửa",
+    "Soi đánh giá bàng quang, 2 lỗ niệu quản, u hay sỏi bàng quang, vùng cổ bàng quang và tuyến tiền liệt",
+    "Dùng máy cắt nội soi cắt xơ cổ bàng quang; có thể xẻ rãnh cổ bàng quang ở vị trí 6 giờ",
+    "Cầm máu kỹ, bơm rửa lấy mảnh gửi giải phẫu bệnh",
+    "Đặt sonde 3 chạc rửa bàng quang liên tục"
+   ]
+  },
+  {
+   "no": 85,
+   "title": "Phẫu thuật nội soi hạ tinh hoàn ẩn",
+   "page": 324,
+   "indications": [
+    "Các trường hợp được xác định là tinh hoàn trong ổ bụng mà không có chống chỉ định"
+   ],
+   "contraindications": [
+    "Chống chỉ định gây mê nội khí quản: bệnh mạch vành, bệnh van tim, suy tim, tâm phế mạn",
+    "Tiền sử can thiệp cũ vào ổ bụng",
+    "Nhiễm khuẩn tại chỗ thành bụng"
+   ],
+   "steps": [
+    "Gây mê nội khí quản, đặt thông tiểu và sonde dạ dày; người bệnh nằm ngửa, đầu thấp, chân dạng",
+    "Đặt trocar 10 mm trên rốn để đặt camera, bơm hơi ổ bụng, quan sát vị trí tinh hoàn ẩn; thêm 2 trocar 5 mm ở hố chậu (tùy ẩn 1 hay 2 bên)",
+    "Xác định dây chằng bìu – tinh hoàn, cặp cắt hoặc đốt điện dây chằng càng xa tinh hoàn càng tốt",
+    "Bóc tách phúc mạc theo ống dẫn tinh và bó mạch tinh chính từ dưới lên cho cuống mạch tinh đủ dài",
+    "Đưa tinh hoàn xuống bìu qua ống bẹn và cố định vào cân dartos",
+    "Đặt dẫn lưu ổ bụng nếu cần"
+   ]
+  },
+  {
+   "no": 86,
+   "title": "Phẫu thuật nội soi thắt tĩnh mạch tinh",
+   "page": 327,
+   "indications": [
+    "Không phải cứ có giãn tĩnh mạch tinh là có chỉ định phẫu thuật; chỉ phẫu thuật khi: có triệu chứng đau nhức tinh hoàn mà điều trị nội khoa không cải thiện",
+    "Hoặc có teo tinh hoàn trên lâm sàng và siêu âm",
+    "Hoặc có giãn tĩnh mạch kèm giảm chất lượng tinh trùng trên tinh dịch đồ hoặc vô sinh"
+   ],
+   "contraindications": [
+    "Chống chỉ định chung của phẫu thuật nội soi bơm hơi ổ bụng",
+    "Mổ cũ sau phúc mạc hoặc trong ổ bụng"
+   ],
+   "steps": [
+    "Gây mê nội khí quản, thở máy, đặt sonde dạ dày; nằm nghiêng về bên đối diện tổn thương (75° nếu nội soi trong ổ bụng, 90° nếu sau phúc mạc)",
+    "Đặt 3 trocar (2 trocar 10 mm, 1 trocar 5 mm) theo đường qua phúc mạc hoặc sau phúc mạc; đường sau phúc mạc tạo khoang bằng bóng",
+    "Bơm hơi 12 mmHg",
+    "Tìm tĩnh mạch sinh dục tại chỗ đổ vào tĩnh mạch thận trái, thắt tĩnh mạch tinh sát chỗ đổ vào tĩnh mạch thận để tránh tái phát",
+    "Kiểm tra cầm máu, có thể đặt dẫn lưu hoặc không; rút máy, khâu đóng vết mổ"
+   ]
+  },
+  {
+   "no": 87,
+   "title": "Phẫu thuật nội soi cắt chỏm nang thận sau phúc mạc",
+   "page": 331,
+   "indications": [
+    "95% nang thận loại I–II (Bosniak) không có chỉ định phẫu thuật, chỉ theo dõi đến khi có đau nhiều, nhiễm trùng",
+    "Tăng huyết áp thứ phát",
+    "Nang lớn 4 cm gây khó chịu cho người bệnh",
+    "Nang chèn ép đường bài tiết gây thận ứ nước",
+    "Nang thận loại III–IV không dừng lại ở cắt nang, nên cắt thận triệt để"
+   ],
+   "contraindications": [
+    "Nang thận loại III–IV theo Bosniak",
+    "Rối loạn đông máu, bệnh nội khoa nặng đang tiến triển"
+   ],
+   "steps": [
+    "Mê nội khí quản hoặc tê vùng (tủy sống, ngoài màng cứng); nghiêng người bệnh 90° về bên đối diện nang thận, kê gối vùng hông",
+    "Sát khuẩn, che chắn vô khuẩn vùng mổ",
+    "Vào khoang sau phúc mạc bằng 3 trocar (2 trocar 10 mm, 1 trocar 5 mm), có hoặc không dùng ngón tay găng",
+    "Lấy cơ thắt lưng chậu làm mốc, bóc tách cẩn thận, cầm máu kỹ tới nang thận",
+    "Dùng kéo nội soi cắt chỏm nang thận, đốt cầm máu kỹ viền nang, lấy nang gửi giải phẫu bệnh; nên lấy dịch nang làm tế bào học",
+    "Đặt dẫn lưu sau phúc mạc gần lòng nang ra ngoài qua lỗ trocar, khâu lại các vết mổ"
+   ]
+  },
+  {
+   "no": 88,
+   "title": "Phẫu thuật nội soi cắt chỏm nang thận qua phúc mạc",
+   "page": 334,
+   "indications": [
+    "95% nang thận loại I–II (Bosniak) không có chỉ định phẫu thuật, chỉ theo dõi đến khi có đau nhiều, nhiễm trùng",
+    "Tăng huyết áp thứ phát",
+    "Nang lớn 4 cm gây khó chịu cho người bệnh",
+    "Nang chèn ép đường bài tiết gây thận ứ nước",
+    "Nang thận loại III–IV không dừng lại ở cắt nang, nên cắt thận triệt để"
+   ],
+   "contraindications": [
+    "Nang thận loại III–IV theo Bosniak",
+    "Rối loạn đông máu, bệnh nội khoa nặng đang tiến triển"
+   ],
+   "steps": [
+    "Mê nội khí quản; người bệnh nghiêng 45–60°, kê gối ngang mức xương sườn XII",
+    "Đặt 3 trocar dọc theo bờ sườn bên có nang, có thể thêm 1 trocar hỗ trợ",
+    "Bơm hơi ổ bụng kỹ thuật mở (Hasson), áp lực 10–12 mmHg",
+    "Bên trái: mở phúc mạc thành sau dọc đại tràng xuống, di động đại tràng vào giữa, cắt dây chằng lách – thận và lách – đại tràng, bộc lộ thận kèm nang; bên phải: cắt dây chằng tam giác phải nâng gan, hạ đại tràng góc gan, bộc lộ thận kèm nang",
+    "Dùng kéo nội soi cắt chỏm nang thận, đốt cầm máu kỹ viền nang, lấy nang gửi giải phẫu bệnh; nên lấy dịch nang làm tế bào học",
+    "Đặt dẫn lưu gần chỏm nang ra ngoài qua lỗ trocar, khâu lại các lỗ trocar"
+   ]
+  },
+  {
+   "no": 89,
+   "title": "Phẫu thuật nội soi cắt nang thận qua phúc mạc",
+   "page": 339,
+   "indications": [
+    "95% nang thận loại I–II (Bosniak) không có chỉ định phẫu thuật, chỉ theo dõi đến khi có đau nhiều, nhiễm trùng",
+    "Tăng huyết áp thứ phát",
+    "Nang lớn 4 cm gây khó chịu cho người bệnh",
+    "Nang chèn ép đường bài tiết gây thận ứ nước",
+    "Nang thận loại III–IV không dừng lại ở cắt nang, nên cắt thận triệt để"
+   ],
+   "contraindications": [
+    "Nang thận loại III–IV theo Bosniak",
+    "Rối loạn đông máu, bệnh nội khoa nặng đang tiến triển"
+   ],
+   "steps": [
+    "Mê nội khí quản; người bệnh nghiêng 45–60°, kê gối ngang mức xương sườn XII",
+    "Đặt 3 trocar dọc theo bờ sườn bên có nang, có thể thêm 1 trocar hỗ trợ",
+    "Bơm hơi ổ bụng kỹ thuật mở (Hasson), áp lực 10–12 mmHg",
+    "Bên trái: mở phúc mạc thành sau dọc đại tràng xuống, cắt dây chằng lách – thận và lách – đại tràng, bộc lộ thận kèm nang; bên phải: cắt dây chằng tam giác phải nâng gan, hạ đại tràng góc gan, bộc lộ thận kèm nang",
+    "Dùng kéo nội soi cắt toàn bộ nang thận đến ranh giới với nhu mô thận lành, đốt cầm máu kỹ diện cắt",
+    "Đặt dẫn lưu ở vị trí nang đã cắt ra ngoài qua lỗ trocar, khâu lại các lỗ trocar"
+   ]
+  },
+  {
+   "no": 90,
+   "title": "Phẫu thuật nội soi cắt nang thận sau phúc mạc",
+   "page": 344,
+   "indications": [
+    "95% nang thận loại I–II (Bosniak) không có chỉ định phẫu thuật, chỉ theo dõi đến khi có đau nhiều, nhiễm trùng",
+    "Tăng huyết áp thứ phát",
+    "Nang lớn 4 cm gây khó chịu cho người bệnh",
+    "Nang chèn ép đường bài tiết gây thận ứ nước",
+    "Nang thận loại III–IV không dừng lại ở cắt nang, nên cắt thận triệt để"
+   ],
+   "contraindications": [
+    "Nang thận loại III–IV theo Bosniak",
+    "Rối loạn đông máu, bệnh nội khoa nặng đang tiến triển"
+   ],
+   "steps": [
+    "Mê nội khí quản; nghiêng người bệnh 90° về bên đối diện nang thận, kê gối vùng hông",
+    "Sát khuẩn, che chắn vô khuẩn vùng mổ",
+    "Vào khoang sau phúc mạc bằng 3 trocar (2 trocar 5 mm, 1 trocar 10 mm) hoặc 2 trocar (10 mm và 5 mm)",
+    "Lấy cơ thắt lưng chậu làm mốc, bóc tách cẩn thận, cầm máu kỹ tới nang thận",
+    "Dùng kéo nội soi cắt toàn bộ nang thận đến ranh giới với nhu mô thận, đốt cầm máu kỹ diện cắt, lấy nang gửi giải phẫu bệnh; nên lấy dịch nang làm tế bào học",
+    "Đặt dẫn lưu sau phúc mạc gần cùi nang ra ngoài qua lỗ trocar, khâu lại các lỗ trocar"
+   ]
+  },
+  {
+   "no": 91,
+   "title": "Nội soi cắt polyp cổ bàng quang",
+   "page": 348,
+   "indications": [
+    "Chẩn đoán nguyên nhân gây tiểu máu, xác định polyp cổ bàng quang hay có u trong bàng quang",
+    "Chẩn đoán phân biệt: bàng quang tăng hoạt, tiểu không kiểm soát, viêm bàng quang kẽ, rò bàng quang âm đạo hoặc rò bàng quang ruột, nghi lao niệu – sinh dục",
+    "Đánh giá bất thường giải phẫu đường tiểu dưới: hẹp cổ bàng quang, hẹp niệu đạo, túi thừa bàng quang, túi thừa niệu đạo, sỏi niệu đạo, sỏi bàng quang, dị vật trong bàng quang"
+   ],
+   "contraindications": [
+    "Viêm niệu đạo cấp",
+    "Viêm tuyến tiền liệt cấp tính",
+    "Viêm tinh hoàn, mào tinh hoàn cấp",
+    "Sốt do nhiễm trùng đường tiết niệu",
+    "Rối loạn đông máu"
+   ],
+   "steps": [
+    "Tê tủy sống hoặc gây mê nội khí quản; tư thế sản khoa",
+    "Bơm gel Xylocain vô khuẩn vào niệu đạo để bôi trơn",
+    "Đưa máy soi qua miệng sáo vào niệu đạo dưới hướng dẫn camera, từ từ vào bàng quang",
+    "Quan sát cổ bàng quang, vùng tam giác, 2 lỗ niệu quản, 2 thành bên, mặt đáy và mặt trước bàng quang",
+    "Đưa lưỡi dao cắt đến vị trí polyp, cắt hết chân polyp, lấy ra làm giải phẫu bệnh; đốt cầm máu diện cắt, kiểm tra hết polyp",
+    "Rút máy, đặt ống thông 3 nhánh niệu đạo súc rửa bàng quang liên tục"
+   ]
+  },
+  {
+   "no": 92,
+   "title": "Phẫu thuật nội soi cắt thận phụ",
+   "page": 352,
+   "indications": [
+    "Thận đôi: niệu quản của thận trên cắm lạc chỗ, phần thận trên bị giảm sản, ứ nước và mất chức năng"
+   ],
+   "contraindications": [
+    "Tương tự chống chỉ định của phẫu thuật nội soi ổ bụng: không thể thích nghi khi gây mê toàn thân, bệnh tim mạch nặng không thể phẫu thuật, rối loạn đông máu chưa kiểm soát, sốc giảm thể tích"
+   ],
+   "steps": [
+    "Đặt thông niệu đạo và thông mũi dạ dày",
+    "Tiếp cận qua phúc mạc: nằm nghiêng 30–45°; 2 trocar 12 mm (vùng rốn, ngang rốn ngoài cơ thẳng bụng) và 1 trocar 5 mm giữa mũi ức và rốn; mở mạc Toldt di động đại tràng, bên phải làm thủ thuật Kocher bộc lộ tá tràng và tĩnh mạch chủ dưới",
+    "Hoặc tiếp cận sau phúc mạc: nằm nghiêng 90°, 3 trocar; tạo khoang bằng bóng 700 ml, mở cân Gerota",
+    "Phẫu tích cuống thận tìm động mạch, tĩnh mạch thận; tìm niệu quản thận phụ, phẫu tích lên tới rốn thận, cắt niệu quản thận phụ ngang cực dưới thận",
+    "Lần theo niệu quản tìm nhánh động mạch, tĩnh mạch cấp máu cho thận phụ; cắt thận phụ theo ranh giới giảm tưới máu giữa 2 thận",
+    "Lấy bệnh phẩm qua vết mổ nhỏ; dẫn lưu cạnh thận hoặc sau phúc mạc"
+   ]
+  },
+  {
+   "no": 93,
+   "title": "Phẫu thuật nội soi cắt u thận",
+   "page": 355,
+   "indications": [
+    "U thận lành tính hoặc ác tính dưới 4 cm, nằm ở ngoại biên và lồi ra ngoài"
+   ],
+   "contraindications": [
+    "Tương tự chống chỉ định của phẫu thuật nội soi ổ bụng: không thể thích nghi khi gây mê toàn thân, bệnh tim mạch nặng không thể phẫu thuật, rối loạn đông máu chưa kiểm soát, sốc giảm thể tích"
+   ],
+   "steps": [
+    "Trước mổ chuẩn bị ruột, nhịn ăn từ tối hôm trước, tiêm kháng sinh phổ rộng đường tĩnh mạch; đặt thông niệu đạo và thông mũi dạ dày",
+    "Tiếp cận qua phúc mạc: nằm nghiêng 30–45°, 2 trocar 12 mm và 1 trocar 5 mm; mở mạc Toldt di động đại tràng, bên phải làm thủ thuật Kocher",
+    "Hoặc tiếp cận sau phúc mạc: nằm nghiêng 90°, gập bàn mổ; tạo khoang sau phúc mạc bằng bóng khoảng 700 ml, đặt 3 trocar, mở cân Gerota",
+    "Phẫu tích cuống thận tìm động mạch, tĩnh mạch thận; kẹp động mạch thận bằng Bulldog hoặc Satansky nội soi, cắt trọn u thận với bờ phẫu thuật 5 mm",
+    "Khâu nhu mô mặt cắt thận (chèn Surgicell giữa diện cắt); thời gian thiếu máu nóng dưới 30 phút",
+    "Bỏ u vào túi, lấy ra qua vết mổ nhỏ hoặc mở rộng lỗ trocar 12 mm; dẫn lưu"
+   ]
+  },
+  {
+   "no": 94,
+   "title": "Phẫu thuật nội soi cắt thận tận gốc",
+   "page": 359,
+   "indications": [
+    "Bản gốc ghi: người bệnh có u thận lành tính hoặc ác tính dưới 4 cm, nằm ở ngoại biên và lồi ra ngoài (nội dung trùng với quy trình 93)"
+   ],
+   "contraindications": [
+    "Tương tự chống chỉ định của phẫu thuật nội soi ổ bụng: không thể thích nghi khi gây mê toàn thân, bệnh tim mạch nặng không thể phẫu thuật, rối loạn đông máu chưa kiểm soát, sốc giảm thể tích"
+   ],
+   "steps": [
+    "Trước mổ chuẩn bị ruột, nhịn ăn từ tối hôm trước, tiêm kháng sinh phổ rộng đường tĩnh mạch; đặt thông niệu đạo và thông mũi dạ dày",
+    "Tiếp cận qua phúc mạc: nằm nghiêng 30–45°, 2 trocar 12 mm và 1 trocar 5 mm; mở mạc Toldt di động đại tràng, bên phải làm thủ thuật Kocher bộc lộ tá tràng và tĩnh mạch chủ dưới",
+    "Hoặc tiếp cận sau phúc mạc: nằm nghiêng 90°, gập bàn mổ; tạo khoang sau phúc mạc bằng bóng khoảng 700 ml, đặt 3 trocar, mở cân Gerota",
+    "Phẫu tích cuống thận tìm động mạch, tĩnh mạch thận",
+    "Bản gốc ghi tiếp các bước kẹp động mạch thận, cắt trọn u với bờ 5 mm và khâu nhu mô (trùng quy trình 93); thời gian thiếu máu nóng dưới 30 phút",
+    "Lấy bệnh phẩm trong túi qua vết mổ nhỏ hoặc mở rộng lỗ trocar 12 mm; rút thông mũi dạ dày sau mổ, rút thông niệu đạo và dẫn lưu trong 24 giờ"
+   ]
+  },
+  {
+   "no": 95,
+   "title": "Phẫu thuật nội soi cắt thận đơn giản",
+   "page": 363,
+   "indications": [
+    "Thận bị thương tổn nặng do chấn thương không thể bảo tồn",
+    "Thận mất chức năng vì những lý do khác nhau",
+    "Cắt thận người cho để ghép cho người nhận"
+   ],
+   "contraindications": [
+    "Tương tự chống chỉ định của phẫu thuật nội soi ổ bụng: không thể thích nghi khi gây mê toàn thân, bệnh tim mạch nặng không thể phẫu thuật, rối loạn đông máu chưa kiểm soát, sốc giảm thể tích"
+   ],
+   "steps": [
+    "Đặt thông niệu đạo và thông mũi dạ dày",
+    "Tiếp cận qua phúc mạc: nằm nghiêng 30–45°, 2 trocar 12 mm và 1 trocar 5 mm; mở mạc Toldt di động đại tràng; bên phải làm thủ thuật Kocher, bên trái di động lách khỏi thận",
+    "Hoặc tiếp cận sau phúc mạc: nằm nghiêng 90°, 3 trocar; tạo khoang bằng bóng 700 ml, mở cân Gerota",
+    "Phẫu tích cuống thận, kẹp cắt riêng từng động mạch và tĩnh mạch thận bằng hemolock và clip",
+    "Cắt niệu quản và mỡ quanh thận",
+    "Cho thận vào túi bệnh phẩm, lấy ra qua vết mổ nhỏ hoặc mở rộng lỗ trocar 12 mm; dẫn lưu"
+   ]
+  },
+  {
+   "no": 98,
+   "title": "Nội soi bàng quang tán sỏi",
+   "page": 370,
+   "indications": [
+    "Sỏi còn tồn tại trong lòng bàng quang mà không thể tự tống thoát ra ngoài một cách tự nhiên"
+   ],
+   "contraindications": [
+    "Bệnh nội khoa đi kèm có chống chỉ định gây mê, phẫu thuật",
+    "Nhiễm khuẩn đường tiết niệu chưa ổn định",
+    "Sỏi bàng quang kích thước trên 5 cm hoặc nhiều viên (nên mổ mở bàng quang lấy sỏi)",
+    "Niệu đạo hẹp bệnh lý"
+   ],
+   "steps": [
+    "Tê tủy sống hoặc mê toàn thân; tư thế sản khoa (lithotomy), sát trùng cơ quan sinh dục ngoài",
+    "Đưa máy soi vào bàng quang qua ngả niệu đạo",
+    "Kiểm tra bệnh lý đi kèm: niệu đạo, tuyến tiền liệt, cổ bàng quang, niêm mạc bàng quang và 2 miệng niệu quản",
+    "Xác định số lượng và kích thước sỏi",
+    "Tán sỏi bằng năng lượng siêu âm hoặc laser",
+    "Lấy sạch các mảnh sỏi vụn, đặt thông niệu đạo lưu"
+   ]
+  },
+  {
+   "no": 99,
+   "title": "Phẫu thuật nội soi khâu lỗ thủng bàng quang",
+   "page": 372,
+   "indications": [
+    "Vỡ bàng quang trong phúc mạc đơn giản, không kèm tổn thương vỡ ngoài phúc mạc hoặc tổn thương các tạng khác trong ổ bụng"
+   ],
+   "contraindications": [
+    "Bệnh nội khoa đi kèm có chống chỉ định gây mê, phẫu thuật",
+    "Kèm tổn thương bàng quang ngoài phúc mạc",
+    "Kèm tổn thương các tạng khác trong ổ bụng"
+   ],
+   "steps": [
+    "Người bệnh nằm ngửa; vào ổ bụng theo 3 trocar (2 trocar 10 mm, 1 trocar 5 mm)",
+    "Tìm vị trí thủng bàng quang (có thể bơm xanh methylen vào bàng quang để xác định)",
+    "Cắt lọc hai mép lỗ thủng",
+    "Khâu lỗ thủng bàng quang bằng vicryl 2-0",
+    "Bơm bàng quang kiểm tra chỗ khâu",
+    "Dẫn lưu ổ bụng, khâu các lỗ trocar; lưu thông tiểu lớn trong 1 tuần"
+   ]
+  },
+  {
+   "no": 100,
+   "title": "Nội soi tán sỏi niệu đạo",
+   "page": 374,
+   "indications": [
+    "Sỏi còn tồn tại trong lòng niệu đạo mà không thể tự tống thoát ra ngoài một cách tự nhiên"
+   ],
+   "contraindications": [
+    "Bệnh nội khoa đi kèm có chống chỉ định gây mê, phẫu thuật",
+    "Nhiễm khuẩn đường tiết niệu nặng chưa ổn định",
+    "Dị dạng đường tiết niệu dưới hoặc hẹp niệu đạo không thể đưa máy soi tiếp cận sỏi"
+   ],
+   "steps": [
+    "Tê tủy sống hoặc mê toàn thân; tư thế sản khoa (lithotomy), sát trùng cơ quan sinh dục ngoài",
+    "Đưa máy soi vào niệu đạo, xác định số lượng và kích thước sỏi",
+    "Tán sỏi bằng năng lượng siêu âm hoặc laser",
+    "Kiểm tra bệnh lý đi kèm: niệu đạo, tuyến tiền liệt, cổ bàng quang, niêm mạc bàng quang và 2 miệng niệu quản",
+    "Lấy sạch các mảnh sỏi vụn, đặt thông niệu đạo lưu"
+   ]
+  },
+  {
+   "no": 101,
+   "title": "Nội soi cắt u niệu đạo, van niệu đạo",
+   "page": 376,
+   "indications": [
+    "Tất cả các trường hợp u niệu đạo cần nội soi cắt u để xác định chẩn đoán và phân loại giải phẫu bệnh",
+    "Hầu như các trường hợp van niệu đạo cần nội soi đốt hoặc xẻ van vì những rối loạn và biến chứng"
+   ],
+   "contraindications": [
+    "Bệnh nội khoa đi kèm có chống chỉ định gây mê, phẫu thuật",
+    "Nhiễm khuẩn đường tiết niệu nặng chưa ổn định",
+    "Suy thận nặng cần ổn định nội khoa trước"
+   ],
+   "steps": [
+    "Tê tủy sống hoặc mê toàn thân; tư thế sản khoa (lithotomy), sát trùng cơ quan sinh dục ngoài",
+    "Đưa máy cắt đốt nội soi vào niệu đạo (niệu đạo nhỏ thì dùng máy soi niệu quản)",
+    "Kiểm tra bệnh lý đi kèm: niệu đạo, tuyến tiền liệt, cổ bàng quang, niêm mạc bàng quang và 2 miệng niệu quản",
+    "Cắt u, van hoặc đốt hoặc xẻ van bằng điện đơn cực, lưỡng cực hoặc laser",
+    "Lấy mô làm giải phẫu bệnh; đặt thông niệu đạo lưu"
+   ]
+  },
+  {
    "no": 106,
    "title": "Phẫu thuật cắt 2/3 dạ dày nội soi",
    "page": 416,
@@ -77,6 +914,136 @@
    ]
   },
   {
+   "no": 109,
+   "title": "Phẫu thuật cắt toàn bộ dạ dày nội soi và cắt lách",
+   "page": 426,
+   "indications": [
+    "Ung thư vùng tâm vị dạ dày không thể cắt bỏ được thực quản hay tạo hình cách khác; ung thư thân vị, bờ cong nhỏ lan lên cao",
+    "Ung thư thể thâm nhiễm toàn bộ dạ dày",
+    "U được chỉ định không nên quá lớn trên 4 cm, giai đoạn khối u (T) nhỏ hơn T4a",
+    "Cắt lách khi có thương tổn ung thư liên quan đến lách, xâm lấn thể hiện trên đại thể hoặc vi thể, hoặc do sang chấn chảy máu tại lách"
+   ],
+   "contraindications": [
+    "Không đủ điều kiện gây mê hồi sức để mổ nội soi",
+    "Khối u quá lớn trên 5 cm, giai đoạn T4b"
+   ],
+   "steps": [
+    "Mê nội khí quản; nằm ngửa dạng hai chân, phẫu thuật viên đứng giữa",
+    "Bước 1: đặt 4–6 trocar vùng trên rốn, nhận định thương tổn, chẩn đoán trong mổ, quyết định cắt dạ dày",
+    "Bước 2: phẫu tích mạch máu và cấu trúc giải phẫu của dạ dày; giải phóng tá tràng, cắt đóng mỏm tá tràng; cắt các cuống mạch vị và mạc nối sát gốc để nạo vét hạch; phẫu tích vùng tâm phình vị, thực quản bụng, cắt thần kinh X",
+    "Bước 3: cắt thực quản bụng khỏi tâm vị bằng máy cắt nối; cắt lách nội soi: bộc lộ lách khỏi các dây chằng, cắt mạch lách tại dây chằng tụy lách, cầm máu bằng clip và dao hàn mạch",
+    "Bước 4: làm miệng nối thực quản bụng với quai hỗng tràng hình chữ Y (hoàn toàn trong ổ bụng hoặc qua đường mở nhỏ không quá 8 cm)",
+    "Bước 5: quyết định đặt dẫn lưu, lấy bệnh phẩm, đóng các lỗ trocar"
+   ]
+  },
+  {
+   "no": 113,
+   "title": "Phẫu thuật cắt 3/4 dạ dày nội soi",
+   "page": 441,
+   "indications": [
+    "Ung thư hang môn vị dạ dày",
+    "Ung thư bờ cong nhỏ dạ dày chưa vượt quá góc bờ cong nhỏ",
+    "Các ung thư khác vùng thấp của dạ dày",
+    "Hẹp môn vị, chảy máu dạ dày do ung thư vùng thấp của dạ dày có đủ khả năng mổ nội soi",
+    "U được chỉ định không nên quá lớn trên 4 cm, giai đoạn khối u (T) nhỏ hơn T4a"
+   ],
+   "contraindications": [
+    "Không đủ điều kiện gây mê hồi sức để mổ nội soi",
+    "Khối u quá lớn trên 5 cm, giai đoạn T4b",
+    "Khối u vị trí lên cao trên góc bờ cong nhỏ mà không có sinh thiết trong mổ kiểm tra diện cắt dạ dày"
+   ],
+   "steps": [
+    "Mê nội khí quản; nằm ngửa dạng hai chân, phẫu thuật viên đứng giữa",
+    "Bước 1: đặt 4–6 trocar vùng trên rốn, nhận định thương tổn, chẩn đoán trong mổ, quyết định cắt dạ dày",
+    "Bước 2: phẫu tích phần thấp của dạ dày: giải phóng tá tràng, cắt đóng mỏm tá tràng; cầm máu và cắt các cuống mạch vị phải, vị trái, mạch vị mạc nối bờ cong lớn, bờ cong nhỏ sát gốc để nạo vét hạch",
+    "Bước 3: cắt dạ dày tại mức 3/4 bằng máy cắt nối tự động hoặc bằng tay hỗ trợ",
+    "Bước 4: làm miệng nối mỏm dạ dày với quai hỗng tràng đầu tiên (Billroth I, II hoặc quai Y), hoàn toàn trong ổ bụng hoặc qua đường mở nhỏ không quá 8 cm",
+    "Bước 5: quyết định đặt dẫn lưu, lấy bệnh phẩm, đóng các lỗ trocar"
+   ]
+  },
+  {
+   "no": 114,
+   "title": "Phẫu thuật nội soi gỡ dính ruột",
+   "page": 444,
+   "indications": [
+    "Người bệnh được chẩn đoán tắc ruột sau mổ, có chỉ định phẫu thuật",
+    "Số lần phẫu thuật vì tắc ruột không quá 3 lần"
+   ],
+   "contraindications": [
+    "Chống chỉ định của bơm hơi ổ bụng: bệnh tim – phổi nặng, tăng áp lực nội sọ",
+    "Rối loạn đông máu nặng",
+    "Tắc ruột sau mổ có dấu hiệu viêm phúc mạc"
+   ],
+   "steps": [
+    "Gây mê nội khí quản; nằm ngửa, đặt ống thông đái và sonde dạ dày; kíp mổ đứng khác bên với vị trí thăm dò hay xử lý thương tổn",
+    "Đặt trocar 10 mm đầu tiên cho camera bằng kỹ thuật mở (Hasson), thường ở vị trí 1/4 trên rốn bên trái nếu nghi ngờ dính quanh rốn; bơm hơi thường không quá 12 mmHg",
+    "Đặt trocar thứ hai cho tay phải phẫu thuật viên đối diện khu vực bụng trướng nhất, dùng kéo gỡ dính các tạng khỏi thành bụng; đặt trocar thứ ba theo nguyên lý tam giác để kẹp nâng ruột",
+    "Xác định vị trí tắc bằng lần theo quai ruột, tìm ranh giới quai phồng và quai xẹp (có thể lần ngược từ góc hồi manh tràng)",
+    "Xử lý nguyên nhân tắc (dây chằng, dính ruột); tránh co kéo quai ruột giãn; tùy khả năng có thể cắt nối qua nội soi hoặc mở nhỏ đưa quai ruột tổn thương ra ngoài",
+    "Kiểm tra lại quai ruột về mạch, nhu động, tình trạng thanh mạc"
+   ]
+  },
+  {
+   "no": 115,
+   "title": "Phẫu thuật nội soi cắt dây chằng",
+   "page": 449,
+   "indications": [
+    "Người bệnh được chẩn đoán tắc ruột sau mổ, có chỉ định phẫu thuật",
+    "Số lần phẫu thuật vì tắc ruột không quá 3 lần"
+   ],
+   "contraindications": [
+    "Chống chỉ định của bơm hơi ổ bụng: bệnh tim – phổi nặng, tăng áp lực nội sọ",
+    "Rối loạn đông máu nặng",
+    "Tắc ruột sau mổ có dấu hiệu viêm phúc mạc"
+   ],
+   "steps": [
+    "Gây mê nội khí quản; nằm ngửa, đặt ống thông đái và sonde dạ dày; kíp mổ đứng khác bên với vị trí thăm dò hay xử lý thương tổn",
+    "Đặt trocar 10 mm đầu tiên cho camera bằng kỹ thuật mở (Hasson), thường ở vị trí 1/4 trên rốn bên trái nếu nghi ngờ dính quanh rốn; bơm hơi thường không quá 12 mmHg; đặt thêm trocar theo nguyên lý tam giác",
+    "Xác định vị trí tắc bằng lần theo quai ruột, tìm ranh giới quai phồng và quai xẹp (có thể lần ngược từ góc hồi manh tràng), tránh co kéo quai ruột giãn",
+    "Xác định nơi bám của dây chằng và quai ruột bị dây chằng làm tổn thương; cắt bỏ dây chằng bằng kéo hoặc móc đốt điện",
+    "Quai ruột thiếu máu không hồi phục hoặc đoạn ruột bị dây chằng gây xơ hẹp thì cắt bỏ; cắt nối qua nội soi hoặc mở nhỏ đưa quai ruột ra thành bụng để xử trí",
+    "Kiểm tra lại quai ruột về mạch, nhu động, tình trạng thanh mạc"
+   ]
+  },
+  {
+   "no": 116,
+   "title": "Phẫu thuật nội soi cắt đại tràng phải mở rộng",
+   "page": 454,
+   "indications": [
+    "Ung thư đại tràng góc gan hay ở đại tràng ngang gần góc gan"
+   ],
+   "contraindications": [
+    "Khối u ở giai đoạn T4 có xâm lấn vào các tạng lân cận, trừ trường hợp xâm lấn vào mạc nối lớn"
+   ],
+   "steps": [
+    "Gây mê nội khí quản; nằm ngửa, chân thấp gấp nhẹ hoặc duỗi thẳng; phẫu thuật viên đứng bên trái người bệnh; đặt 4–5 trocar (10 mm ở rốn, 5 mm và 10–12 mm bên trái, 5 mm trên gò mu)",
+    "Thăm dò đánh giá di căn gan, phúc mạc; kéo vùng hồi manh tràng tìm bó mạch hồi – đại tràng, nhận diện niệu quản phải",
+    "Cắt bó mạch hồi – đại tràng sát gốc bằng clip, stapler hoặc dao hàn mạch, cắt động mạch đại tràng phải, nhánh phải động mạch đại tràng giữa, chừa tĩnh mạch vị mạc nối phải",
+    "Giải phóng mạc nối lớn, đại tràng góc gan, đại tràng lên theo mạc Toldt; cắt hồi tràng bằng stapler, di động manh tràng",
+    "Giải phóng đại tràng góc lách, cắt đại tràng ngang hoặc trái bằng stapler; làm miệng nối bên bên hồi – đại tràng bằng stapler, khâu lỗ đục",
+    "Cho bệnh phẩm vào túi, lấy qua lỗ trocar mở rộng (hoặc mở nhỏ đưa ra ngoài cắt nối), khâu cân và đóng da"
+   ]
+  },
+  {
+   "no": 117,
+   "title": "Phẫu thuật nội soi cắt đại tràng phải mở rộng, nạo vét hạch",
+   "page": 459,
+   "indications": [
+    "Ung thư đại tràng góc gan hay ở đại tràng ngang gần góc gan"
+   ],
+   "contraindications": [
+    "Khối u ở giai đoạn T4 có xâm lấn vào các tạng lân cận, trừ trường hợp xâm lấn vào mạc nối lớn"
+   ],
+   "steps": [
+    "Gây mê nội khí quản; nằm ngửa, phẫu thuật viên đứng bên trái người bệnh; đặt 4–5 trocar",
+    "Thăm dò đánh giá di căn gan, phúc mạc; tìm bó mạch hồi – đại tràng, nhận diện niệu quản phải",
+    "Nạo vét hạch D3: cắt bỏ mạch hồi manh đại trùng tràng, đại tràng phải, đại tràng giữa và động mạch vị mạc nối phải sát gốc",
+    "Giải phóng mạc nối lớn, đại tràng góc gan, góc lách và đại tràng lên; cắt hồi tràng và đại tràng bằng stapler",
+    "Làm miệng nối hồi tràng – đại tràng trái (trong ổ bụng hoặc qua đường mở nhỏ)",
+    "Lấy bệnh phẩm trong túi, khâu cân và đóng da"
+   ]
+  },
+  {
    "no": 118,
    "title": "Phẫu thuật nội soi cắt đại tràng phải",
    "page": 464,
@@ -103,6 +1070,69 @@
    ]
   },
   {
+   "no": 119,
+   "title": "Phẫu thuật nội soi cắt đại tràng phải, nạo vét hạch",
+   "page": 467,
+   "indications": [
+    "Ung thư đại tràng từ manh tràng đến đại tràng ngang"
+   ],
+   "contraindications": [
+    "Rối loạn đông máu nặng",
+    "Có các bệnh lý tim phổi nặng",
+    "U quá lớn, xâm lấn rộng",
+    "Người bệnh quá béo: cân nhắc khi thực hiện phẫu thuật cắt đại tràng nội soi"
+   ],
+   "steps": [
+    "Gây mê nội khí quản; nằm ngửa, phẫu thuật viên đứng bên trái; đặt 4 trocar (10 mm trên rốn cho camera, 5 mm nách trước phải, 10 mm dưới mũi ức, 5 mm giữa trocar 1 và 3); thăm dò ổ bụng phát hiện tổn thương ở cơ quan khác",
+    "Bước 1: mở mạc treo, phẫu tích và kẹp cắt sát gốc các mạch nuôi đại tràng phải (nhánh phải động mạch đại tràng giữa, động mạch đại tràng phải, động mạch hồi manh đại tràng), lấy hết mạc treo và hạch",
+    "Bước 2: giải phóng đại tràng ngang và góc gan (đầu cao, nghiêng trái)",
+    "Bước 3: giải phóng đại tràng lên, mở mạc Toldt bên phải bằng móc điện",
+    "Bước 4: giải phóng góc hồi manh tràng và đoạn cuối hồi tràng đến sát gối dưới tá tràng",
+    "Bước 5: mở nhỏ cắt đại tràng và làm miệng nối, hoặc nối bên bên hồi tràng – đại tràng ngang bằng stapler trong ổ bụng; khâu lỗ mạc treo, đặt dẫn lưu rãnh đại tràng phải, đóng vết mổ và lỗ trocar"
+   ]
+  },
+  {
+   "no": 120,
+   "title": "Phẫu thuật nội soi cắt đoạn đại tràng ngang, nạo vét hạch",
+   "page": 470,
+   "indications": [
+    "Thường áp dụng nhất cho các trường hợp u đại tràng ngang"
+   ],
+   "contraindications": [
+    "Khối u quá lớn, ung thư đã di căn xa, vào các tạng lân cận, đặc biệt là phúc mạc không có khả năng cắt bỏ",
+    "Người bệnh già yếu hoặc có bệnh nặng phối hợp không thể thực hiện phương pháp mổ nội soi (suy tim, suy chức năng hô hấp…)"
+   ],
+   "steps": [
+    "Gây mê nội khí quản; nằm ngửa dạng hai chân, đặt sonde bàng quang; phẫu thuật viên đứng giữa hai chân người bệnh",
+    "Đặt trocar: 10 mm trên rốn, 5 mm mạng sườn trái, 5 mm mạng sườn phải, 10 mm dưới mũi ức",
+    "Thăm dò đánh giá thương tổn và các tạng trong ổ bụng",
+    "Giải phóng đại tràng ngang: phẫu tích mạc nối lớn khỏi đại tràng ngang, hạ đại tràng góc gan và góc lách, kẹp cắt các cuống mạch sát gốc, nạo vét hạch dọc bó mạch mạc treo",
+    "Mở nhỏ ổ bụng đường trắng giữa trên rốn, cắt đoạn đại tràng ngang trên và dưới u theo nguyên tắc triệt căn ung thư",
+    "Nối đại tràng tận – tận bằng tay hoặc bằng stapler; kiểm tra cầm máu, đặt dẫn lưu nếu cần, đóng bụng và các lỗ trocar"
+   ]
+  },
+  {
+   "no": 121,
+   "title": "Phẫu thuật nội soi cắt đoạn đại tràng ngang không nạo vét hạch",
+   "page": 473,
+   "indications": [
+    "Thường áp dụng nhất cho các trường hợp u đại tràng ngang",
+    "Một số bệnh lý lành tính: u lành tính, polyp…"
+   ],
+   "contraindications": [
+    "Khối u quá lớn, ung thư đã di căn xa, vào các tạng lân cận, đặc biệt là phúc mạc không có khả năng cắt bỏ",
+    "Người bệnh già yếu hoặc có bệnh nặng phối hợp không thể thực hiện phương pháp mổ nội soi (suy tim, suy chức năng hô hấp…)"
+   ],
+   "steps": [
+    "Gây mê nội khí quản; nằm ngửa dạng hai chân, đặt sonde bàng quang; phẫu thuật viên đứng giữa hai chân người bệnh",
+    "Đặt trocar: 10 mm trên rốn, 5 mm mạng sườn trái, 5 mm mạng sườn phải, 10 mm dưới mũi ức",
+    "Thăm dò đánh giá thương tổn và các tạng trong ổ bụng",
+    "Giải phóng đại tràng ngang: phẫu tích mạc nối lớn khỏi đại tràng ngang, hạ đại tràng góc gan và góc lách, kẹp cắt các cuống mạch",
+    "Mở nhỏ ổ bụng đường trắng giữa trên rốn, cắt đoạn đại tràng ngang trên và dưới u",
+    "Nối đại tràng tận – tận bằng tay hoặc bằng stapler; kiểm tra cầm máu, đặt dẫn lưu nếu cần, đóng bụng và các lỗ trocar"
+   ]
+  },
+  {
    "no": 122,
    "title": "Phẫu thuật nội soi cắt toàn bộ đại tràng",
    "page": 476,
@@ -125,6 +1155,25 @@
    ]
   },
   {
+   "no": 123,
+   "title": "Phẫu thuật nội soi cắt toàn bộ đại tràng, nạo vét hạch",
+   "page": 480,
+   "indications": [
+    "Ung thư đại tràng ở nhiều vị trí"
+   ],
+   "contraindications": [
+    "Các chống chỉ định của phẫu thuật nội soi"
+   ],
+   "steps": [
+    "Gây mê nội khí quản; nằm ngửa dạng 2 chân, cố định chặt vào bàn mổ, đặt sonde tiểu; vị trí trocar linh hoạt tùy phẫu thuật viên",
+    "Thắt sát gốc các cuống mạch nuôi đại tràng để lấy hết hệ thống hạch bạch huyết",
+    "Giải phóng đại tràng phải dọc mạc Toldt, nhận diện niệu quản phải, cắt bó mạch hồi manh đại trùng tràng và đại tràng phải (clip hemolock hoặc buộc chỉ)",
+    "Giải phóng đại tràng ngang qua mạc treo vào hậu cung mạc nối, kẹp cắt bó mạch đại tràng giữa; giải phóng đại tràng góc lách, đại tràng xuống và xích ma dọc mạc Toldt xuống tiểu khung, nhận diện niệu quản trái, kẹp cắt bó mạch mạc treo tràng dưới",
+    "Cắt đại tràng xích ma (hoặc trực tràng cao) bằng máy cắt nội soi; mở bụng 7 cm ở hố chậu phải lấy bệnh phẩm, cắt hồi tràng cách góc hồi manh tràng khoảng 10 cm",
+    "Nối hồi – trực tràng cao bằng máy nối tròn cỡ 29, kiểm tra miệng nối kín, không căng; khâu đính mạc treo hồi tràng; hút rửa, cầm máu, đặt dẫn lưu Douglas, sonde hậu môn, đóng các lỗ trocar"
+   ]
+  },
+  {
    "no": 128,
    "title": "Phẫu thuật nội soi cắt cụt trực tràng ống hậu môn ngả bụng và tầng sinh môn",
    "page": 498,
@@ -143,6 +1192,63 @@
     "Mở nhỏ ổ bụng ở mạng sườn trái, lấy khối u và làm hậu môn nhân tạo đại tràng xích ma; đóng thành bụng",
     "Thì tầng sinh môn: rạch da quanh hậu môn ngoài cơ thắt, phẫu tích lấy toàn bộ cơ vòng và ống hậu môn, kéo đoạn trực tràng ra ngoài",
     "Kiểm tra cầm máu, đặt dẫn lưu, khâu vết mổ tầng sinh môn hoặc đặt mèches cầm máu"
+   ]
+  },
+  {
+   "no": 132,
+   "title": "Phẫu thuật nội soi cắt đoạn đại tràng xích ma trực tràng điều trị sa trực tràng",
+   "page": 512,
+   "indications": [
+    "Sa trực tràng với đại tràng xích ma dài bất thường"
+   ],
+   "contraindications": [
+    "Người bệnh già yếu hoặc có bệnh nặng phối hợp không thể thực hiện phương pháp mổ nội soi (suy tim, suy hô hấp…)"
+   ],
+   "steps": [
+    "Gây mê nội khí quản; tư thế sản khoa, đặt sonde bàng quang; đặt trocar như quy trình cắt trực tràng nội soi nối đại tràng trái – ống hậu môn",
+    "Thăm dò ổ bụng; đầu thấp tối đa, nghiêng phải, gạt ruột non để bộc lộ tiểu khung",
+    "Phẫu tích mạch mạc treo tràng dưới và giải phóng bờ phải đại tràng xích ma – trực tràng (nhận diện niệu quản trái), thắt gốc mạch bằng chỉ, hemolock hoặc dao hàn mạch; giải phóng mạc treo trực tràng phía sau, đại tràng trái, bờ trái và hai cánh bên trực tràng",
+    "Cắt đoạn trực tràng bằng máy cắt qua trocar; mở nhỏ ổ bụng ở hố chậu trái (tận dụng lỗ trocar) để cắt đoạn đại tràng xích ma",
+    "Nối đại tràng xích ma với trực tràng bằng máy nối qua hậu môn, kiểm tra đại tràng đúng chiều, không căng, mạc treo không xoắn; đẩy toàn bộ phần trực tràng sa ra ngoài và ống hậu môn vào trong",
+    "Kiểm tra miệng nối, khâu lại mạc treo – phúc mạc tiểu khung, đặt dẫn lưu tiểu khung, đóng các lỗ trocar"
+   ]
+  },
+  {
+   "no": 133,
+   "title": "Phẫu thuật điều trị sa trực tràng bằng nội soi",
+   "page": 515,
+   "indications": [
+    "Sa trực tràng toàn bộ ở người lớn, đoạn ruột sa không bị hoại tử"
+   ],
+   "contraindications": [
+    "Ruột đã hoại tử hay tình trạng người bệnh không cho phép phẫu thuật nội soi"
+   ],
+   "steps": [
+    "Mê nội khí quản; nằm ngửa, đùi hơi thấp, dạng để kiểm tra ruột sa trong mổ; phẫu thuật viên đứng bên phải",
+    "Đặt 4 trocar: dưới rốn (10 mm, camera), hố chậu phải (12 mm), mạng sườn phải (5 hoặc 10 mm), hố chậu trái (5 mm)",
+    "Thăm dò ổ bụng; đầu thấp tối đa, nghiêng phải, gạt ruột non bộc lộ tiểu khung",
+    "Giải phóng trực tràng: mở bờ phải mạc treo đại tràng xích ma – trực tràng ngay trên ụ nhô, phẫu tích phía sau đúng lớp vô mạch đến mặt trên khối cơ nâng (chú ý niệu quản, mạch chậu trái, tĩnh mạch trước xương cùng); phẫu tích bờ trái và mặt trước trực tràng khỏi bàng quang, tuyến tiền liệt, túi tinh (nam) hoặc tử cung, âm đạo (nữ) dưới nếp phúc mạc khoảng 4 cm",
+    "Cố định trực tràng: khâu lớp thanh cơ trực tràng với ụ nhô, cân trước xương cùng 4 mũi chỉ prolene, tránh khâu vào tĩnh mạch chậu",
+    "Kiểm tra lại từ phía hậu môn, kéo trực tràng lên đủ cao"
+   ]
+  },
+  {
+   "no": 134,
+   "title": "Phẫu thuật điều trị sa trực tràng bằng nội soi sử dụng mesh",
+   "page": 518,
+   "indications": [
+    "Sa trực tràng toàn bộ ở người lớn, đoạn ruột sa không bị hoại tử"
+   ],
+   "contraindications": [
+    "Ruột đã hoại tử hay tình trạng người bệnh không cho phép phẫu thuật nội soi"
+   ],
+   "steps": [
+    "Mê nội khí quản; nằm ngửa, đùi hơi thấp, dạng để kiểm tra ruột sa trong mổ; phẫu thuật viên đứng bên phải",
+    "Đặt trocar, thăm dò và giải phóng trực tràng như quy trình phẫu thuật điều trị sa trực tràng bằng nội soi (quy trình 133)",
+    "Chọn tấm lưới cỡ 10 × 15 cm, cắt hình chữ U, bề rộng cạnh chữ U khoảng 2 cm",
+    "Khâu đáy chữ U vào ụ nhô (cân trước xương cùng) 3 mũi prolene 3.0",
+    "Khâu 2 cạnh chữ U vào bờ trái và bờ phải trực tràng bằng các mũi prolene 3.0 rời, khoảng 3 mũi mỗi bên (đặt so le), vừa đủ căng treo trực tràng không bị sa tụt",
+    "Đặt dẫn lưu tiểu khung qua nội soi nếu cần, rút và đóng các lỗ trocar"
    ]
   },
   {
@@ -217,6 +1323,69 @@
    ]
   },
   {
+   "no": 145,
+   "title": "Phẫu thuật nội soi khâu thủng ruột non",
+   "page": 553,
+   "indications": [
+    "Thủng ruột non do bệnh lý",
+    "Thủng ruột non do chấn thương bụng kín: có thể nhiều lỗ"
+   ],
+   "contraindications": [
+    "Người bệnh thể trạng yếu, sốc do nhiễm trùng, suy thở không cho phép bơm hơi ổ bụng",
+    "Người bệnh có tiền sử mổ bụng nhiều lần",
+    "Ung thư di căn ra phúc mạc và di căn xa"
+   ],
+   "steps": [
+    "Gây mê nội khí quản; nằm ngửa, 2 chân khép, đặt sonde tiểu",
+    "Đặt 3–4 trocar: 10 mm sát dưới rốn (camera), 5 mm hố chậu trái, 5 mm hố chậu phải, thêm 1 trocar 5 mm nếu cần",
+    "Đánh giá tổn thương: quan sát ổ bụng, dịch, máu (trong chấn thương kiểm tra kỹ tạng đặc); kiểm tra dạ dày, đại tràng, ruột non từ góc Treitz đến hồi tràng tìm lỗ thủng; hút dịch gửi cấy và kháng sinh đồ",
+    "Súc rửa ổ bụng bằng dung dịch NaCl 0,9% ấm",
+    "Xử lý lỗ thủng: thủng do bệnh lý thì xén mép làm giải phẫu bệnh; lỗ nhỏ khâu nội soi 1 mũi chữ X; lỗ lớn hoặc nhiều lỗ xa nhau thì mở bụng 2–3 cm đưa quai ruột ra ngoài khâu ngang bằng chỉ tiêu chậm",
+    "Đặt dẫn lưu, đóng các lỗ trocar"
+   ]
+  },
+  {
+   "no": 146,
+   "title": "Phẫu thuật nội soi mở ruột non lấy dị vật",
+   "page": 556,
+   "indications": [
+    "Dị vật đường tiêu hóa gây thủng ruột, viêm phúc mạc",
+    "Người bệnh bắt đầu có triệu chứng tắc ruột nhưng bụng không quá chướng (80–90% dị vật tự đào thải theo phân, được theo dõi bằng X quang bụng và tính chất phân)"
+   ],
+   "contraindications": [
+    "Người bệnh thể trạng yếu, sốc do nhiễm trùng, suy thở không cho phép bơm hơi ổ bụng",
+    "Người bệnh có tiền sử mổ bụng nhiều lần"
+   ],
+   "steps": [
+    "Gây mê nội khí quản; nằm ngửa, khép chân; người thực hiện đứng bên trái",
+    "Bước 1: đặt trocar 10 mm dưới rốn cho camera, hai trocar 5 mm ở hố chậu phải và trái; bơm hơi áp lực 10–15 mmHg",
+    "Bước 2: đánh giá ổ bụng: tắc ruột (quai giãn trên, xẹp dưới chỗ tắc) hoặc dịch tiêu hóa nếu thủng ruột",
+    "Bước 3: tìm vị trí dị vật: lật đại tràng ngang tìm góc Treitz, lần từng quai ruột non đến van hồi manh tràng, kiểm tra toàn bộ ruột non để không sót dị vật",
+    "Bước 4: súc rửa ổ bụng (nếu thủng); mở bụng 2–3 cm dưới rốn đưa quai ruột ra ngoài, xẻ dọc lấy dị vật và khâu ngang; trả ruột vào ổ bụng, dẫn lưu Douglas qua lỗ trocar hố chậu phải nếu thủng",
+    "Bước 5: rút dụng cụ, đóng các lỗ trên thành bụng"
+   ]
+  },
+  {
+   "no": 147,
+   "title": "Phẫu thuật nội soi cắt túi thừa Meckel",
+   "page": 559,
+   "indications": [
+    "Thực hiện khẩn cấp khi người bệnh được chẩn đoán túi thừa Meckel có biến chứng: xuất huyết, viêm túi thừa, thủng túi thừa, xoắn túi thừa, tắc ruột…"
+   ],
+   "contraindications": [
+    "Người bệnh thể trạng yếu, sốc do nhiễm trùng, suy thở không cho phép bơm hơi ổ bụng",
+    "Người bệnh có tiền sử mổ bụng nhiều lần"
+   ],
+   "steps": [
+    "Gây mê nội khí quản; nằm ngửa, 2 chân khép; người thực hiện đứng bên trái",
+    "Bước 1: đặt trocar 10 mm dưới rốn cho camera, hai trocar 5 mm ở hố chậu phải và trái; bơm hơi áp lực 10–15 mmHg",
+    "Bước 2: quan sát đánh giá ổ bụng: tắc ruột hoặc dịch tiêu hóa trong ổ bụng nếu túi thừa bị thủng",
+    "Bước 3: đầu thấp nghiêng trái, kiểm tra hồi tràng từ van hồi manh tràng đi lên tìm túi thừa (thường cách van dưới 60 cm)",
+    "Bước 4: súc rửa ổ bụng nếu túi thừa thủng gây viêm phúc mạc; mở bụng 2–3 cm dưới rốn đưa quai hồi tràng ra ngoài, cắt túi thừa hình chêm nếu viêm, thủng hoặc xuất huyết; cắt đoạn hồi tràng kèm túi thừa nếu hoại tử do xoắn",
+    "Trả ruột vào ổ bụng, dẫn lưu Douglas qua lỗ trocar 5 mm hố chậu phải (nếu viêm phúc mạc), đóng các lỗ trocar"
+   ]
+  },
+  {
    "no": 148,
    "title": "Phẫu thuật cắt ruột thừa nội soi ổ bụng",
    "page": 562,
@@ -259,6 +1428,53 @@
     "Bước 3: phẫu tích ổ áp xe, hút sạch mủ tránh tràn ổ phúc mạc; lấy mẫu dịch xét nghiệm vi khuẩn, kháng sinh đồ",
     "Bước 4: tìm và cắt ruột thừa viêm theo kỹ thuật nội soi; hút rửa ổ áp xe",
     "Bước 5: dẫn lưu ổ áp xe, túi cùng Douglas; lấy bệnh phẩm, đóng các lỗ trocar"
+   ]
+  },
+  {
+   "no": 150,
+   "title": "Phẫu thuật nội soi nối tắt hồi tràng – đại tràng ngang",
+   "page": 568,
+   "indications": [
+    "U đại tràng phải không có khả năng cắt bỏ: u to, xâm lấn hoặc đã di căn gây tắc ruột hoàn toàn; hoặc u cắt được nhưng tình trạng toàn thân, điều kiện cơ sở, người thực hiện không cho phép cắt đại tràng",
+    "Lao hồi – manh tràng, tổn thương lao gây tắc ruột hoàn toàn",
+    "Dính ruột, tình trạng người bệnh nặng không cho phép cắt ruột"
+   ],
+   "contraindications": [
+    "Điều kiện tại chỗ và toàn thân không cho phép làm miệng nối: người bệnh suy kiệt, nhiễm khuẩn nặng ổ bụng (viêm phúc mạc, áp xe tồn dư…) không đảm bảo an toàn miệng nối"
+   ],
+   "steps": [
+    "Gây mê tĩnh mạch hoặc nội khí quản",
+    "Đặt 3 trocar: 10 mm trên hoặc dưới rốn cho đèn soi, 5 mm hố chậu phải, 5 mm hoặc 10 mm hố chậu trái (đưa dụng cụ khâu nối thẳng GIA)",
+    "Thăm dò đánh giá thương tổn chính và các tạng; chọn vị trí nối tắt (mạch nuôi tốt, hồng, mềm mại, không để quá nhiều đoạn ruột bị loại trừ)",
+    "Làm miệng nối hồi – đại tràng ngang (có thể nối hồi tràng – đại tràng xích ma hay trực tràng nếu tổn thương thấp hơn)",
+    "Nối bên – bên bằng máy khâu cắt thẳng GIA 60 mm hoàn toàn qua nội soi, khâu kín chỗ mở bằng mũi rời; hoặc nội soi hỗ trợ: rạch mở vị trí trocar 10 mm đưa hồi tràng và đại tràng ngang ra ngoài làm miệng nối",
+    "Lau sạch ổ bụng, đóng thành bụng và các lỗ trocar; đặt dẫn lưu tùy tình trạng"
+   ]
+  },
+  {
+   "no": 151,
+   "title": "Hậu môn nhân tạo nội soi",
+   "page": 573,
+   "indications": [
+    "Ung thư đại tràng đến muộn trong giai đoạn trễ không còn khả năng cắt bỏ",
+    "Viêm loét nặng, trực tràng chảy máu",
+    "Bệnh túi thừa đại tràng",
+    "Rò trực tràng âm đạo hay rò trực tràng bàng quang",
+    "Chấn thương",
+    "Rò hậu môn phức tạp xuyên cơ thắt",
+    "Làm hậu môn nhân tạo để bảo vệ miệng nối",
+    "Các rối loạn chức năng khác"
+   ],
+   "contraindications": [
+    "Bản gốc ghi: không có chống chỉ định làm hậu môn nhân tạo trong tắc ruột và ung thư đại trực tràng"
+   ],
+   "steps": [
+    "Mê nội khí quản; nằm ngửa, hai tay khép; làm hậu môn nhân tạo đại tràng xuống thì giàn nội soi bên trái, phẫu thuật viên đứng bên phải (đại tràng lên hay hồi tràng thì ngược lại)",
+    "Đặt trocar 10 mm dưới rốn, bơm hơi ổ bụng 12 mmHg, quan sát toàn bộ ổ bụng, đánh giá u xâm lấn và các tạng lân cận, xác định đoạn ruột cần đưa ra và dùng panh cặp cố định",
+    "Cắt bỏ một phần da hình tròn đường kính 2,5 cm, rạch dọc đến lớp cân (không cắt bỏ mô mỡ), rạch cân chéo ngoài, tách cơ, rạch lá cân sau và phúc mạc thành, tạo đường hầm vừa lọt hai ngón tay",
+    "Dùng Babcock đưa đoạn đại tràng ra khỏi thành bụng khoảng 2 cm, khâu cố định đại tràng vào cân thành bụng bằng 4 mũi ở 4 góc (chỉ tiêu 2.0)",
+    "Khâu cố định tiếp đại tràng vào thành bụng bằng các mũi rời cho phần đại tràng nhô lên khỏi thành bụng khoảng 0,5–1 cm",
+    "Hậu môn nhân tạo hồi tràng làm tương tự"
    ]
   },
   {
@@ -313,6 +1529,163 @@
     "Giải phóng mặt sau lách (dây chằng lách thận, lách hoành), đốt các nhánh phình vị",
     "Giải phóng dây chằng vị lách, kiểm soát cuống lách bằng buộc chỉ, clip hoặc endo GIA stapler",
     "Cho lách vào túi, cắt nhỏ, lấy ra qua lỗ trocar rốn; kiểm tra cầm máu, dẫn lưu hố lách"
+   ]
+  },
+  {
+   "no": 155,
+   "title": "Phẫu thuật cắt lách bán phần nội soi",
+   "page": 587,
+   "indications": [
+    "Nang lách kích thước lớn ở cực trên hoặc cực dưới của lách",
+    "U lách lành tính",
+    "Thương tổn di căn ở lách từ các cơ quan khác (ung thư buồng trứng, u bao sợi thần kinh)",
+    "Chứng hồng cầu hình tròn"
+   ],
+   "contraindications": [
+    "Bệnh lý xuất huyết giảm tiểu cầu",
+    "Bệnh lý cường lách",
+    "Bệnh bạch cầu hay một số loại u lymphoma",
+    "Các trường hợp chống chỉ định phẫu thuật nội soi nói chung",
+    "Lách có kích thước quá lớn",
+    "Tăng áp tĩnh mạch cửa",
+    "Lách lớn trong các trường hợp rối loạn tăng sinh tủy xương"
+   ],
+   "steps": [
+    "Gây mê nội khí quản; nằm ngửa dạng hai chân, bàn nghiêng phải 60°, đầu cao chân thấp 45–60°, tay trái vắt cao, độn vùng ngực",
+    "Đặt 3–4 trocar: 10 mm dưới rốn theo phương pháp mở Hasson, bơm hơi 10–12 mmHg; 5 hoặc 10 mm dưới hạ sườn trái đường nách trước; 5 mm dưới mũi ức nếu cần",
+    "Kiểm tra đánh giá vị trí, kích thước thương tổn, khả năng cắt lách bán phần và phần nhu mô còn lại sau cắt",
+    "Thương tổn cực dưới: hạ đại tràng góc lách, giải phóng cực dưới, cắt các mạch máu cực dưới bằng hemolock hoặc dao siêu âm; thương tổn cực trên: cắt dây chằng hoành lách, các nhánh mạch vị ngắn, giải phóng dây chằng vị – lách, buộc hoặc kẹp clip mạch máu cực lách tổn thương",
+    "Cắt bỏ thương tổn cùng nhu mô lách với bờ cách vùng thay đổi màu sắc (thiếu máu) khoảng 1 cm bằng dao siêu âm; cầm máu mặt cắt bằng đốt lưỡng cực và phủ surgicel",
+    "Dẫn lưu hố lách, cho bệnh phẩm vào túi cắt nhỏ lấy ra qua lỗ trocar rốn, đóng các lỗ trocar"
+   ]
+  },
+  {
+   "no": 163,
+   "title": "Phẫu thuật nội soi khâu thủng dạ dày + nối dạ dày hỗng tràng",
+   "page": 620,
+   "indications": [
+    "Người bệnh được chẩn đoán thủng ổ loét dạ dày hay tá tràng đơn thuần"
+   ],
+   "contraindications": [
+    "Chống chỉ định của phẫu thuật nội soi",
+    "Thể trạng người bệnh quá yếu và có nhiều bệnh tim mạch hô hấp phối hợp",
+    "Tiền sử mổ bụng nhiều lần trước đây"
+   ],
+   "steps": [
+    "Gây mê nội khí quản; tư thế đầu cao chân thấp 15–30° (Trendelenburg ngược), hai chân dạng 90°; người thực hiện đứng giữa hai chân hoặc bên trái",
+    "Đặt trocar 10 mm dưới hay trên rốn, bơm CO2 9–12 mmHg; thêm 2 trocar (10 mm đường vú trái dưới bờ sườn 5 cm, trocar trợ giúp nách trước phải ngang rốn), có thể thêm 1 trocar thượng vị vén gan",
+    "Đánh giá lỗ thủng (vị trí, đường kính, độ xơ chai, biểu hiện ác tính với thủng dạ dày) và tình trạng ổ bụng",
+    "Thì 1: hút sạch thức ăn, chất bẩn, giả mạc, lấy dịch cấy và làm kháng sinh đồ",
+    "Thì 2: với lỗ thủng dạ dày xén mép làm giải phẫu bệnh, lỗ xơ chai thì cắt lọc mép; khâu mũi rời chỉ tiêu chậm Vicryl 2.0 hoặc 3.0 theo chiều ống tiêu hóa để không gây hẹp tá tràng, có thể phủ mạc nối lớn",
+    "Thì 3: rửa sạch từng khoang ổ bụng, đặt dẫn lưu dưới gan phải nếu viêm phúc mạc muộn; thì 4: rút trocar, tháo hơi, đóng các lỗ (bản gốc không mô tả riêng bước nối dạ dày – hỗng tràng)"
+   ]
+  },
+  {
+   "no": 164,
+   "title": "Phẫu thuật nội soi nối dạ dày hỗng tràng",
+   "page": 623,
+   "indications": [
+    "Đường xuống tá tràng bị tắc nghẽn do u ở hang vị, tá tràng, bóng Vater, tụy",
+    "Đường xuống tá tràng lưu thông kém do cắt thần kinh X toàn bộ, tạo hình môn vị",
+    "Chủ động không cho thức ăn qua tá tràng, thường kèm theo đóng môn vị: túi thừa tá tràng lớn không cắt bỏ được"
+   ],
+   "contraindications": [
+    "Tình trạng toàn thân quá nặng, nhiều bệnh phối hợp, suy dinh dưỡng nặng… cần điều chỉnh nước điện giải, máu, dinh dưỡng trước mổ",
+    "U xâm lấn hết dạ dày",
+    "Di căn nhiều nơi, thời gian sống quá ngắn",
+    "Nhiều bệnh hô hấp tim mạch phối hợp, không thể bơm hơi ổ bụng; tiền sử mổ bụng nhiều lần"
+   ],
+   "steps": [
+    "Gây mê nội khí quản; tư thế đầu cao chân thấp 15–30°, hai chân dạng 90°; người thực hiện đứng bên phải",
+    "Đặt trocar 10 mm dưới hay trên rốn, bơm CO2 9–12 mmHg; thêm 3 trocar (10 mm đường vú phải ngang rốn, 5 mm nách trước dưới bờ sườn phải, 5 mm hông trái), có thể thêm 1 trocar dưới sườn trái",
+    "Thăm dò đánh giá tổn thương, tình trạng dạ dày vùng dự kiến nối, quai hỗng tràng đầu tiên, mạc treo đại tràng ngang",
+    "Chọn quai hỗng tràng đầu tiên cách góc Treitz 6–8 cm, nối trước mạc treo đại tràng ngang với mặt trước hang vị, miệng nối dài khoảng 6 cm cách môn vị khoảng 4 cm",
+    "Khâu 2 lớp (thanh cơ mép sau, lớp trong mặt sau, lớp trong mặt trước, thanh cơ mép trước) bằng chỉ tiêu 3/0–4/0; có thể nối bằng Stapler hoặc khâu một lớp, hoặc nối qua mạc treo đại tràng ngang với mặt sau hang vị",
+    "Rửa ổ bụng và đặt dẫn lưu nếu ổ bụng bẩn"
+   ]
+  },
+  {
+   "no": 165,
+   "title": "Phẫu thuật nội soi cắt dạ dày không điển hình",
+   "page": 627,
+   "indications": [
+    "Các khối u dưới niêm mạc dạ dày như u cơ, GIST… nằm cách tâm vị và môn vị tối thiểu 2 cm, u không quá lớn và không xâm lấn cơ quan lân cận"
+   ],
+   "contraindications": [
+    "Thể trạng người bệnh quá kém",
+    "Chống chỉ định tương đối: người bệnh quá già có các bệnh lý phối hợp nặng của tim mạch, hô hấp…"
+   ],
+   "steps": [
+    "Gây mê nội khí quản; nằm ngửa, 2 chân dạng",
+    "Đặt 5 trocar: dưới rốn (10 mm, camera), hông phải ngang rốn (12 mm, dao siêu âm, dụng cụ khâu nối máy), dưới sườn phải (5 mm), hông trái (5 mm), dưới sườn trái (5 mm)",
+    "Thăm dò đánh giá thương tổn, liên quan khối u với tâm vị và môn vị; tổn thương nhỏ thì kết hợp nội soi dạ dày trong mổ đánh dấu vị trí",
+    "U bờ cong lớn: làm sạch mạc nối lớn, khâu đánh dấu, cắt thành dạ dày cách khối u 2 cm rồi khâu lại 1–2 lớp hoặc dùng 2 máy khâu nối thẳng cắt hình chêm; u đáy vị: thắt mạch vị mạc nối trái và vị ngắn để di động đáy vị rồi cắt hình chêm",
+    "U bờ cong nhỏ: làm sạch mạc nối nhỏ, bảo tồn thần kinh X (tổn thương thì nong môn vị); u mặt sau: mở mặt trước dạ dày, cắt khối u cách 2 cm, khâu lại rồi khâu kín mặt trước; khâu tăng cường đường khâu máy nếu được",
+    "Dẫn lưu dưới gan hoặc hố lách tùy vị trí khối u, lấy bệnh phẩm qua lỗ trocar rốn, đóng các lỗ trocar"
+   ]
+  },
+  {
+   "no": 167,
+   "title": "Phẫu thuật nội soi mở hỗng tràng ra da",
+   "page": 634,
+   "indications": [
+    "Liệt dạ dày",
+    "Nuôi dưỡng trước phẫu thuật/hóa trị/xạ trị đối với các bệnh lý dạ dày, thực quản; hoặc sau phẫu thuật cắt/tạo hình thực quản",
+    "Bệnh lý ác tính vùng hầu họng trên người bệnh đã phẫu thuật cắt dạ dày"
+   ],
+   "contraindications": [
+    "Bệnh lý tim mạch, hô hấp không cho phép bơm CO2 ổ bụng"
+   ],
+   "steps": [
+    "Mê toàn thể với nội khí quản; nằm ngửa, phẫu thuật viên chính đứng bên phải, phụ mổ bên trái",
+    "Đặt 3 trocar: 10 mm ở rốn (camera), 5 mm hông phải hoặc dưới sườn phải, 5 mm hố chậu phải; vị trí ống mở nuôi ăn ở dưới sườn trái",
+    "Chọn quai hỗng tràng phù hợp (cách góc Treitz 20–30 cm, đủ di động để đính lên thành bụng) và vị trí đưa ống ra da",
+    "Khâu các mũi chỉ chờ quanh vị trí đặt ống trên thành ruột và thành bụng; mở lỗ nhỏ trên thành hỗng tràng bằng dao đốt đơn cực hoặc dao siêu âm",
+    "Đặt ống mở hỗng tràng nuôi ăn qua thành bụng vào quai hỗng tràng, cột các mũi chỉ đính quai hỗng tràng lên thành bụng",
+    "Cố định ống ra da ngoài thành bụng bằng chỉ không tan; bắt đầu dùng ống khoảng 24 giờ sau mổ"
+   ]
+  },
+  {
+   "no": 168,
+   "title": "Phẫu thuật nội soi mở hồi tràng ra da",
+   "page": 636,
+   "indications": [
+    "Giải quyết tắc nghẽn đường tiêu hóa bên dưới, chuyển lưu dịch tiêu hóa ra ngoài để bảo vệ miệng nối hoặc sang thương đường tiêu hóa bên dưới: tắc ruột, ung thư, viêm ruột",
+    "Biến chứng của bệnh lý viêm hoặc ung thư như thủng ruột, rò; chấn thương",
+    "Là một phần của phẫu thuật dự kiến trước như cắt trực tràng nối thấp nhằm bảo vệ miệng nối"
+   ],
+   "contraindications": [
+    "Các chống chỉ định chung của phẫu thuật nội soi"
+   ],
+   "steps": [
+    "Gây mê nội khí quản; nằm ngửa; đặt thông tiểu và sonde dạ dày; chọn và đánh dấu vị trí lỗ mở trước mổ, thường ở 1/4 dưới phải thành bụng (tránh nếp da, rốn, gai chậu trước trên, sẹo)",
+    "Bước 1: xác định quai ruột đoạn cuối hồi tràng cách van hồi manh tràng khoảng 30–40 cm, nâng sát thành bụng 1/4 dưới phải, đảm bảo không căng",
+    "Bước 2: khâu đánh dấu vị trí ruột sẽ mở ra da (quai đi, quai đến), kéo ra ngoài qua lỗ trocar 1/4 dưới phải",
+    "Bước 3: tạo lỗ mở trên thành bụng quanh trocar: rạch da hình tròn, lấy mô mỡ dưới da, rạch cân trước và sau hình chữ thập",
+    "Bước 4: kéo quai ruột ra ngoài qua lỗ mở vừa tạo, khâu cố định thành hồi tràng vào 2 lá cân trước và sau theo chu vi bằng chỉ silk 3.0 (mở hồi tràng kiểu quai)",
+    "Bước 5: khâu da các lỗ trocar còn lại và băng vô trùng"
+   ]
+  },
+  {
+   "no": 170,
+   "title": "Phẫu thuật nội soi tháo lồng ruột và cố định hồi manh tràng",
+   "page": 643,
+   "indications": [
+    "Tháo lồng ruột: lồng ruột non – ruột non hoặc lồng hồi – manh đại tràng có chống chỉ định thụt tháo ruột, tháo lồng bằng hơi hoặc nước thất bại, thời gian tới sau 24 giờ, không có bằng chứng tổn thương nguyên phát (u, túi thừa, ban xuất huyết Henoch-Schonlein…), hoặc lồng ruột tái phát nhiều lần (>2 lần) chưa chắc chắn nguyên nhân",
+    "Cố định hồi manh tràng: lồng ruột vùng hồi manh tràng tái phát trên 2 lần, không có nguyên nhân nguyên phát gây lồng ruột, tháo lồng được hoàn toàn (bằng hơi/nước hoặc qua phẫu thuật nội soi)"
+   ],
+   "contraindications": [
+    "Các chống chỉ định chung của phẫu thuật nội soi: rối loạn đông máu, rối loạn huyết động, bệnh tim phổi nặng",
+    "Tắc ruột hoàn toàn hoặc ruột chướng nhiều",
+    "Viêm phúc mạc"
+   ],
+   "steps": [
+    "Mê nội khí quản; nằm ngửa, 2 chân dạng; phẫu thuật viên đứng giữa 2 chân, phụ 1 bên phải, dàn nội soi bên phải hoặc về phía đầu (có thể đổi bên tùy vị trí khối lồng)",
+    "Đặt trocar kính soi 10 mm tại rốn (nên dùng phương pháp mở), bơm CO2; quan sát toàn bộ ổ bụng, đặt tiếp 2 trocar thao tác 5 mm tùy vị trí khối lồng",
+    "Dùng 2 kẹp mềm: một tay kéo cổ lồng (đoạn ruột gần) ra khỏi đầu lồng (đoạn ruột xa), cân nhắc lực kéo tránh tổn thương thành ruột",
+    "Khi tháo lồng thành công, kiểm tra đoạn ruột lồng có thiếu máu hay hoại tử và toàn bộ lưu thông tiêu hóa; chuyển mổ mở khi có tổn thương kèm theo, viêm phúc mạc, tổn thương thành ruột, khối lồng dính chặt hoặc ruột chướng nhiều",
+    "Cố định manh tràng nếu có chỉ định: tư thế đầu thấp nghiêng trái, xác định manh tràng, ruột thừa, đoạn cuối hồi tràng, kiểm tra không có tổn thương nguyên phát, cắt ruột thừa, khâu 3–5 mũi cố định manh tràng, gốc ruột thừa và đoạn cuối hồi tràng (lớp thanh cơ) vào thành bụng bằng chỉ không tan",
+    "Khâu lại các lỗ đặt trocar"
    ]
   },
   {
@@ -691,6 +2064,72 @@
     "Tách phúc mạc xuống dưới tới xương mu và tĩnh mạch chậu, ra ngoài tới gai chậu trước trên; kéo túi thoát vị vào trong, tách khỏi bó mạch tinh hoàn và ống dẫn tinh",
     "Đặt tấm lưới 10×15 cm hoặc 12×15 cm che toàn bộ lỗ cơ lược, cố định bằng keo, kim tacker hoặc khâu nếu lỗ > 3 cm",
     "Đóng kín phúc mạc bằng kim, clip hoặc khâu chỉ tan chậm để tránh tắc ruột; xả khí, khâu cân và da"
+   ]
+  },
+  {
+   "no": 191,
+   "title": "Nội soi ổ bụng chẩn đoán",
+   "page": 730,
+   "indications": [
+    "Mổ phiên: hạch ổ bụng chưa rõ nguyên nhân; báng bụng chưa rõ nguyên nhân; ung thư các cơ quan trong ổ bụng chưa chắc chắn khả năng cắt bỏ được, để tránh mở bụng lớn không cần thiết",
+    "Mổ cấp cứu: vết thương thấu bụng hoặc chấn thương bụng kín chưa rõ có tổn thương tạng hay không; bụng ngoại khoa chưa rõ nguyên nhân"
+   ],
+   "contraindications": [
+    "Trong cấp cứu mà tình trạng người bệnh nặng như shock mất máu, shock nhiễm trùng hoặc có nhiều tổn thương phối hợp",
+    "Người bệnh có chống chỉ định gây mê hoặc bệnh lý tim mạch, hô hấp có chống chỉ định bơm hơi trong ổ bụng"
+   ],
+   "steps": [
+    "Gây mê nội khí quản, đặt thông tiểu và thông mũi dạ dày khi cần; nằm ngửa, vị trí người mổ tùy kết quả thám sát sau khi đặt kính soi",
+    "Đặt 3–4 trocar: 1 trocar 10 mm ở rốn (kính soi), 2 trocar 5 mm cho người mổ chính, thêm 1 trocar 5 mm cho người phụ khi cần",
+    "Bệnh ung thư: thám sát khả năng cắt bỏ (di căn phúc mạc, màu sắc dịch bụng, di căn gan, hạch, kích thước và mức xâm lấn của khối u)",
+    "Hạch bụng hoặc báng bụng chưa rõ nguyên nhân: thám sát toàn bộ ổ bụng tầng trên và tầng dưới mạc treo đại tràng ngang; hút dịch xét nghiệm sinh hóa, tế bào, soi cấy; sinh thiết sang thương nghi ngờ (nốt phúc mạc, gan, hạch, khối u)",
+    "Vết thương thấu bụng, chấn thương bụng kín hoặc bụng ngoại khoa chưa rõ nguyên nhân: thám sát dịch hoặc máu ổ bụng và các tạng ở tầng trên và tầng dưới mạc treo đại tràng ngang, tránh bỏ sót thương tổn",
+    "U to không mổ nội soi được thì chuyển mổ mở; chảy máu khi sinh thiết cầm bằng đốt bipolar hoặc khâu"
+   ]
+  },
+  {
+   "no": 192,
+   "title": "Phẫu thuật nội soi cắt u mạc treo ruột không cắt đoạn ruột non",
+   "page": 733,
+   "indications": [
+    "Các u mạc treo ruột có chỉ định phẫu thuật: cắt bỏ hoàn toàn là điều trị tiêu chuẩn cho u bạch mạch dạng nang (cystic lymphangioma); bóc u với sang thương dạng nang đơn độc lành tính có triệu chứng, u sợi đơn độc, nang nhầy, u mô liên kết (desmoid), u Castleman",
+    "Theo bản gốc, phẫu thuật nội soi cắt u không cắt đoạn ruột non thường chỉ định cho sang thương lành tính hoặc không có tiềm năng hóa ác; u ác tính hay nghi ác tính cần cắt rộng R0 (xem quy trình 193)"
+   ],
+   "contraindications": [
+    "U lympho (lymphoma): hóa trị là điều trị ban đầu",
+    "U bạch mạch (lymphangioma) khi triệu chứng tối thiểu hoặc không chắc cắt bỏ được hoàn toàn",
+    "Viêm mạc treo xơ hóa giai đoạn sớm (chỉ mổ khi gây tắc ruột)",
+    "Bệnh Whipple (điều trị nội khoa)"
+   ],
+   "steps": [
+    "Gây mê nội khí quản; nằm ngửa, đặt thông bàng quang, đầu thấp nghiêng trái hoặc phải tùy vị trí thương tổn; kíp mổ đứng tùy vị trí u mạc treo",
+    "Đặt 3–4 trocar: trocar đầu 10 mm dưới hoặc trên rốn (trên nếu có vết mổ cũ), các trocar còn lại tùy vị trí u; bơm CO2 10–12 mmHg",
+    "Khảo sát vị trí, tình trạng u mạc treo và các tạng khác (gan, túi mật, lách, dạ dày, đại tràng…)",
+    "Mở phúc mạc quanh u, bóc tách u khỏi mô xung quanh bằng đốt điện, bipolar hoặc dao siêu âm kết hợp phẫu tích tù; nang quá to có thể chọc hút cho nhỏ bớt, cố gắng lấy trọn thành nang",
+    "Cho u hoặc nang vào bao bệnh phẩm (endobag), lấy ra qua lỗ trocar rốn (có thể mở rộng vết mổ rốn để lấy nguyên vẹn)"
+   ]
+  },
+  {
+   "no": 193,
+   "title": "Phẫu thuật nội soi cắt u mạc treo ruột có cắt đoạn ruột non",
+   "page": 737,
+   "indications": [
+    "Chỉ định tuyệt đối – cắt bỏ: nang lympho lành tính; u mạc treo ruột ác tính hoặc tiềm năng ác tính (u nhú trung mô, u mỡ ác liposarcoma, u tổ chức liên kết, u sợi đơn độc, xơ hóa mạc treo co rút, u nội tiết của ruột non)",
+    "Chỉ định tuyệt đối – bóc u: u dạng nang đơn độc lành tính gây đau, u sợi đơn độc, nang nhầy, u mô liên kết và u Castleman",
+    "Chỉ định tương đối: u mạc treo nhỏ phát hiện tình cờ; u mô liên kết mạc treo có giới hạn rõ, không xâm lấn các cấu trúc xung quanh"
+   ],
+   "contraindications": [
+    "U lymphoma (hóa trị liệu)",
+    "U lympho lành tính (lymphangioma) không có triệu chứng",
+    "Viêm mạc treo xơ hóa giai đoạn sớm",
+    "Bệnh Whipple chưa được điều trị trimethoprim trong ít nhất 9 tháng"
+   ],
+   "steps": [
+    "Gây mê nội khí quản; nằm ngửa, đặt thông bàng quang, đầu thấp nghiêng trái hoặc phải tùy vị trí thương tổn",
+    "Đặt 3–4 trocar: trocar đầu 10 mm dưới hoặc trên rốn, các trocar còn lại tùy vị trí u; bơm CO2 10–12 mmHg; khảo sát u và các tạng",
+    "Cắt rộng R0 với u ác tính hay có khả năng hóa ác: mở mạc treo ruột non ở đầu gần phần mạc treo chứa u, phẫu tích dọc mạch máu đến gốc mạc treo, bộc lộ và thắt sát gốc các nhánh tĩnh mạch và động mạch mạc treo đi vào u",
+    "Làm tương tự với phần mạc treo phía xa, bảo đảm toàn vẹn mạch nuôi phần ruột gần, phần ruột xa và đại tràng phải",
+    "Cắt phần mạc treo mang u và cắt 2 đầu ruột non với độ dài thích hợp; nối ruột non bên – bên bằng Stapler qua nội soi hoặc mở nhỏ vết mổ nối tận – tận, lấy bệnh phẩm trong bao ra ngoài"
    ]
   },
   {
