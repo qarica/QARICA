@@ -734,11 +734,34 @@
       ]
     },
     {
+      "no": 251,
+      "title": "Truyền hoá chất động mạch",
+      "page": 820,
+      "indications": [
+        "Ung thư gan nguyên phát giai đoạn muộn khi không còn khả năng phẫu thuật",
+        "Ung thư vú có di căn gan",
+        "Ung thư đại trực tràng có di căn gan",
+        "Ung thư lưỡi"
+      ],
+      "contraindications": [
+        "Rối loạn đông máu",
+        "Ung thư giai đoạn muộn đã di căn gan nhiều ổ"
+      ],
+      "steps": [
+        "Chuẩn bị: pha thuốc trong buồng riêng (tốt nhất có tủ pha thuốc), nắm chắc y lệnh về tên thuốc, liều, loại dịch pha, số lượng dịch; không pha hai loại hóa chất trong một chai; chuẩn bị thuốc chống nôn, chống sốc, máy bơm tiêm điện",
+        "Người bệnh nằm tư thế thoải mái; tùy loại ung thư mà đặt catheter ở các vị trí khác nhau (ung thư lưỡi đặt catheter động mạch lưỡi trong quá trình phẫu thuật)",
+        "Tiêm thuốc chống nôn qua đường tĩnh mạch 30 phút trước khi bơm hóa chất động mạch",
+        "Bơm hóa chất động mạch (Cisplatin, Mitomycin C, 5FU, Doxorubicin tùy loại bệnh) theo thời gian và số ngày bác sĩ chỉ định; dùng 5000 đơn vị heparin hàng ngày bơm vào catheter để chống đông vón tiểu cầu",
+        "Theo dõi sát các chỉ số, sự lưu thông của thuốc, tốc độ truyền và tác dụng phụ (nôn, buồn nôn, đau bụng) trong và sau khi truyền",
+        "Xử trí thoát hóa chất ra mô xung quanh: ngừng truyền, đánh dấu vùng tổn thương, rút 3-5 ml máu, rửa bằng bicarbonat 8,4%, tiêm dexamethason dưới da quanh vùng tổn thương, chườm nóng hoặc lạnh tùy thuốc; hoại tử thì rửa ổ bằng dung dịch sát trùng pha loãng"
+      ]
+    },
+    {
       "no": 252,
       "title": "Truyền hoá chất tĩnh mạch ngoại vi",
-      "page": 765,
+      "page": 823,
       "indications": [
-        "Các trường hợp có chỉ định điều trị hóa chất; chỉ định cụ thể do bác sĩ chuyên khoa cân nhắc theo loại bệnh, giai đoạn bệnh, mục đích điều trị, thể trạng, bệnh kèm theo, chức năng các cơ quan và các hóa chất đã điều trị trước đó",
+        "Các trường hợp có chỉ định điều trị hóa chất toàn thân; chỉ định cụ thể do bác sĩ chuyên khoa cân nhắc theo loại bệnh, giai đoạn bệnh, mục đích điều trị, thể trạng, bệnh kèm theo, chức năng các cơ quan và các hóa chất đã điều trị trước đó",
         "Người bệnh ung thư cần có chẩn đoán xác định bằng mô bệnh học (hoặc tế bào học trong một số trường hợp không xác định được bằng mô bệnh học)"
       ],
       "contraindications": [
@@ -755,6 +778,28 @@
         "Truyền hóa chất: tiêm thuốc hỗ trợ (chống nôn, kháng histamine, corticoid) theo y lệnh; chuyển sang các chai có hóa chất theo thứ tự y lệnh; sau đó truyền dịch đẳng trương tráng ven",
         "Kết thúc truyền: khóa dây truyền, rút kim; dọn dẹp dụng cụ; ghi hồ sơ giờ bắt đầu, giờ kết thúc, phản ứng của người bệnh",
         "Theo dõi người bệnh và đường truyền 15 phút một lần; nếu phản ứng với thuốc phải ngừng truyền và báo bác sĩ; nếu thoát mạch phải khóa đường truyền và báo bác sĩ"
+      ]
+    },
+    {
+      "no": 253,
+      "title": "Tiêm truyền hoá chất vào màng bụng điều trị ung thư",
+      "page": 827,
+      "indications": [
+        "Sau phẫu thuật lấy u tối đa của ung thư buồng trứng giai đoạn III (tổn thương còn lại ≤ 1 cm)"
+      ],
+      "contraindications": [
+        "Viêm phúc mạc",
+        "Dính trong ổ bụng"
+      ],
+      "steps": [
+        "Chuẩn bị túi cổng dưới da vùng dưới lồng ngực và ống thông màng bụng bằng silicon (thường lắp trong lần phẫu thuật công phá u), kim Huber, buồng pha thuốc cách ly, hộp thuốc cấp cứu",
+        "Kiểm tra người bệnh: hỏi tiền sử bệnh tật, dị ứng; đo mạch, nhiệt độ, huyết áp, nhịp thở",
+        "Thời gian: có thể bắt đầu ngay sau phẫu thuật công phá u hoặc đợi vết mổ lành và lưu thông tiêu hóa phục hồi (trung bình 21 ngày sau mổ); thường dùng phác đồ 21 ngày cùng hóa chất toàn thân",
+        "Tiêm thuốc chống nôn (ondansetron, dexamethason); truyền tĩnh mạch 1 lít nước muối đẳng trương trước khi bơm màng bụng Cisplatin để tránh độc tính trên thận",
+        "Người bệnh nằm ngửa hoặc đầu cao dưới 30°; gây tê tại chỗ bằng lidocain trước truyền 30 phút",
+        "Truyền Cisplatin 50-100 mg pha trong 1 lít nước muối đẳng trương ấm (37°C) vào khoang màng bụng, sau đó truyền tiếp 1 lít nước muối đẳng trương để thuốc phân bố đều; dừng nếu người bệnh quá khó chịu",
+        "Kết thúc: tráng ống thông và túi cổng với 10 ml heparin 100 UI/ml rồi rút kim; sau truyền người bệnh đổi tư thế nghiêng bên này sang bên kia mỗi bên 15 phút trong vòng 1 giờ",
+        "Theo dõi và xử trí: đau bụng (dừng lít nước muối thứ hai, giảm đau; độ 3 chuyển hóa chất tĩnh mạch), nhiễm trùng (kháng sinh, ngừng truyền màng bụng), tổn thương ruột, rò dịch qua vết mổ, tắc ống thông, nôn muộn"
       ]
     },
     {

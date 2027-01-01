@@ -259,7 +259,7 @@ export const QTKT_LINKS_4484: Record<string, { qd: string; nos: number[] }> = Ob
 // Chưa gắn: 12.11 u lành tuyến giáp (quy trình 103 là cắt một thùy, khác tên), 12.199 cắt dạ dày (không rõ bán phần hay toàn bộ),
 // 10.697 u thành bụng (không có quy trình cùng tên), và các mã chưa tìm được trang trong file gốc:
 // 12.253, 12.266 (dương vật), 12.255 (dây chằng rộng, đáy chậu), 12.292 (tử cung + vét hạch chậu), 12.300 (buồng trứng),
-// 12.331, 12.332 (tháo khớp bàn chân, cổ chân), 12.367 (hóa chất động mạch), 12.369 (hóa chất màng bụng).
+// 12.331, 12.332 (tháo khớp bàn chân, cổ chân).
 export const QTKT_LINKS_3338: Record<string, { qd: string; nos: number[] }> = Object.fromEntries(
   (
     [
@@ -305,6 +305,8 @@ export const QTKT_LINKS_3338: Record<string, { qd: string; nos: number[] }> = Ob
       ["2.221", [266]], // Nội soi bàng quang
       ["3.1078", [266]], // Nội soi bàng quang
       ["12.368", [252, 64]], // Truyền hoá chất tĩnh mạch
+      ["12.367", [251]], // Truyền hoá chất động mạch
+      ["12.369", [253]], // Truyền hoá chất khoang màng bụng
     ] as const
   ).map(([code, nos]) => [code, { qd: "3338/QĐ-BYT", nos: [...nos] }]),
 );
