@@ -14,6 +14,7 @@ import { attachDrugIcd } from "@/lib/bhyt-drug-catalog-server";
 import { icdHintsForDrug, icdHintsForTech } from "@/lib/bhyt-icd-guidance";
 import { pl1CodesForQuery } from "@/lib/technique-code-search-server";
 import { shortNamePl1Codes, techniqueVariants, withOpenMark } from "@/lib/technique-shortname-server";
+import { qtktSummariesFor } from "@/lib/technique-qtkt-summary";
 
 // Tra cứu nhanh, CHỈ ĐỌC (bhyt_review.view): không ghi dữ liệu nghiệp vụ nào. Một ô tìm duy nhất, tìm đồng thời trong
 // danh mục kỹ thuật (khoa nào được duyệt), quy tắc ICD và các ca đã ghi trong sổ.
@@ -104,7 +105,7 @@ export async function GET(request: Request) {
     const selfTraits = withOpenMark([{ code: String(t.code), name: String(t.name), group: t.group_name ?? null }, ...fam.map((v) => ({ code: v.code, name: v.name, group: v.group ?? null }))])[0].traits;
     techniques.push({ code: t.code, name: t.name, group_name: t.group_name, traits: selfTraits, variants: fam, matched_via: viaOf.get(String(t.code)) ?? null, price_bhyt: priceMin, price_bhyt_max: priceMax, approved: own.filter((a) => a.status === "APPROVED").map((a) => deptName.get(a.department_id) ?? "—").sort(), proposed: own.filter((a) => a.status === "PROPOSED").map((a) => deptName.get(a.department_id) ?? "—").sort(),
       ...(() => { const pc = toDvktPayView(matchDvktPayConditions([t.name, ...equivs.map((e) => e.name)], t.code)); return { pay_conditions: pc, icd_hints: icdHintsForTech([t.name, ...equivs.map((e) => e.name)], pc) }; })(),
-      icd_allow: (icdOf.get(t.id)?.allow ?? []).map((r) => ({ icd: r.icd, note: r.note })), icd_deny: (icdOf.get(t.id)?.deny ?? []).map((r) => ({ icd: r.icd, note: r.note })), companions: companionsOf.get(t.id) ?? [],
+      icd_allow: (icdOf.get(t.id)?.allow ?? []).map((r) => ({ icd: r.icd, note: r.note })), icd_deny: (icdOf.get(t.id)?.deny ?? []).map((r) => ({ icd: r.icd, note: r.note })), companions: companionsOf.get(t.id) ?? [], qtkt: qtktSummariesFor(String(t.code)),
       conditions: { dm3: dm3Match(t.name), robot: isRobotSurgery(t.name), equivs, icd_allow: ruleRows.filter((r) => r.rule_type === "ALLOW").length, icd_deny: ruleRows.filter((r) => r.rule_type === "DENY").length, credentials } });
   }
   // Tra ngược theo mã ICD (vd I10, I21.0): DVKT nào có quy tắc chỉ định / chống chỉ định khớp mã này.
