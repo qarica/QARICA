@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import qd201 from "@/data/qtkt/qd201-2014.json";
-import { QTKT_LINKS, qtktKey, qtktSummariesFor } from "./technique-qtkt-summary";
+import qd7708 from "@/data/qtkt/qd7708-2016.json";
+import { QTKT_LINKS, QTKT_LINKS_7708, qtktKey, qtktSummariesFor } from "./technique-qtkt-summary";
 import { buildPaySheet } from "./bhyt-pay-sheet";
 
 describe("Tóm tắt QTKT QĐ 201/QĐ-BYT gắn vào DVKT trong Tra cứu", () => {
@@ -54,5 +55,47 @@ describe("Tóm tắt QTKT QĐ 201/QĐ-BYT gắn vào DVKT trong Tra cứu", () =
     expect(qtktSummariesFor("10.536")[0].page).toBe(12);
     expect(qtktSummariesFor("10.555")[0].title).toBe("Phẫu thuật áp xe cạnh hậu môn");
     expect(readFileSync("src/components/pay-sheet.tsx", "utf8")).toContain("trang ${p.page}");
+  });
+});
+
+describe("Tóm tắt QTKT QĐ 7708/QĐ-BYT (Phẫu thuật nội soi) gắn vào DVKT trong Tra cứu", () => {
+  it("mỗi quy trình có số trang bản gốc, chỉ định, chống chỉ định và các bước; không trùng số", () => {
+    const nos = qd7708.procedures.map((p) => p.no);
+    expect(new Set(nos).size).toBe(nos.length);
+    for (const p of qd7708.procedures) {
+      expect(p.page, `quy trình ${p.no}`).toBeGreaterThan(400);
+      expect(p.indications.length).toBeGreaterThan(0);
+      expect(p.contraindications.length).toBeGreaterThan(0);
+      expect(p.steps.length).toBeGreaterThan(2);
+    }
+  });
+  it("mọi số quy trình trong bảng liên kết 7708 đều có trong tài liệu", () => {
+    const nos = new Set(qd7708.procedures.map((p) => p.no));
+    for (const l of Object.values(QTKT_LINKS_7708)) {
+      expect(l.qd).toBe("7708/QĐ-BYT");
+      for (const n of l.nos) expect(nos.has(n)).toBe(true);
+    }
+  });
+  it("PTNS cắt ruột thừa, cắt túi mật, cắt lách lấy đúng quy trình 7708 và số trang", () => {
+    const rt = qtktSummariesFor("27.0187.2039");
+    expect(rt.map((x) => [x.qd, x.no, x.page])).toEqual([["7708/QĐ-BYT", 148, 562]]);
+    expect(qtktSummariesFor("3.4021").map((x) => x.no)).toEqual([153]);
+    expect(qtktSummariesFor("27.298")[0].title).toBe("Phẫu thuật cắt lách nội soi");
+  });
+  it("có và không nạo vét hạch là hai quy trình khác nhau", () => {
+    expect(qtktSummariesFor("27.215").find((x) => x.qd === "7708/QĐ-BYT")?.no).toBe(194);
+    expect(qtktSummariesFor("27.216").map((x) => x.no)).toEqual([195]);
+    expect(qtktSummariesFor("27.217").map((x) => x.no)).toEqual([196]);
+    expect(qtktSummariesFor("27.218").map((x) => x.no)).toEqual([197]);
+  });
+  it("mã có quy trình cùng tên ở cả QĐ 201 và QĐ 7708 thì hiện cả hai", () => {
+    expect(qtktSummariesFor("27.193").map((x) => [x.qd, x.no])).toEqual([["201/QĐ-BYT", 36], ["7708/QĐ-BYT", 118]]);
+  });
+  it("mã chưa có quy trình cùng tên thì không gắn", () => {
+    expect(qtktSummariesFor("27.188")).toEqual([]); // cắt ruột thừa + rửa bụng
+    expect(qtktSummariesFor("27.156")).toEqual([]); // cắt 3/4 dạ dày
+  });
+  it("thẻ ghi rõ quyết định cạnh số quy trình", () => {
+    expect(readFileSync("src/components/pay-sheet.tsx", "utf8")).toContain('Quy trình kỹ thuật số {p.no} (QĐ {p.qd.split("/")[0]})');
   });
 });
