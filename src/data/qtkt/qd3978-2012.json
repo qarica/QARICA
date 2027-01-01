@@ -1,0 +1,1940 @@
+{
+  "qd": "3978/QĐ-BYT",
+  "qd_date": "2012-10-18",
+  "title": "Hướng dẫn quy trình kỹ thuật khám bệnh, chữa bệnh chuyên ngành Tai Mũi Họng",
+  "note": "Tóm tắt theo bản gốc đăng trên kcb.vn của Cục Quản lý Khám, chữa bệnh (Bộ Y tế); số trang là số trang in trên bản gốc (file PDF lệch 1 trang), khi cần nguyên văn xem bản gốc.",
+  "procedures": [
+    {
+      "no": 1,
+      "title": "Bơm hơi vòi nhĩ",
+      "page": 16,
+      "indications": [
+        "Tắc hoặc bán tắc vòi nhĩ (vòi Eustachi)"
+      ],
+      "contraindications": [
+        "Đang có viêm mũi họng cấp, viêm VA, viêm xoang sau có mủ"
+      ],
+      "steps": [
+        "Chuẩn bị bộ bơm hơi vòi nhĩ (bóng cao su Politzer, ống thông Itard) và thuốc tê tại chỗ xylocain 3%; giải thích để người bệnh hợp tác",
+        "Cách 1 – dùng bóng cao su (thường ở người lớn): cho người bệnh ngậm một ngụm nước, đặt đầu ống cao su khít vào lỗ mũi bên vòi tai bị tắc, bịt kín lỗ mũi còn lại",
+        "Ra lệnh cho người bệnh nuốt nước đồng thời bóp mạnh bóng; làm vài lần để duy trì",
+        "Cách 2 – dùng ống thông Itard: gây tê niêm mạc loa vòi bằng que bông thấm xylocain 3-6% trong 5-10 phút",
+        "Đưa đầu cong ống Itard sát sàn mũi tới thành sau họng, rút lại khoảng 1,5 cm và quay 90° lên trên ra ngoài để đầu ống rơi vào loa vòi; bơm hơi và kiểm tra, rút ống theo chiều ngược lại",
+        "Nếu bơm không kết quả chuyển sang thủ thuật nong; xử trí tai biến: chảy máu (cầm máu), thủng màng nhĩ (vá nhĩ), tràn khí (ngừng thông, theo dõi), viêm tai giữa cấp (điều trị viêm tai giữa)"
+      ]
+    },
+    {
+      "no": 2,
+      "title": "Chích rạch màng nhĩ",
+      "page": 18,
+      "indications": [
+        "Viêm tai giữa cấp ứ mủ hoặc đã vỡ mủ nhưng lỗ thủng quá nhỏ không đủ để dẫn lưu",
+        "Viêm tai ứ dịch"
+      ],
+      "contraindications": [
+        "Nghi có u cuộn cảnh"
+      ],
+      "steps": [
+        "Tư thế: người lớn và trẻ lớn ngồi quay tai bệnh về phía thầy thuốc; trẻ bé quấn khăn chặt, một người bế và một người giữ",
+        "Lau sạch ống tai bằng dung dịch sát khuẩn",
+        "Tay trái đặt ống soi tai, xác định rõ vị trí màng tai",
+        "Tay phải cầm dao chích nhĩ rạch một đường dài 2-3 mm ở 1/4 sau dưới màng nhĩ dọc theo đường rìa, giữa cán búa và khung nhĩ; mũi dao chỉ rạch màng nhĩ, không đi sâu làm tổn thương thành trong hòm nhĩ; lau hoặc hút sạch dịch, mủ chảy ra",
+        "Đặt một tente tẩm dung dịch kháng sinh vào ống tai ngoài, đầu chạm màng nhĩ để dẫn lưu; rút sau 24 giờ, còn dịch mủ thì đặt tiếp tente khác",
+        "Theo dõi tai biến do chích sai vị trí: tổn thương xương con, cửa sổ tròn, ống tai ngoài"
+      ]
+    },
+    {
+      "no": 3,
+      "title": "Đặt ống thông khí màng nhĩ",
+      "page": 20,
+      "indications": [
+        "Viêm tai thanh dịch",
+        "Tắc vòi nhĩ do V.A",
+        "Tắc vòi nhĩ do u vòm mũi họng (như ung thư vòm)",
+        "Viêm tai giữa, lỗ thông quá nhỏ không đủ dẫn lưu mủ"
+      ],
+      "contraindications": [
+        "Không có chống chỉ định tuyệt đối; cân nhắc khi người bệnh có bệnh nội khoa kèm theo"
+      ],
+      "steps": [
+        "Chuẩn bị kính hiển vi phẫu thuật hoặc đèn gắn kính lúp, dao chích rạch màng nhĩ, ống thông khí, ống soi tai, ống hút vi phẫu; trẻ em gây mê, người lớn có thể gây tê cục bộ",
+        "Khử trùng ống tai và màng nhĩ",
+        "Chích rạch màng nhĩ ở góc trước dưới",
+        "Hút sạch trong hòm tai qua lỗ thông",
+        "Đặt ống thông khí qua lỗ chích rạch; đặt tente tẩm thuốc sát khuẩn vào ống tai",
+        "Theo dõi: kiểm tra ống trong tuần đầu, hút sạch nếu nhiều dịch; ống có thể đặt 6 tháng đến 1 năm, tránh nước vào tai; khi rút ống kiểm tra thính lực",
+        "Xử trí tai biến: tụt ống (đặt lại, tụt vào hòm tai thì giải phóng màng nhĩ lấy ra), điếc tiếp nhận, trật khớp xương con (phẫu thuật đặt lại), viêm tai sau đặt ống (kháng sinh, làm thuốc tai), tắc ống (hút làm sạch dưới kính hiển vi)"
+      ]
+    },
+    {
+      "no": 4,
+      "title": "Phẫu thuật nội soi đặt ống thông khí màng nhĩ",
+      "page": 22,
+      "indications": [
+        "Viêm tai thanh dịch",
+        "Tắc vòi nhĩ do V.A",
+        "Tắc vòi nhĩ do u vòm mũi họng (như ung thư vòm)",
+        "Viêm tai giữa, lỗ thông quá nhỏ không đủ dẫn lưu mủ"
+      ],
+      "contraindications": [
+        "Không có chống chỉ định tuyệt đối; cân nhắc khi người bệnh có bệnh nội khoa kèm theo"
+      ],
+      "steps": [
+        "Chuẩn bị ống nội soi 0° (4 mm cho người lớn, 2,7 mm cho trẻ em), nguồn sáng, camera, bộ vi phẫu, 1-2 ống thông khí; làm xét nghiệm cơ bản, đo thính lực, nhĩ lượng; trẻ em gây mê toàn thân, người lớn gây tê tại chỗ",
+        "Đặt ống nội soi vào ống tai, chỉnh cho màng nhĩ nằm đúng hướng và chính giữa màn hình",
+        "Gây tê da ống tai kiểu tiêm thấm dưới da đến sát bờ màng nhĩ, không để phồng rộp",
+        "Rạch màng nhĩ ở góc trước dưới bằng dao lưỡi liềm, dài 1,5-2 mm tùy loại ống thông khí",
+        "Đặt ống thông khí qua lỗ trích rạch theo kiểu cài khuy áo bằng kẹp phẫu tích vi phẫu hoặc que nhọn",
+        "Xử trí tai biến: chảy máu lúc mổ (hút sạch, đặt bông adrenalin 0,1%), tụt ống (đặt lại nếu còn dịch), tắc ống (nội soi hút sạch), viêm tai mủ (làm thuốc, nhỏ thuốc tại chỗ), cholesteatoma sau mổ (rút ống, mở hòm nhĩ lấy bệnh tích và vá nhĩ)"
+      ]
+    },
+    {
+      "no": 5,
+      "title": "Mở sào bào",
+      "page": 24,
+      "indications": [
+        "Biến chứng của viêm tai giữa cấp, bao gồm viêm xương chũm cấp và áp xe ngoài màng xương"
+      ],
+      "contraindications": [
+        "Quy trình gốc ghi không có chống chỉ định"
+      ],
+      "steps": [
+        "Chuẩn bị: khoan mổ tai, đèn phẫu thuật có khuyếch đại, hệ thống hút tưới; xét nghiệm, phim Schuller hoặc CT xương đá; gây mê toàn thân",
+        "Rạch da sau tai cách rãnh sau tai 0,5 cm từ ngang tầm đường thái dương mỏm tiếp đến mỏm chũm (trẻ em lùi ra sau để tránh dây thần kinh mặt)",
+        "Bộc lộ mặt ngoài xương chũm, làm rõ các mốc: rễ Zygoma, đường thái dương mỏm tiếp, gai Henle, vùng sàng, mỏm chũm",
+        "Dùng khoan hoặc thìa nạo mở vào sào bào từ mặt bên xương chũm qua vùng sàng, giới hạn trên là trần xương chũm, qua vách Korner vào sào bào, ra sau là máng tĩnh mạch bên",
+        "Bộc lộ toàn bộ thành sau ống tai xương, phía trước trên đến rễ Zygoma, phía dưới đến mỏm chũm; để lại nguyên vẹn thành sau ống tai xương",
+        "Theo dõi và xử trí: tránh tổn thương dây VII, vành bán khuyên, màng não; chảy máu tĩnh mạch bên thì cầm máu tại chỗ; liệt mặt do chạm, phù nề thì dùng corticoid và kháng sinh"
+      ]
+    },
+    {
+      "no": 6,
+      "title": "Phẫu thuật xương chũm đơn thuần",
+      "page": 26,
+      "indications": [
+        "Biến chứng của viêm tai giữa cấp, bao gồm viêm xương chũm và áp xe ngoài màng xương",
+        "Cholesteatoma",
+        "Viêm tai giữa mạn",
+        "Chảy dịch não tuỷ qua tai giữa",
+        "Chấn thương dây thần kinh mặt",
+        "Khối u xương thái dương"
+      ],
+      "contraindications": [
+        "Không có chống chỉ định tuyệt đối"
+      ],
+      "steps": [
+        "Chuẩn bị: làm thuốc tai, cắt tóc sau trên vành tai 2 cm; xét nghiệm, phim Schuller hoặc cắt lớp xương chũm, đo thính lực; gây mê toàn thân, có thể gây tê thêm ống tai bằng lidocain 1%",
+        "Rạch da sau tai cách rãnh sau tai 0,5 cm từ ngang tầm đường thái dương mỏm tiếp đến chỏm chũm (trẻ dưới 3 tuổi lùi ra sau tránh dây VII)",
+        "Bộc lộ mặt ngoài xương chũm và các mốc: rễ Zygoma, đường thái dương mỏm tiếp, gai Henle, vùng sàng, mỏm chũm",
+        "Khoan xương từ mặt bên xương chũm đến giữa xương chũm bằng khoan phá cỡ lớn: trên đến trần xương chũm, giữa qua vách Korner vào sào bào, sau đến máng tĩnh mạch bên, trước bộc lộ rễ Zygoma",
+        "Bộc lộ thành sau ống tai xương, làm mỏng thành ống tai; phía trước dưới mở đến nhóm tế bào khí phủ đoạn chũm dây VII, phía dưới đến mỏm chũm",
+        "Theo dõi: tránh chấn thương dây VII, vành bán khuyên, màng não, nhiễm khuẩn hốc mổ; đo thính lực sau mổ 2 tháng; chảy máu tĩnh mạch bên thì cầm máu tại chỗ; liệt mặt dùng corticoid, kháng sinh, không tự hồi phục thì phẫu thuật bộc lộ dây mặt kịp thời"
+      ]
+    },
+    {
+      "no": 7,
+      "title": "Vá nhĩ đơn thuần",
+      "page": 28,
+      "indications": [
+        "Lỗ thủng màng nhĩ trung tâm, khô, nhỏ (thường dưới 4 mm), viêm đã ổn định, tai không chảy nước trên 3 tháng",
+        "Vòi nhĩ thông thoáng",
+        "Điếc dẫn truyền nhẹ (ABG < 30 dB)",
+        "Chỉ thực hiện khi chuỗi xương con không bị tổn thương"
+      ],
+      "contraindications": [
+        "Vòi nhĩ không tốt ở tai đối diện: viêm dính, không nghe được hoặc nghe rất kém",
+        "Lỗ thủng xâm lấn vào xương búa hoặc thủng đến rãnh nhĩ",
+        "Chảy tai kéo dài",
+        "Nghi ngờ cholesteatoma xâm lấn vào trung nhĩ hoặc tổn thương chuỗi xương con",
+        "Lâm sàng và Xquang nghi viêm nhiễm ở xương chũm và thượng nhĩ"
+      ],
+      "steps": [
+        "Chuẩn bị: kính hiển vi phẫu thuật hoặc đèn có khuyếch đại, dụng cụ vi phẫu tai; làm thuốc tai sạch; chụp phổi, xương chũm, xét nghiệm, đo thính lực",
+        "Kỹ thuật đi trong ống tai (ống tai rộng, lỗ thủng không quá rộng): tiêm thấm thuốc tê và co mạch da ống tai, gỡ viền xơ lỗ thủng bằng que nhọn, rạch da ống tai cách khung nhĩ 5 mm",
+        "Bóc tách da ống tai và phần màng nhĩ còn lại khỏi khung nhĩ, đặt gelaspon khô làm giá đỡ trong hòm nhĩ, luồn mảnh cân cơ thái dương dưới vạt da trên giá đỡ, đặt lại vạt da, chèn gelaspon và merocel",
+        "Kỹ thuật rạch da sau tai: rạch cách rãnh sau tai 2 mm, rạch cốt mạc, rạch ngang da ống tai từ 6-12 giờ bộc lộ toàn bộ ống tai, gỡ viền xơ quanh lỗ thủng",
+        "Bóc tách da ống tai và màng nhĩ còn lại (kiểu 1 hoặc 2 lớp), luồn mảnh vá cân cơ thái dương dưới vạt da, phía trước ra sát khung nhĩ; kiểm tra mảnh vá không rời cán búa, mép màng nhĩ cũ không bị cuộn",
+        "Đặt lại vạt da ống tai, chèn gelaspon, merocel, đóng da theo lớp giải phẫu; theo dõi mép màng nhĩ cũ bị cuộn (tạo cholesteatoma), mảnh vá không tiếp xúc cán búa, chảy máu mép da ống tai"
+      ]
+    },
+    {
+      "no": 8,
+      "title": "Vá nhĩ bằng nội soi",
+      "page": 30,
+      "indications": [
+        "Lý tưởng nhất là thủng nhĩ nhỏ, khô và ống tai rộng"
+      ],
+      "contraindications": [
+        "Vòi nhĩ không tốt ở tai đối diện: viêm dính, không nghe được hoặc nghe rất kém",
+        "Lỗ thủng xâm lấn vào xương búa hoặc thủng đến rãnh nhĩ",
+        "Chảy tai kéo dài",
+        "Nghi ngờ cholesteatoma xâm lấn vào trung nhĩ hoặc tổn thương chuỗi xương con",
+        "Lâm sàng và Xquang nghi viêm nhiễm ở xương chũm và thượng nhĩ"
+      ],
+      "steps": [
+        "Chuẩn bị ống nội soi cứng 0°, dụng cụ vi phẫu, thuốc tê; xét nghiệm thông thường, hỏi bệnh nội khoa và dị ứng thuốc; người bệnh nằm đầu nghiêng sang bên đối diện",
+        "Tiền mê và gây tê tại chỗ: tiêm khoảng 1 ml Octocain ở vị trí 3 giờ cách khung nhĩ khoảng 5 mm",
+        "Lấy cân cơ thái dương qua đường sau tai hay đường ngang trên vành tai, làm khô; một tay giữ ống nội soi 0°, tay kia thao tác",
+        "Bước 1: làm tươi rìa lỗ thủng bằng que nhọn lấy viền lỗ thủng; Bước 2: rạch da ống tai hình vòng cung cách vòng xơ 3 mm, bóc tách vạt da ống tai - màng nhĩ đến sát vòng xơ",
+        "Bước 3: nâng vòng xơ và rạch niêm mạc tai giữa; Bước 4: giải phóng vạt da ống tai - màng nhĩ khỏi cán búa",
+        "Bước 5: đặt mảnh cân cơ thái dương vào hòm nhĩ dưới vạt da và màng nhĩ theo kỹ thuật trong lớp xơ, dưới cán búa, dùng gelaspon làm giá đỡ; đặt lại vạt da, chèn gelaspon và đặt bấc ống tai",
+        "Sau mổ: giảm đau 2-3 ngày, kháng sinh dự phòng 5 ngày, thay băng trong 24 giờ, rút bấc và cắt chỉ sau 7 ngày; xử trí tụ máu, nhiễm khuẩn, sẹo phì đại"
+      ]
+    },
+    {
+      "no": 9,
+      "title": "Mở sào bào thượng nhĩ - vá nhĩ",
+      "page": 33,
+      "indications": [
+        "Gián cách hệ thống xương con do viêm nhiễm gây hư hại xương búa, thiếu cành dài xương đe hoặc hoại tử cành xương bàn đạp",
+        "Cố định đầu xương búa, xương đe hoặc cả chuỗi xương con",
+        "Nghe kém dẫn truyền do viêm tai giữa và xương chũm",
+        "Viêm tai giữa và viêm xương chũm mạn, có thể điếc ít hoặc điếc tiếp nhận"
+      ],
+      "contraindications": [
+        "Viêm xương",
+        "Cholesteatoma lan rộng, không kiểm soát được bệnh tích",
+        "Chức năng vòi nhĩ kém do viêm nhiễm vùng mũi họng",
+        "Không nên làm ở trẻ dưới 7 tuổi để tránh viêm tai giữa tái phát"
+      ],
+      "steps": [
+        "Chuẩn bị: khoan tai, kính hiển vi phẫu thuật, dụng cụ vi phẫu tai; xét nghiệm, phim Schuller, thính lực đồ, CT khi nghi tổn thương xương con hoặc cholesteatoma; gây mê toàn thân",
+        "Đi đường trước tai hoặc sau tai (rạch cách rãnh sau tai 0,5 cm), bộc lộ cân cơ thái dương và lấy sẵn mảnh cân để vá nhĩ",
+        "Bộc lộ mặt ngoài xương chũm và các mốc; bộc lộ thành sau ống tai, bóc tách da ống tai đến rãnh nhĩ, bóc lớp biểu bì màng nhĩ thủng, khoan mở rộng thành ống tai để quan sát hòm nhĩ",
+        "Khoan mở vào sào bào qua vùng sàng, làm mỏng thành sau ống tai xương đến khi thấy rõ xương cành ngang xương đe và khớp đe búa; mở tam giác xương ngó vào hòm nhĩ",
+        "Kiểm tra hệ thống xương con: gỡ xương dính nếu cứng khớp; nếu xương đe, cành xương bàn đạp hoặc xương búa bị hà thì gỡ ra và tái tạo hệ thống dẫn truyền bằng phần xương còn lại hoặc vật liệu thay thế, cố định bằng cân cơ hoặc gelaspon",
+        "Đặt mảnh cân cơ thái dương qua đường ống tai dưới mặt màng nhĩ hoặc mặt ngoài màng nhĩ thủng, vá kín màng tai, cố định bằng gelaspon",
+        "Theo dõi: tránh tổn thương dây VII, vành bán khuyên; rút bấc ống tai sau 8 ngày; chảy máu tĩnh mạch bên thì cầm máu tại chỗ; liệt mặt dùng corticoid và kháng sinh"
+      ]
+    },
+    {
+      "no": 10,
+      "title": "Phẫu thuật tiệt căn xương chũm",
+      "page": 36,
+      "indications": [
+        "Viêm tai có bệnh tích viêm xương nặng, có cholesteatoma, có nguy cơ biến chứng"
+      ],
+      "contraindications": [
+        "Quy trình gốc ghi không có chống chỉ định"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ phẫu thuật xương chũm, khoan điện, đông điện, kính hiển vi; giải thích nguy cơ liệt mặt, điếc tiếp nhận; chụp phổi, Schuller, cắt lớp xương chũm, thính lực đồ",
+        "Gây mê toàn thân; làm sạch ống tai và hòm nhĩ bằng Betadin; tiêm sau tai lidocain 1% và epinephrin 1/100.000",
+        "Rạch da sau tai cách rãnh sau tai khoảng 0,5 cm từ đường thái dương mỏm tiếp xuống mỏm chũm; bóc tách bộc lộ mặt ngoài xương chũm, thành sau ống tai, bóc vạt da sau ống tai và hòm nhĩ",
+        "Khoan vào xương chũm ngay sau gai Henle bằng khoan phá cỡ lớn: trên song song gờ thái dương, sau đến góc Citteli và máng tĩnh mạch bên, dưới xuống mỏm chũm",
+        "Khoan phá bỏ thành sau ống tai xương, hạ thấp tường ống Fallop đến ngang mức hạ nhĩ, bộc lộ rõ ngách dây VII và ngách nhĩ",
+        "Lấy bỏ tổ chức viêm, xương đe, phần còn lại của xương búa và màng nhĩ; giữ niêm mạc hòm nhĩ đến loa vòi, để lại xương bàn đạp; dùng khoan kim cương mài sạch tế bào viêm, hút rửa cholesteatoma và matrix",
+        "Rửa hốc mổ bằng NaCl 0,9%; chỉnh hình ống tai và hốc mổ (cắt da ống tai hình chữ T hoặc chữ thập, hoặc ghép vạt cân cơ thái dương); khi khoan gần dây VII dùng mũi kim cương và nhiều nước để tránh tổn thương do nhiệt"
+      ]
+    },
+    {
+      "no": 13,
+      "title": "Phẫu thuật khoét mê nhĩ",
+      "page": 44,
+      "indications": [
+        "Viêm mê nhĩ mủ",
+        "Cholesteatoma lan rộng vào mê nhĩ",
+        "Tổn thương ác tính lan vào mê nhĩ",
+        "Chóng mặt do rối loạn chức năng tiền đình một bên, khi ngưỡng nghe trên 75 dB, khả năng hiểu lời dưới 20%",
+        "Là bước đầu cho đường vào trong phẫu thuật ống tai trong"
+      ],
+      "contraindications": [
+        "Chóng mặt do viêm mê nhĩ thanh dịch",
+        "Chóng mặt mà ngưỡng nghe dưới 75 dB",
+        "Chóng mặt kéo dài nhưng ở người bệnh trẻ tuổi",
+        "Người bệnh không chấp nhận khoét mê nhĩ"
+      ],
+      "steps": [
+        "Gây mê toàn thân, người bệnh nằm ngửa đầu quay bên đối diện; rạch da sau tai hoặc trước tai",
+        "Khoét chũm rộng, mở thượng nhĩ bộc lộ đầu xương búa và thân xương đe; xác định ống bán khuyên ngang và đoạn III dây VII",
+        "Bộc lộ ống bán khuyên trên và sau, mở các ống bán khuyên bằng khoan cắt, xác định thân chung giữa ống bán khuyên trên và sau",
+        "Khoét hết các ống bán khuyên, mở rộng tiền đình; trường hợp chóng mặt phá huỷ toàn bộ cấu trúc giác quan tiền đình, lấy xoan nang và cầu nang bằng que móc",
+        "Viêm mê nhĩ mủ: mở thêm ốc tai, lấy bỏ xương bàn đạp, khoan phần xương giữa cửa sổ tròn và cửa sổ bầu dục",
+        "Bít lấp trường phẫu thuật bằng mỡ tự thân, đặt lại da ống tai và màng nhĩ, khâu vết mổ",
+        "Theo dõi chóng mặt, mất thăng bằng (an thần, bình ổn tiền đình); xử trí rò dịch não tuỷ (bít lấp tiền đình bằng mỡ, che cân cơ thái dương), liệt dây VII, khoét không hết mê nhĩ (mổ lại)"
+      ]
+    },
+    {
+      "no": 14,
+      "title": "Phẫu thuật chỉnh hình lại hốc mổ tiệt căn xương chũm",
+      "page": 46,
+      "indications": [
+        "Hốc mổ tiệt căn xương chũm chưa hoàn chỉnh có một hoặc nhiều đặc điểm: tường dây VII còn cao (cản trở dẫn lưu từ hốc xương chũm ra ống tai ngoài)",
+        "Hở lỗ vòi nhĩ (gây chảy dịch trong những đợt viêm mũi họng)",
+        "Cửa tai hẹp (mất cân bằng tỷ lệ VA/S làm hốc mổ bị ứ đọng và ẩm ướt)"
+      ],
+      "contraindications": [
+        "Không có chống chỉ định tuyệt đối; cân nhắc ở người bệnh lớn tuổi, có nhiều bệnh nội khoa nặng có nguy cơ khi gây tê, gây mê"
+      ],
+      "steps": [
+        "Chuẩn bị: kính hiển vi, bộ khoan vi phẫu (mũi cắt và mũi kim cương), Medicain 2%, adrenalin 1/10000; xét nghiệm cơ bản, thính lực đồ, CT xương thái dương; gây tê dưới da quanh tai bằng Medicain 2%",
+        "Rạch da sau tai nếu chỉnh hình kiểu Portman hoặc chữ thập, rạch trước tai nếu chỉnh hình cửa tai kiểu trâu lá đa; rạch cốt mạc rộng, bộc lộ toàn bộ hốc mổ cũ",
+        "Hoàn chỉnh hốc mổ cũ: nếu tường dây VII còn cao thì dùng khoan kim cương hạ thấp để đáy hốc mổ cao hơn ống tai ngoài; làm nhẵn toàn bộ đáy hốc mổ",
+        "Bít lấp lỗ vòi bằng cân cơ nếu không còn khả năng tái tạo hệ thống truyền âm hoặc người bệnh cao tuổi; nếu người bệnh trẻ, thính lực và xương con cho phép thì tạo hình lại hòm nhĩ nhỏ bằng cân cơ hoặc màng sụn",
+        "Chỉnh hình lại cửa tai (3 vạt kiểu Portman, chữ thập, hoặc kiểu trâu lá đa), đảm bảo tỷ lệ VA/S hợp lý; đóng da theo lớp giải phẫu và băng ép",
+        "Sau mổ: băng ép 3 ngày, thay băng ngoài 2 ngày một lần, thay bấc trong tai sau 1 tuần",
+        "Xử trí tai biến: liệt mặt (rút bấc nếu do chèn ép, mở lại kiểm tra dây VII nếu tổn thương trong mổ), chóng mặt (nằm nghỉ, chống nôn, an thần), viêm màng não hoặc áp xe não (kháng sinh ngấm qua màng não, dẫn lưu áp xe), viêm sụn vành tai (nạo vét sụn chết, băng ép)"
+      ]
+    },
+    {
+      "no": 17,
+      "title": "Phẫu thuật tạo hình vành tai bằng sụn sườn",
+      "page": 56,
+      "indications": [
+        "Thiểu sản vành tai bẩm sinh độ 2, 3",
+        "Tổn thương mắc phải gây mất chất vành tai: vùng mất chất lớn (> 1/2 kích thước vành tai) và mất toàn bộ da, sụn"
+      ],
+      "contraindications": [
+        "Người bệnh đang có bệnh lý hô hấp cấp hoặc bệnh nội khoa không đủ điều kiện gây mê toàn thân",
+        "Trẻ em dưới 6 tuổi (sụn sườn chưa phát triển đầy đủ)"
+      ],
+      "steps": [
+        "Quy trình kỹ thuật Brent gồm 4 thì, mỗi thì cách nhau 3-6 tháng; chuẩn bị: đo, vẽ khuôn mẫu vành tai trên phim nhựa theo tai bên đối diện (trẻ em lớn hơn khoảng 1,25 lần, tổn thương hai tai thì theo tai bố hoặc mẹ); xét nghiệm, khám gây mê",
+        "Thì 1 (gây mê toàn thân): rạch da dọc sụn sườn 6-9 (ưu tiên bên phải), cắt lấy sụn sườn 8 và khớp nối liên sụn sườn 6-7; kiểm tra thủng màng phổi; gọt tạo hình khung sụn vành tai theo khuôn mẫu, khâu nối cơ ngực, dẫn lưu kín",
+        "Thì 1 (tiếp): rạch da vùng thái dương, bóc tách tạo hốc vùi dưới da, vùi khung sụn vào vị trí vành tai tương lai, đặt dẫn lưu kín áp lực âm; rút dẫn lưu sau 3 ngày; xử trí chảy máu, thủng màng phổi, viêm sụn, phơi lộ khung sụn, sẹo lồi",
+        "Thì 2 (gây tê tại chỗ): tạo hình dái tai, rạch da theo rìa chân bám phần cấu trúc vành tai bẩm sinh, xoay chuyển khối da và mô mềm làm dái tai khâu nối vào vị trí dái tai tương lai",
+        "Thì 3 (gây tê tại chỗ): lấy đoạn sụn thừa vùi ở ngực, rạch da sau vành tai, bóc tách mặt trong khung sụn, đặt đoạn sụn chêm giữa cân cơ thái dương và khung sụn, quặt vạt cân cơ thái dương phủ đoạn chêm, lấy da bẹn ghép tự do tạo hình da mặt sau vành tai",
+        "Thì 4 (gây tê tại chỗ): tạo hình gờ bình tai và hố xoăn tai bằng mảnh ghép phức hợp da-sụn lấy từ hố xoăn tai bên đối diện; người bệnh có thể ra về trong ngày hoặc ngày hôm sau"
+      ]
+    },
+    {
+      "no": 19,
+      "title": "Phẫu thuật tai xương chũm trong viêm tắc tĩnh mạch bên",
+      "page": 65,
+      "indications": [
+        "Viêm tai xương chũm cấp tính hoặc tiền sử viêm tai xương chũm mãn có đợt hồi viêm, triệu chứng viêm hoặc viêm tắc tĩnh mạch bên"
+      ],
+      "contraindications": [
+        "Quy trình gốc ghi không có chống chỉ định (phẫu thuật cấp cứu)"
+      ],
+      "steps": [
+        "Chuẩn bị: bộ dụng cụ phẫu thuật xương chũm, khoan điện, kháng sinh liều cao đường tiêm hoặc truyền; giải thích tính chất cấp cứu; phim phổi, Schuller, xét nghiệm máu, cấy máu",
+        "Tiến hành phẫu thuật tiệt căn xương chũm cải tiến",
+        "Rạch thêm một đường phía tĩnh mạch bên dài khoảng 3 cm vuông góc với đường rạch sau tai, bộc lộ rộng xương chũm ra phía sau",
+        "Khoan lấy bỏ toàn bộ nhóm tế bào chũm vùng tĩnh mạch bên bằng mũi khoan phá, mài mỏng vỏ xương bằng khoan kim cương, bóc tách mở phần vỏ mỏng bộc lộ tĩnh mạch",
+        "Quan sát màu sắc, hình thái thân tĩnh mạch bên, có thể chọc kim thăm dò; tùy mức độ tổn thương mà chỉ bộc lộ tĩnh mạch đến đoạn lành, nạo vét tổ chức viêm trong lòng tĩnh mạch, hoặc thắt tĩnh mạch cảnh trong",
+        "Rửa sạch hốc mổ, phủ mảnh cân cơ thái dương lên đoạn tĩnh mạch đã bộc lộ; bệnh tích viêm lớn thì để hở hốc mổ một tuần điều trị kháng sinh tại chỗ rồi đóng lại",
+        "Xử trí tai biến: chảy máu tĩnh mạch thoát (cầm máu bằng gelaspon hoặc đông điện lưỡng cực), rách tĩnh mạch bên (ép gelaspon, chèn bấc), sau mổ theo dõi nhiễm khuẩn toàn thân và phổi, chảy máu lớn thì mở lại thắt mạch máu"
+      ]
+    },
+    {
+      "no": 20,
+      "title": "Phẫu thuật tiệt căn xương chũm cải biên",
+      "page": 67,
+      "indications": [
+        "Cholesteatoma với viêm tai chảy mủ mạn, ốc tai còn được bảo tồn thoả đáng để có thể phục hồi cấu trúc trong tương lai",
+        "Cholesteatoma khu trú có thể lấy hết không cần mở rộng hoàn toàn cả hòm nhĩ, thầy thuốc theo dõi được người bệnh",
+        "Thành sau ống tai không thể tái tạo được",
+        "Tai phẫu thuật là tai duy nhất có thể nghe được hoặc là tai điếc sâu"
+      ],
+      "contraindications": [
+        "Viêm tai tiết dịch hoặc chảy tai do dị ứng",
+        "Viêm tai giữa cấp với viêm xương chũm dính kết chảy máu"
+      ],
+      "steps": [
+        "Chuẩn bị bộ phẫu thuật xương chũm, khoan điện, kính hiển vi; phim phổi, Schuller, cắt lớp xương chũm, thính lực đồ; gây mê toàn thân, làm sạch ống tai và hòm nhĩ, tiêm sau tai lidocain 1% và adrenalin 1/100.000",
+        "Rạch da sau tai cách rãnh sau tai khoảng 0,5 cm; bóc tách bộc lộ mặt ngoài xương chũm, thành sau ống tai, bóc vạt da sau ống tai và hòm nhĩ",
+        "Khoan vào xương chũm bằng khoan phá cỡ lớn, mở vào sào bào; mở các nhóm tế bào chũm phía trước đến mỏm tiếp, phía sau đến góc Citelli và máng tĩnh mạch bên, phía dưới đến mỏm chũm",
+        "Khoan phá bỏ thành sau ống tai xương, hạ thấp tường ống Fallop đến ngang mức hạ nhĩ, bộc lộ ngách dây VII và ngách nhĩ",
+        "Lấy bỏ tổ chức viêm, xương đe, phần còn lại của xương búa; để lại phần trước màng nhĩ; mài sạch tế bào viêm bằng khoan kim cương, hút rửa cholesteatoma và matrix",
+        "Rửa hốc mổ bằng NaCl 0,9%, chỉnh hình ống tai và hốc mổ kỹ thuật 3 mảnh; có thể kết hợp chỉnh hình tai giữa tái tạo hệ truyền âm (PORP)",
+        "Theo dõi: bảo vệ dây VII và vành bán khuyên, rút bấc hốc mổ ngày 7-8; xử trí vành bán khuyên bộc lộ (phủ cân cơ), dây VII bộc lộ (che cân cơ hoặc ống plastic), liệt mặt (phẫu thuật giảm áp hoặc nối), tổ chức hạt (đốt nitrat bạc); chưa chỉnh hình tai giữa thì sau 3-6 tháng làm thì hai"
+      ]
+    },
+    {
+      "no": 21,
+      "title": "Phẫu thuật mở túi nội dịch",
+      "page": 70,
+      "indications": [
+        "Sũng nước nội dịch tai trong gây nên bệnh Menière"
+      ],
+      "contraindications": [
+        "Quy trình gốc ghi không có chống chỉ định đặc biệt"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ phẫu thuật tai - xương chũm, kính hiển vi, khoan điện; người bệnh chuẩn bị như phẫu thuật tiệt căn xương chũm",
+        "Tiến hành phẫu thuật tiệt căn xương chũm không chặt cầu xương và không hạ tường dây VII",
+        "Khoan xương làm mỏng thành tĩnh mạch bên, khoan lấy hết xương quanh ống bán khuyên sau",
+        "Dùng khoan kim cương mài mỏng phần xương che phủ màng não cứng giữa tĩnh mạch bên và ống bán khuyên sau, mài tiếp xuống phía dưới đến sau cực dưới ống bán khuyên sau",
+        "Lấy bỏ xương bộc lộ màng cứng, xác định túi nội dịch (vùng màng não dày, trắng hơn, nằm ngay dưới mặt phẳng ống bán khuyên ngang); dùng dao nhỏ nhọn (Beaver) rạch mở túi vào tận lớp nội mô",
+        "Đặt dẫn lưu (sợi silastic, teflon) vào lòng túi nội dịch để dẫn nội dịch vào khoang dưới nhện; đóng tổ chức phần mềm và da",
+        "Xử trí tai biến: chảy máu do tổn thương tĩnh mạch bên (gelaspon); tránh mở vào mê nhĩ, nhất là ống bán khuyên sau (gây chóng mặt, điếc); rò dịch não tuỷ (khâu hoặc vá bằng cân cơ thái dương)"
+      ]
+    },
+    {
+      "no": 22,
+      "title": "Phẫu thuật giảm áp dây VII",
+      "page": 72,
+      "indications": [
+        "Liệt mặt ngoại biên xảy ra ngay sau chấn thương xương đá, sau phẫu thuật tai, do lạnh mà điều trị nội khoa 6 tuần không kết quả (đánh giá qua điện cơ và điện thần kinh)",
+        "Liệt mặt do cholesteatoma"
+      ],
+      "contraindications": [
+        "Liệt dây VII khi vỡ xương đá mà người bệnh đang trong bệnh cảnh chấn thương sọ não",
+        "Liệt dây VII do ung thư tai giữa, viêm đa dây thần kinh, u thần kinh thính giác, viêm tai giữa cấp tính mủ hoặc zona tai"
+      ],
+      "steps": [
+        "Chuẩn bị dụng cụ như phẫu thuật xương chũm và chỉnh hình tai giữa bằng khoan điện; gây mê toàn thân",
+        "Thì 1 – rạch phần mềm: rạch da sau trên vành tai xuống mỏm chũm, bóc tách phần mềm ra trước sát ống tai, rạch và róc màng xương",
+        "Thì 2 – khoan xương: mở sào bào, nhóm dưới sào bào, nhóm thông bào tĩnh mạch bên, sào đạo và thượng nhĩ",
+        "Mở vào đoạn 3 dây VII bằng khoan kim cương qua nhóm thông bào giữa tĩnh mạch bên và tường dây VII; bộc lộ đoạn 2 dây VII, mở hòm nhĩ bằng lỗ tam giác ngang ngành ngang xương đe và khoan dọc mặt ngoài đoạn 3 để thấy cửa sổ tròn",
+        "Giảm áp dây VII: mở cống Fallop rộng rãi, rạch bao dây VII theo chiều dọc bằng dao vi phẫu, cắt bỏ vỏ xơ làm thắt chặt dây VII, đặt mảnh gelfoam phủ lên dây VII",
+        "Đóng hốc mổ: lấy mảnh cân cơ có cuống đậy dây VII và lót hốc mổ, chèn gelfoam, đặt dẫn lưu, đóng da sau tai, nhét bấc ống tai; sau mổ kháng sinh, corticoid, vitamin nhóm B, vận động điều trị liệt mặt; xử trí trật khớp đe đạp (đặt lại), mở vào ống bán khuyên (điếc, chóng mặt), chảy máu tĩnh mạch bên (gelaspon)"
+      ]
+    },
+    {
+      "no": 23,
+      "title": "Chỉnh hình tai giữa có tái tạo chuỗi xương con",
+      "page": 75,
+      "indications": [
+        "Viêm tai giữa có tổn thương xương con: gián đoạn chuỗi xương con, cố định chuỗi xương con",
+        "Dị hình xương con bẩm sinh",
+        "Tổn thương xương con do chấn thương",
+        "Xốp xơ tai",
+        "Xẹp nhĩ"
+      ],
+      "contraindications": [
+        "Điếc tiếp nhận hoặc điếc hoàn toàn bên tai tổn thương"
+      ],
+      "steps": [
+        "Chuẩn bị khoan vi phẫu, dụng cụ vi phẫu tai, kính hiển vi, vật liệu thay thế xương con; người bệnh nằm ngửa đầu quay bên đối diện; gây mê toàn thân",
+        "Đường rạch trong tai hoặc sau tai; bóc tách da thành sau ống tai và nửa sau màng nhĩ vén ra trước",
+        "Mở khuyết xương ở góc sau trên của vòm khung nhĩ; lấy các mảnh xương con bị hà ra ngoài; kiểm tra và làm sạch hòm nhĩ",
+        "Tái tạo hệ truyền âm: chuẩn bị vật liệu thay thế (mảnh xương búa, xương đe còn lại hoặc trụ gốm), đặt gelaspon vào đáy hòm nhĩ, đặt vật liệu nối giữa cán búa với chỏm xương bàn đạp (týp II) hoặc lên đế đạp (týp III)",
+        "Đặt mảnh ghép cân cơ thái dương vào hòm nhĩ phủ lên trụ dẫn, đóng vết mổ",
+        "Theo dõi: tuần 1 thay băng ngoài, tuần 2 rút bấc ống tai, tuần 3 kiểm tra dưới kính hiển vi, hút gelaspon, đánh giá mảnh ghép",
+        "Xử trí tai biến: hẹp ống tai (đặt lại bấc tẩm hydrocortison, chymotrypsin), mảnh ghép không che kín lỗ thủng (đặt lại), mảnh ghép nhợt màu (bông tẩm nước muối, nhỏ hydrocortison), điếc dẫn truyền (mổ lại sau vài tháng), điếc tiếp nhận và chóng mặt (điều trị ngay)"
+      ]
+    },
+    {
+      "no": 24,
+      "title": "Phẫu thuật thay thế xương bàn đạp",
+      "page": 78,
+      "indications": [
+        "Người bệnh thể trạng tốt, không có bệnh nội khoa ảnh hưởng đến phẫu thuật, nhất là khi gây mê toàn thân",
+        "Điếc dẫn truyền hoặc điếc hỗn hợp do cố định xương bàn đạp (xốp xơ tai); Air-bone gap 30 dB",
+        "Ốc tai không bị ảnh hưởng, ngưỡng phân biệt lời tốt; nghe kém hai tai thì mổ tai kém hơn trước"
+      ],
+      "contraindications": [
+        "Sức khỏe kém, có bệnh nội khoa ảnh hưởng đến phẫu thuật",
+        "Rối loạn thăng bằng (như hội chứng Ménière) hay nghe kém dao động",
+        "Có bệnh lý viêm tai giữa; khoảng Rinner hẹp",
+        "Là tai duy nhất",
+        "Tổn thương đã ảnh hưởng đến ốc tai, ngưỡng phân biệt lời kém"
+      ],
+      "steps": [
+        "Chuẩn bị kính hiển vi, bộ dụng cụ phẫu thuật xương bàn đạp, vật liệu thay thế; chụp XQ phổi, CT xương thái dương phát hiện ổ xốp xơ, đo thính lực đơn âm và thính lực lời",
+        "Người bệnh nằm ngửa, đầu quay sang một bên; sát trùng ống tai; gây mê toàn thân và tê thêm ống tai bằng Medicain 2%, hoặc tiền mê và gây tê tại chỗ",
+        "Rạch da thành sau ống tai từ 6-2 giờ cách màng nhĩ 6-7 mm, bóc tách vạt da ống tai và màng nhĩ vén ra trước, vén dây thừng nhĩ",
+        "Dùng khoan kim cương nhỏ hoặc curett mở khuyết xương sau trụ bộc lộ gân xương bàn đạp, khớp đe đạp, đế đạp; xác định dây VII không che khuất đế đạp",
+        "Tạo lỗ trên đế đạp, bóc tách viền quanh đế, cắt gân cơ bàn đạp, tháo khớp đe đạp, lấy toàn bộ xương bàn đạp thận trọng tránh rơi mảnh vụn vào tai trong; không hút trực tiếp lên cửa sổ bầu dục",
+        "Lấy màng sụn nắp bình tai hoặc mảnh ven mu bàn tay che phủ kín cửa sổ bầu dục, đặt trụ dẫn chuẩn bị sẵn (gốm, titan hoặc cục mỡ buộc sợi tantalium), kiểm tra trụ dẫn và sự di động của hệ thống xương con",
+        "Đặt lại màng nhĩ và vạt da ống tai, có thể kiểm tra nghe ngay nếu gây tê; nhét bấc dầu kháng sinh hoặc merocel ống tai, băng ép nhẹ"
+      ]
+    },
+    {
+      "no": 27,
+      "title": "Phẫu thuật chỉnh hình tai giữa (Tympanoplasty týp I, II, III, IV)",
+      "page": 89,
+      "indications": [
+        "Thủng màng nhĩ do chấn thương trên 6 đến 12 tháng không liền, nghe kém, có nguy cơ gây viêm tai",
+        "Viêm tai giữa có thủng màng nhĩ, có kèm theo tổn thương xương con hoặc không"
+      ],
+      "contraindications": [
+        "Tuyệt đối: người bệnh có bệnh nội khoa không đủ điều kiện phẫu thuật; viêm tai xương chũm có cholesteatoma khó kiểm soát",
+        "Tương đối: viêm tai giữa tiến triển, chưa ổn định; người bệnh ở xa trung tâm y tế không có điều kiện theo dõi sau mổ"
+      ],
+      "steps": [
+        "Chuẩn bị kính hiển vi, bộ dụng cụ mổ mở và vi phẫu tai, Octocain hoặc Medicain 2%, gelaspon, merocel; xét nghiệm cơ bản, thính lực đồ, nhĩ lượng, Schuller hoặc CT xương đá; thường gây tê tại chỗ, trẻ em gây mê",
+        "Týp I (tạo hình màng nhĩ đơn thuần): tiêm tê ống tai và sau tai, lấy viền xơ quanh lỗ thủng, rạch da sau tai cách rãnh 0,5-1 cm, chuẩn bị mảnh vá cân cơ thái dương hoặc sụn - màng sụn, rạch da ống tai từ 6-10 giờ cách khung nhĩ 5 ly",
+        "Bóc tách da thành sau ống tai đến sát khung nhĩ, gỡ bệnh tích viêm trong hòm nhĩ và xơ quanh chuỗi xương con, đặt mảnh vá lên khung nhĩ tỳ trên cán búa (lót gelaspon), đặt lại da ống tai, chèn gelaspon, tente tẩm dầu hoặc merocel, khâu và băng ép",
+        "Týp II (cán búa bị ăn mòn): mở sào bào thượng nhĩ lấy hết bệnh tích quanh xương con, đặt mảnh ghép lên phần còn lại của thân xương búa hoặc trực tiếp lên xương đe",
+        "Týp III (mất xương búa và xương đe, xương bàn đạp nguyên vẹn, di động tốt): khoét chũm tiệt căn, lấy sùi và cholesteatoma, đặt silastic từ miệng vòi ngang qua cửa sổ tròn tạo hòm nhĩ nhỏ, đặt mảnh vá trực tiếp lên chỏm xương bàn đạp, tạo hình ống tai rộng",
+        "Týp IV (mất xương búa, xương đe, cành xương bàn đạp; đế đạp còn di động): trong hốc mổ tiệt căn, đặt silastic tạo hòm nhĩ nhỏ cho cửa sổ tròn, đặt mảnh ghép tiếp xúc đế xương bàn đạp, tạo hình ống tai rộng, khâu chỉnh hình cửa tai, nhét bấc dầu kháng sinh",
+        "Theo dõi tình trạng toàn thân và tại chỗ (dị ứng, chảy máu, nhiễm trùng)"
+      ]
+    },
+    {
+      "no": 28,
+      "title": "Phẫu thuật nội soi chỉnh hình tai giữa (Tympanoplasty týp I, II, III, IV)",
+      "page": 94,
+      "indications": [
+        "Thủng màng nhĩ do chấn thương trên 6 đến 12 tháng không liền, nghe kém, có nguy cơ gây viêm tai",
+        "Viêm tai giữa có thủng màng nhĩ, có kèm theo tổn thương xương con hoặc không"
+      ],
+      "contraindications": [
+        "Tuyệt đối: bệnh nội khoa không đủ điều kiện phẫu thuật; viêm tai xương chũm có cholesteatoma khó kiểm soát; viêm tai giữa có bệnh tích viêm lan rộng",
+        "Tương đối: viêm tai giữa tiến triển, chưa ổn định; người bệnh ở xa trung tâm y tế không có điều kiện theo dõi sau mổ"
+      ],
+      "steps": [
+        "Chuẩn bị bộ nội soi (camera, nguồn sáng, optic 0° loại 4 mm hoặc 2,7 mm, optic 30° để kiểm tra thượng nhĩ), dụng cụ vi phẫu tai, Octocain hoặc Medicain 2%, trụ dẫn thay thế xương con; thường gây tê tại chỗ, trẻ em gây mê; phẫu thuật viên một tay cầm ống nội soi, một tay thao tác",
+        "Týp I: tiêm tê ống tai; tiêm tê vùng sau trên tai, rạch da lấy mảnh cân cơ thái dương (hình bầu dục, to hơn lỗ thủng khoảng 3 mm); lấy viền xơ quanh lỗ thủng",
+        "Rạch da thành sau trên ống tai hình chữ V đáy quay ra ngoài, hai mép rạch sát khung nhĩ (1 giờ và 6 giờ tai phải, 11 giờ và 6 giờ tai trái); bóc tách da ống tai và màng nhĩ 1 lớp, tránh tổn thương dây thừng nhĩ; gỡ bệnh tích viêm và xơ quanh chuỗi xương con",
+        "Vá nhĩ: lót gelaspon tẩm nước muối sinh lý trong hòm nhĩ, đặt mảnh cân cơ ướt tỳ lên cán búa, đặt lại vạt da màng nhĩ ra ngoài mảnh vá, chèn gelaspon và merocel tai, băng ép nhẹ",
+        "Týp II: mở sào bào thượng nhĩ lấy hết bệnh tích quanh xương con, đặt mảnh ghép lên phần thân xương búa còn lại hoặc trực tiếp lên xương đe",
+        "Týp III: khoét chũm tiệt căn, lấy sùi và cholesteatoma, đặt silastic từ miệng vòi qua cửa sổ tròn tạo hòm nhĩ nhỏ, đặt mảnh vá lên chỏm xương bàn đạp, tạo hình ống tai rộng",
+        "Týp IV: trong hốc mổ tiệt căn, đặt silastic tạo hòm nhĩ nhỏ cho cửa sổ tròn, mảnh ghép tiếp xúc đế xương bàn đạp, tạo hình ống tai rộng, khâu chỉnh hình cửa tai, nhét bấc dầu kháng sinh"
+      ]
+    },
+    {
+      "no": 29,
+      "title": "Lấy dị vật mũi",
+      "page": 100,
+      "indications": [
+        "Khi có dị vật ở trong mũi phải lấy ra"
+      ],
+      "contraindications": [
+        "Quy trình gốc ghi không có chống chỉ định"
+      ],
+      "steps": [
+        "Chuẩn bị bộ khám mũi và lấy dị vật, bông, bấc hoặc merocel, thuốc co mạch, thuốc tê tại chỗ, máy hút; giải thích kỹ cho người bệnh hoặc bố mẹ trẻ",
+        "Tư thế: người lớn ngồi trên ghế; trẻ em có người lớn bế ngồi trên ghế; trẻ nhỏ không phối hợp có thể gây mê ngắn",
+        "Dị vật mới, dễ lấy: lấy bằng móc kéo từ sau ra trước",
+        "Dị vật để lâu, khó lấy: cố định đầu, hút sạch mũi mủ và chất xuất tiết, đặt bấc thấm thuốc co mạch, gây tê niêm mạc (xylocain 3%), banh mũi, dùng móc luồn ra phía sau dị vật rồi kéo từ từ ra ngoài",
+        "Trường hợp khó hoặc dị vật để lâu đã calci hóa: gây mê rồi lấy dị vật qua nội soi hoặc kính hiển vi",
+        "Theo dõi chảy máu (quyết định nhét bấc mũi trước hay không); nhỏ mũi Argyrol 1-3% ngày 2 lần trong 3 ngày"
+      ]
+    },
+    {
+      "no": 30,
+      "title": "Nhét bấc mũi trước",
+      "page": 102,
+      "indications": [
+        "Chảy máu mũi trước (người bệnh ngồi, máu chảy chủ yếu qua cửa mũi trước) không cầm được bằng những biện pháp đơn giản"
+      ],
+      "contraindications": [
+        "Quy trình gốc ghi không có chống chỉ định"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ cầm máu mũi, đèn Clar, máy hút, bấc gạc hoặc merocel, thuốc tê niêm mạc, mỡ kháng sinh, mỡ cầm máu; kiểm tra mạch, huyết áp; xét nghiệm công thức máu, máu chảy máu đông, yếu tố đông máu, HIV",
+        "Vô cảm: xịt hoặc đặt thuốc tê niêm mạc tại chỗ; người bệnh nằm, đầu hơi ngửa ra sau",
+        "Hút máu đông trong mũi, xác định hốc mũi chảy máu",
+        "Dùng kẹp khuỷu hoặc bay nhẹ nhàng nhét bấc tẩm dầu hoặc mỡ vào hốc mũi theo hình đèn xếp từ sau ra trước, làm võng và nhét chặt ngay từ đầu cho đến khi đầy; nếu dùng merocel thì đẩy dọc sàn mũi từ trước ra sau đến cửa mũi sau rồi bơm Betadin pha loãng cho trương",
+        "Đè lưỡi kiểm tra xem còn máu chảy xuống họng không",
+        "Theo dõi chảy máu tái diễn, mạch, huyết áp, choáng; kháng sinh toàn thân, giảm đau, cầm máu; rút bấc tối đa sau 48 giờ"
+      ]
+    },
+    {
+      "no": 31,
+      "title": "Nhét bấc mũi sau",
+      "page": 104,
+      "indications": [
+        "Chảy máu mũi sau (người bệnh ngồi, máu chảy chủ yếu xuống họng)"
+      ],
+      "contraindications": [
+        "Quy trình gốc ghi không có chống chỉ định"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ cầm máu mũi có thêm sonde Nelaton cỡ nhỏ, đèn Clar, máy hút, cuộn gạc chặt đường kính 2 cm, ngang 3-3,5 cm buộc chỉ 3 đầu dây (hoặc bấc mũi, merocel), thuốc tê niêm mạc, mỡ kháng sinh; kiểm tra mạch, huyết áp; xét nghiệm cơ bản",
+        "Vô cảm: xịt hoặc đặt tê tại chỗ; người bệnh nằm, đầu hơi ngửa ra sau",
+        "Hút máu đông hai bên hốc mũi, xác định hốc mũi chảy máu",
+        "Luồn sonde Nelaton từ cửa mũi trước bên chảy máu qua hốc mũi xuống họng, kéo qua mồm bằng kìm Kocher; buộc 2 trong 4 đầu chỉ của cuộn bấc đã tẩm dầu hoặc mỡ vào đầu ống sonde",
+        "Kéo ngược ống sonde ra cửa mũi trước, đồng thời dùng ngón trỏ đẩy cuộn bấc lên vùng họng mũi chèn chặt vào cửa mũi sau; nhét bấc mũi trước bên chảy máu (hoặc merocel)",
+        "Cố định cuộn bấc bằng cách buộc hai đầu chỉ vào nút gạc ở cửa mũi trước; cố định đầu chỉ còn lại ở miệng vào má bằng băng dính; kiểm tra họng xem còn chảy máu không",
+        "Theo dõi mạch, huyết áp, choáng; kháng sinh toàn thân, giảm đau, cầm máu; rút bấc sau 48 giờ"
+      ]
+    },
+    {
+      "no": 32,
+      "title": "Cầm máu mũi bằng merocel",
+      "page": 106,
+      "indications": [
+        "Chảy máu mũi lần đầu",
+        "Chảy máu mũi trong trường hợp chưa có chỉ định nội soi cầm máu mũi"
+      ],
+      "contraindications": [
+        "Người bệnh đang cao huyết áp: phải điều trị hạ huyết áp trước, nếu không tự cầm máu mới cầm máu mũi bằng merocel"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ khám tai mũi họng (nội soi nếu có), merocel 1 hoặc 2 miếng, xylanh 5 ml, nước muối sinh lý, bình phun thuốc tê, máy hút; hỏi bệnh và thăm khám toàn thân tìm bệnh toàn thân gây chảy máu mũi",
+        "Thăm khám toàn thân và tại chỗ, đánh giá số lượng máu chảy và mức độ mất máu",
+        "Vô cảm: gây tê tại chỗ; người bệnh ngồi hoặc nằm ngửa tại giường",
+        "Hút sạch máu mũi, đánh giá sơ bộ vị trí chảy máu; đặt merocel vào hốc mũi hướng tới vị trí chảy máu",
+        "Bơm nước muối sinh lý làm phồng merocel; kiểm tra cửa mũi trước và thành sau họng để kiểm tra chảy máu",
+        "Kháng sinh, giảm viêm 5 ngày; rút merocel trong vòng 48 giờ; chảy máu tái phát hoặc không cầm được thì nội soi kiểm tra, cầm máu mũi"
+      ]
+    },
+    {
+      "no": 33,
+      "title": "Lấy dị vật hạ họng",
+      "page": 108,
+      "indications": [
+        "Các trường hợp dị vật mắc lại trong hạ họng"
+      ],
+      "contraindications": [
+        "Không có chống chỉ định đặc biệt",
+        "Soi bằng ống soi thanh quản hoặc ống soi thực quản cứng: chống chỉ định khi có bệnh lý cột sống cổ hoặc há miệng hạn chế",
+        "Cần hỏi kỹ tiền sử dị ứng trước khi vô cảm"
+      ],
+      "steps": [
+        "Chuẩn bị bộ khám tai mũi họng có gương soi thanh quản, bộ nội soi optic 70 hoặc 90 độ (nếu có), bộ soi thanh quản hoặc soi thực quản ống cứng kèm ống hút, kìm Frankel hoặc kẹp gắp dị vật; xét nghiệm cơ bản nếu cần gây mê; chụp X-quang (CT nếu cần) xác định vị trí, kích thước dị vật",
+        "Kiểm tra hồ sơ, hỏi tiền sử dị ứng và bệnh toàn thân; vô cảm bằng gây tê, tiền mê hoặc gây mê nội khí quản",
+        "Soi gắp bằng kìm Frankel: người bệnh ngồi, gây tê hạ họng tại chỗ, soi tìm dị vật bằng gương soi thanh quản gián tiếp hoặc nội soi, gắp dị vật bằng kìm Frankel",
+        "Soi gắp bằng ống soi thanh quản hoặc ống soi thực quản cứng: người bệnh nằm ngửa kê gối dưới vai, gây tê, tiền mê hoặc gây mê, soi tìm dị vật bằng ống soi hạ họng, gắp bằng kìm gắp dị vật hạ họng",
+        "Theo dõi: kháng sinh, giảm viêm 5 ngày; theo dõi tràn khí, nhiễm trùng vùng cổ"
+      ]
+    },
+    {
+      "no": 34,
+      "title": "Lấy dị vật tai",
+      "page": 111,
+      "indications": [
+        "Khi dị vật rơi vào tai thì phải lấy ra"
+      ],
+      "contraindications": [
+        "Quy trình gốc ghi không có chống chỉ định"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ lấy dị vật, nước ấm khoảng 37-38°C; xét nghiệm cơ bản để gây mê nếu trẻ em, dị vật khó lấy; trẻ nhỏ được bế giữ cẩn thận",
+        "Dị vật hạt mới, dễ lấy: lấy bằng móc tai",
+        "Dị vật hạt khó lấy: trẻ em có thể phải gây mê toàn thân; soi tai kỹ đánh giá vị trí dị vật; bơm nước ấm 37°C vào thành trên ống tai ngoài dưới áp lực để đẩy dị vật ra; không ra thì dùng dụng cụ lấy",
+        "Dị vật lớn, ống tai sưng nề: có thể rạch sau tai rồi bổ đôi ống tai để lấy dị vật",
+        "Dị vật sống: làm chết dị vật trước (người bệnh nằm nghiêng, nhỏ vài giọt chloramphenicol 0,4% hoặc dầu gomenol, đợi 10 phút) rồi lấy bằng bơm nước hoặc kìm gắp",
+        "Theo dõi: viêm tấy ống tai dùng kháng sinh toàn thân, chống phù nề; xây sát chảy máu đặt bấc thấm dầu và kháng sinh; rách màng nhĩ điều trị ổn định rồi vá màng nhĩ"
+      ]
+    },
+    {
+      "no": 35,
+      "title": "Soi thanh khí phế quản, chẩn đoán và lấy dị vật",
+      "page": 113,
+      "indications": [
+        "Dị vật đường thở",
+        "Ho ra máu",
+        "Giãn phế quản",
+        "Cắt hạt xơ, polyp dây thanh âm",
+        "Bấm sinh thiết khối u ở thanh quản để chẩn đoán",
+        "Nấm phế quản",
+        "Viêm phế quản mủ",
+        "U phế quản, khí quản",
+        "Khó thở sau phẫu thuật",
+        "Chấn thương thanh khí quản (soi bằng ống mềm)"
+      ],
+      "contraindications": [
+        "Người bệnh từ chối soi",
+        "Suy tim nặng",
+        "Lao phổi đang tiến triển",
+        "Giãn quai động mạch chủ: chống chỉ định với ống soi cứng",
+        "Khối u ở thanh quản che lấp thanh quản gây khó thở thanh quản từ độ II trở lên"
+      ],
+      "steps": [
+        "Chuẩn bị máy soi phế quản cứng, máy soi phế quản mềm, máy hút, oxy, thuốc gây tê tại chỗ, kẹp sinh thiết, kẹp gắp dị vật; khám toàn thân, xét nghiệm cơ bản máu, nước tiểu, chụp phổi (trừ trường hợp cấp cứu khó thở do dị vật có thể làm sau); thuốc an thần tối hôm trước, sáng hôm soi nhịn ăn uống; ký giấy cam đoan",
+        "Gây mê hoặc gây tê",
+        "Đưa ống soi vào thanh quản, rồi vào khí quản",
+        "Vào phế quản phải hoặc trái, lần lượt tìm các nhánh phế quản thùy",
+        "Nếu thấy dị vật dùng kẹp gắp ra (chọn loại kẹp phù hợp với tính chất dị vật); nếu thấy u dùng kẹp sinh thiết, sinh thiết 1 mảnh u",
+        "Theo dõi trong khi soi mạch, huyết áp, nhịp thở, sắc da và niêm mạc; sau soi theo dõi khó thở, mạch, nhiệt độ, huyết áp"
+      ]
+    },
+    {
+      "no": 36,
+      "title": "Soi thực quản lấy dị vật",
+      "page": 116,
+      "indications": [
+        "Nghi ngờ có bệnh thực quản",
+        "Dị vật thực quản"
+      ],
+      "contraindications": [
+        "Người bệnh từ chối soi",
+        "Lao cột sống cổ",
+        "Nhiễm trùng cấp, viêm thực quản cấp, áp xe thực quản cổ, áp xe trung thất (do dị vật)",
+        "Cao huyết áp, suy tim, nhồi máu cơ tim",
+        "Phồng quai động mạch chủ",
+        "Bỏng thực quản ở giai đoạn choáng",
+        "Khít hàm",
+        "Với ống soi mềm vẫn có chỉ định soi rộng rãi, trừ nhiễm trùng lan rộng (áp xe quanh thực quản)"
+      ],
+      "steps": [
+        "Chuẩn bị bộ ống soi thực quản cứng hoặc mềm (nguồn sáng, dây dẫn, ống soi), máy hút, kẹp sinh thiết hoặc gắp dị vật, oxy; khám toàn thân, xét nghiệm cơ bản, chụp thực quản cản quang hoặc cổ nghiêng; thuốc an thần tối hôm trước, nhịn ăn uống trước soi 2 giờ; ký giấy cam đoan",
+        "Gây tê niêm mạc hoặc gây mê nội khí quản",
+        "Tìm sụn nắp thanh quản, vén nắp thanh thiệt đi sau 2 sụn phễu; đưa ống soi qua miệng thực quản, soi thực quản cổ tìm dị vật hoặc đánh giá tổn thương",
+        "Soi thực quản ngực tìm dị vật hoặc đánh giá tổn thương; vượt qua eo cơ hoành",
+        "Rút ống soi ra từ từ, kiểm tra lại",
+        "Theo dõi trong khi soi mạch, nhịp thở, huyết áp, màu sắc da và niêm mạc; sau soi theo dõi khó thở, mạch, nhiệt độ, huyết áp"
+      ]
+    },
+    {
+      "no": 37,
+      "title": "Chích áp xe quanh amidan",
+      "page": 119,
+      "indications": [
+        "Các áp xe quanh amidan (viêm tấy quanh amidan giai đoạn hình thành mủ)"
+      ],
+      "contraindications": [
+        "Viêm tấy quanh amidan chưa hóa mủ"
+      ],
+      "steps": [
+        "Chuẩn bị đèn Clar, đè lưỡi khuỷu, bơm tiêm 5-10 ml và kim chọc dò to, dao chích nhọn mũi, kìm Lube-Bacbông, máy hút, thuốc tê niêm mạc, oxy già 12 đơn vị; xét nghiệm công thức máu, máu chảy, máu đông",
+        "Vô cảm: phun dung dịch tê niêm mạc họng; người bệnh ngồi tựa lưng, đầu hơi ngửa, há miệng rộng",
+        "Chọc thăm dò bằng bơm tiêm và kim to ở nơi phồng nhất của trụ trước, sâu khoảng 1 cm",
+        "Nếu có mủ, dùng dao nhọn chích 1 đường song song với trụ trước qua điểm chọc, dài khoảng 1 cm, sâu 1 cm vào ổ mủ",
+        "Dùng kìm Lube-Bacbông banh rộng mép vết rạch, hút sạch mủ; bơm rửa ổ áp xe bằng NaCl 0,9%, oxy già 12 đơn vị hoặc dung dịch sát trùng",
+        "Theo dõi: kháng sinh toàn thân, chống viêm, giảm đau, chống phù nề; làm thuốc hằng ngày banh rộng vết rạch, rửa ổ áp xe; chỉ định cắt amidan sau 3-4 tuần để phòng tái phát"
+      ]
+    },
+    {
+      "no": 38,
+      "title": "Chích áp xe thành sau họng",
+      "page": 121,
+      "indications": [
+        "Các áp xe thành sau họng"
+      ],
+      "contraindications": [
+        "Quy trình gốc ghi không có chống chỉ định"
+      ],
+      "steps": [
+        "Chuẩn bị nguồn sáng (đèn Clar), bơm tiêm 10-20 ml và kim to, máy hút, đè lưỡi khuỷu, dao chích nhọn mũi; người bệnh được quấn chặt bằng khăn mổ; xét nghiệm công thức máu, máu chảy, máu đông",
+        "Vô cảm: tùy tình trạng người bệnh có thể gây tê hoặc mê; người bệnh nằm ngửa trên bàn, đầu thấp, thò ra đầu bàn do một người phụ giữ; phẫu thuật viên đứng bên phải người bệnh",
+        "Tay trái đè lưỡi nhẹ nhàng bộc lộ thành sau họng",
+        "Dùng bơm tiêm chọc dò vào nơi phồng nhất sâu độ 5 mm, hút bớt mủ cho áp xe xẹp lại để người bệnh dễ thở hơn",
+        "Dùng dao nhọn chích theo chỗ chọc dò theo chiều trên dưới dài 5 mm, hút sạch mủ",
+        "Theo dõi ngạt thở, choáng; kháng sinh toàn thân chống viêm, chống phù nề; khám lại họng hằng ngày, nếu cần banh rộng vết chích và hút mủ; sau 1 tháng nên chỉ định nạo VA"
+      ]
+    },
+    {
+      "no": 39,
+      "title": "Nắn chỉnh hình tháp mũi sau chấn thương",
+      "page": 123,
+      "indications": [
+        "Xương chính và vách ngăn bị vỡ sau chấn thương"
+      ],
+      "contraindications": [
+        "Gẫy xương chính mũi đi kèm chấn thương sọ não: phải tạm thời ngừng xử trí để giải quyết sọ não và chấn thương trước, sau đó mới chỉnh lại xương chính mũi bị gẫy"
+      ],
+      "steps": [
+        "Chuẩn bị cặp khuỷu, bay to và đủ cứng, kìm nâng sống mũi (Asch - Walsham), soi mũi, thuốc sát trùng và thuốc tê, bấc tẩm dầu, gạc tẩm bột thạch cao hoặc nhựa nhanh cứng, máy hút; chụp phim Blondeau, Hirtz, mũi nghiêng; chống choáng trước nếu người bệnh có choáng",
+        "Vô cảm: gây tê tại chỗ hoặc gây mê",
+        "Gẫy kín: đặt bấc thấm thuốc tê và co mạch ở ngách trên, sau 10 phút rút ra; tiêm thuốc tê vào vách ngăn mũi hai bên; tay trái giữ banh mũi, tay phải dùng bay đưa lên sát ngách trên rồi từ từ đưa xương gẫy về vị trí cũ",
+        "Nhét bấc thấm dầu parafin lên sát ngách trên đỡ xương khỏi sập; bên kia cũng gẫy thì làm tương tự; trong khi nhét bấc phải chỉnh lại vách ngăn cho cân đối",
+        "Làm máng bột thạch cao và gạc (hoặc nhựa) theo khuôn mũi để đỡ khung mũi, giữ 1 tuần; rút bấc mũi sau 2 ngày",
+        "Xương chính gẫy hở: xếp lại xương gẫy về vị trí cũ, độn gạc giữ phía trong mũi, khâu phục hồi các bình diện rách (niêm mạc, cơ, da), đặt bột khung hoặc nhựa nhanh cứng",
+        "Theo dõi: kháng sinh toàn thân, nhỏ mũi Argyrol 3%; gẫy hở, bẩn cần tiêm SAT; làm thuốc mũi hút dịch, khí dung, không để dính"
+      ]
+    },
+    {
+      "no": 41,
+      "title": "Phẫu thuật chấn thương khối mũi sàng",
+      "page": 127,
+      "indications": [
+        "Chấn thương khối mũi sàng có di lệch, tình trạng toàn thân ổn định, chấn thương sọ não đã được loại trừ"
+      ],
+      "contraindications": [
+        "Có tình trạng cấp cứu khác cần giải quyết như chấn thương sọ não, chấn thương ngực, bụng"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ phẫu thuật mũi xoang, nẹp vít hoặc chỉ thép; xét nghiệm cơ bản để gây mê; phim CT vùng chấn thương và vùng lân cận",
+        "Gây mê toàn thân với ống nội khí quản",
+        "Rạch da và nắn chỉnh xương gẫy tùy loại tổn thương: vỡ đơn giản di lệch ít có thể nắn chỉnh bằng móc, bay đưa mảnh xương trung gian về vị trí bình thường rồi cố định bằng nẹp vít hoặc chỉ thép",
+        "Vỡ phức tạp, khối mũi sàng rời nhiều mảnh lan đến hố lệ, đôi khi chảy dịch não tủy vào hốc mũi: bắt buộc dùng kỹ thuật kết xương để tạo hình lại sống mũi, thành trong ổ mắt; mất xương lớn thì dùng mảnh ghép xương tái tạo",
+        "Theo dõi và xử trí: cầm máu, kháng sinh chống nhiễm trùng, chống phù nề; rò dịch não tủy dùng kháng sinh (thường cephalosporin thế hệ II), chống phù não; theo dõi chức năng vận động của mắt, thị lực"
+      ]
+    },
+    {
+      "no": 43,
+      "title": "Phẫu thuật mở cạnh cổ",
+      "page": 132,
+      "indications": [
+        "Áp xe vùng quanh thực quản do dị vật đường ăn đâm thủng thực quản ra ngoài: mở để dẫn lưu mủ",
+        "Viêm tấy tổ chức liên kết vùng cổ",
+        "Chấn thương gây thủng thực quản",
+        "Dị vật thực quản cổ to quá, không lấy được bằng đường tự nhiên",
+        "Mở cạnh cổ để cắt bỏ túi thừa thực quản"
+      ],
+      "contraindications": [
+        "Quy trình gốc không có mục chống chỉ định"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ mổ (dao, bóc tách lòng máng, kéo, kìm Kocher, Halsted, banh Farabeuf, kìm cặp kim, thông Nelaton, ống hút); hồi sức chu đáo vì người bệnh mệt do không ăn uống được, nhiễm khuẩn, nhiễm độc; có khó thở phải mở khí quản trước; xét nghiệm cơ bản, phim cổ nghiêng",
+        "Vô cảm: gây mê toàn thân hoặc gây tê tại chỗ; người bệnh nằm ngửa, gối dưới vai, nghiêng đầu sang bên đối diện; có thể đặt sonde thực quản để dễ nhận biết",
+        "Thì 1 rạch da dài 10 cm dọc bờ trước cơ ức-đòn-chũm từ bờ trên sụn giáp đến trên khớp ức đòn 1 cm, rạch cân cổ nông, giải phóng bờ trước cơ và kéo ra ngoài",
+        "Thì 2 cắt lớp cân cổ giữa, bóc tách các cơ dưới móng; tách cơ vai móng, bóc tách mở vỏ bọc ổ áp xe cho mủ trào ra; đến cân cổ sâu, kéo bó mạch thần kinh cảnh ra ngoài",
+        "Thì 3 buộc và cắt tĩnh mạch giáp trạng giữa, động mạch giáp trạng dưới (thắt xa tuyến giáp tránh thần kinh quặt ngược), sờ thấy đốt sống cổ, khí quản và thực quản",
+        "Thì 4 rạch thực quản (chỉ khi dị vật to không lấy được bằng đường tự nhiên) xa dây thần kinh hồi quy, dùng kìm Rose lấy dị vật",
+        "Thì 5 xử trí vết mổ: thực quản tổn thương gọn không nhiễm khuẩn thì khâu ngay từng bình diện; nhiễm khuẩn nát nhiều mủ thì để khâu thì 2, đặt hút rửa liên tục, bấc kháng sinh dẫn lưu, sonde thực quản nuôi ăn",
+        "Theo dõi: 24 giờ đầu truyền dịch, ngày thứ 2 ăn sữa qua sonde thực quản; hốc mổ có mủ thay băng ngày 1-2 lần rửa oxy già hoặc hút rửa liên tục"
+      ]
+    },
+    {
+      "no": 44,
+      "title": "Phẫu thuật mở khí quản",
+      "page": 135,
+      "indications": [
+        "Bít tắc đường hô hấp trên do u, viêm, dị vật, chấn thương vùng cổ và thanh quản: dị vật thanh quản, khí quản, hạ họng; u hạ họng, thanh quản, u tuyến giáp chèn ép lòng khí quản; viêm thanh quản bạch hầu, viêm thanh thiệt, viêm toàn bộ thanh quản phù nề, dị ứng; chấn thương cổ và thanh quản",
+        "Liệt cơ mở thanh quản, uốn ván gây co thắt bất thường; bại liệt thể hành não",
+        "Mở khí quản phòng ngừa trước những phẫu thuật lớn vùng cổ mặt",
+        "Hồi sức thở máy lâu dài",
+        "Sẹo hẹp thanh khí quản; tổn thương từ bên ngoài chèn vào đường thở gây xẹp thanh khí quản"
+      ],
+      "contraindications": [
+        "Quy trình gốc không có mục chống chỉ định"
+      ],
+      "steps": [
+        "Chuẩn bị dao mổ, kéo, kìm Kocher, Halstead, banh Farabeuf, banh ba chạc Laborde, bóc tách lòng máng, kẹp phẫu tích, ống hút, máy hút, canuyn khí quản; có 3 loại mở khí quản: cao, trung bình, thấp; trường hợp tối cấp có thể dùng kim to (trocar) chọc qua màng giáp nhẫn cho thở tạm",
+        "Vô cảm: tiêm thuốc tê dưới da và tổ chức từ sụn nhẫn tới hõm ức, hoặc gây mê nếu đặt được ống nội khí quản trước; người bệnh nằm ngửa, độn gối dưới vai, đầu ngửa hết sức (khó thở nặng để nằm bình thường, rạch được khí quản mới cho đầu ngửa)",
+        "Thì 1 rạch da: tay trái giữ sụn giáp, rạch từ bờ dưới sụn nhẫn khoảng 3 cm, cắt da và lớp mỡ dưới da, bộc lộ cân nông",
+        "Thì 2 tách cơ: rạch cân nông theo đường trắng giữa, tách 2 nhóm cơ dưới móng sang hai bên, banh Farabeuf kéo ra",
+        "Thì 3 bộc lộ khí quản: gỡ tổ chức trước khí quản, kéo eo tuyến giáp xuống hoặc lên; eo to thì kẹp hai bên rồi cắt, khâu buộc sau",
+        "Thì 4 chỉ rạch khí quản khi thấy vòng sụn: tiêm nhanh 1 ml xylocain 1% vào khí quản (hút ra có khí là đúng), dao nhỏ lưỡi quay lên chọc thủng khí quản rồi hất lên theo đường giữa khoảng 2 vòng sụn",
+        "Thì 5 đặt canuyn: luồn ống thông vào khí quản, rút nòng, lắp ống thông; khó thì dùng banh ba chạc Laborde banh lỗ mở",
+        "Thì 6 khâu da trên và dưới vài mũi; thì 7 buộc 2 dây quai cố định ra sau cổ, đặt yếm",
+        "Theo dõi: dùng máy hút và ống cao su nhỏ hút đờm dãi; ngày 2-3 lần lấy ống thông trong ra rửa sạch, sát khuẩn; bệnh khỏi thở được đường trên thì rút ống; chuẩn bị sẵn bộ ống thông ở đầu giường"
+      ]
+    },
+    {
+      "no": 45,
+      "title": "Phẫu thuật nội soi cầm máu mũi",
+      "page": 138,
+      "indications": [
+        "Chảy máu mũi trước và chảy máu mũi sau"
+      ],
+      "contraindications": [
+        "Không có chống chỉ định tuyệt đối"
+      ],
+      "steps": [
+        "Chuẩn bị bộ nội soi có màn hình, bộ đông điện lưỡng cực (tốt nhất loại không dính) và ống hút có chức năng đông điện, kẹp khuỷu, kẹp Blakesley, bấc, thuốc co mạch (ephedrin 1‰, oxymetazolin 0,5‰ hoặc 1‰), thuốc tê tại chỗ (lidocain 6% hoặc 10%); bồi phụ máu, nước, điện giải trước; tìm nguyên nhân chảy máu; xét nghiệm chức năng tim, gan, thận, phổi, công thức máu, đông máu",
+        "Tư thế nằm ngửa đầu cao 15-20° so với ngực, phẫu thuật viên đứng bên phải; vô cảm gây tê tại chỗ hoặc gây mê toàn thân",
+        "Thì 1 rút bấc trong mũi nếu có; thì 2 đặt hoặc xịt thuốc tê tại chỗ và thuốc co mạch",
+        "Thì 3 dùng ống nội soi 0° kiểm tra toàn bộ hốc mũi bên chảy máu và bên không chảy máu, đánh giá niêm mạc cuốn, vách ngăn, khe - sàn mũi, vòm; tìm điểm chảy máu hoặc nghi ngờ chảy máu",
+        "Đốt điểm chảy máu bằng đông điện lưỡng cực hoặc ống hút đông điện có hút",
+        "Thì 4 kiểm tra lại hốc mũi; đặt gelaspon hoặc merocel chống dính nếu niêm mạc tổn thương nhiều và đối xứng",
+        "Theo dõi: bơm rửa hoặc nhỏ nước muối sinh lý nhiều lần vào hốc mũi; rút merocel sau 3-6 ngày; tìm và điều trị nguyên nhân (cao huyết áp, chấn thương) để phòng chảy máu tái phát"
+      ]
+    },
+    {
+      "no": 46,
+      "title": "Phẫu thuật chấn thương xoang trán",
+      "page": 141,
+      "indications": [
+        "Vỡ xoang trán hở",
+        "Vỡ nát hoặc lún thành trước xoang trán",
+        "Vỡ lún thành sau của xoang trán",
+        "Vỡ xoang trán có chảy nước não tủy"
+      ],
+      "contraindications": [
+        "Vỡ xoang trán kèm rách màng não, tổn thương nhu mô não hoặc nghi ngờ có tụ máu trong sọ không nằm trong chỉ định phẫu thuật này"
+      ],
+      "steps": [
+        "Chuẩn bị dụng cụ phẫu thuật xoang trán đường ngoài, khoan điện, chỉ thép không gỉ, nẹp vít kết hợp xương, kháng sinh liều cao ngấm qua màng não; cạo lông mày hoặc tóc; phim sọ nghiêng, Blondeau, Hirtz, tốt nhất CT lát đứng ngang và ngang qua xoang trán; xét nghiệm dịch mũi nếu nghi chảy dịch não tủy",
+        "Vô cảm: gây mê toàn thân",
+        "Đường rạch phần mềm: chấn thương hở dùng đường qua vết thương có thể mở rộng; chấn thương kín dùng đường rạch kinh điển (từ rễ mũi đến giữa cung mày) hoặc đường Unterberger liên thái dương",
+        "Lóc màng xương bộc lộ khớp mũi trán và mặt trước xoang; khoan xương tùy kiểu vỡ",
+        "Gẫy lún thành trước: lấy mảnh xương ngâm nước muối sinh lý, có thể khoan rộng cửa vào xoang, rửa sạch lòng xoang, hút mảnh vụn xương và máu tụ, đặt ống dẫn lưu mũi trán, đặt lại mảnh xương và kết hợp bằng chỉ thép hoặc nẹp vít",
+        "Vỡ vụn thành trước không kết hợp xương được: mở vào xoang trán, rửa sạch và lấy hết niêm mạc xoang, bít lấp ống mũi trán bằng xương xốp, có thể lấp thêm cân cơ hoặc mỡ (phương pháp loại trừ xoang, nên hạn chế)",
+        "Vỡ thành sau có rách màng não chảy dịch não tủy: khâu màng não hoặc lấy hết màng não trong xoang, ngách mũi trán rồi bít lấp bằng cân cơ và mỡ tự thân; khâu màng xương, cân cơ và da (đường thẩm mỹ)",
+        "Theo dõi chảy máu mũi hoặc dịch não tủy, triệu chứng màng não; theo dõi và rửa ống thông mũi trán, rút ống sau khoảng 2-3 tháng"
+      ]
+    },
+    {
+      "no": 47,
+      "title": "Phẫu thuật chấn thương xoang sàng - hàm",
+      "page": 144,
+      "indications": [
+        "Các chấn thương xoang hở",
+        "Các chấn thương xoang ảnh hưởng đến chức năng",
+        "Các chấn thương ảnh hưởng đến thẩm mỹ"
+      ],
+      "contraindications": [
+        "Chỉ có tính chất tạm thời: đang ở trong tình trạng nặng do chấn thương sọ não, chấn thương thanh khí quản kèm theo, cần giải quyết cấp cứu trước",
+        "Đang còn phù nề nhiều, cần điều trị nội khoa trước",
+        "Chấn thương xoang kín ảnh hưởng chức năng và thẩm mỹ có thể điều trị nội khoa; phối hợp chuyên khoa răng hàm mặt và mắt nếu cần"
+      ],
+      "steps": [
+        "Chuẩn bị bộ nẹp vít các cỡ, bộ phẫu thuật xoang, khoan và mũi khoan lỗ, chỉ thép, móc nâng xương gò má; hồi sức nếu mất máu, choáng; khám mắt, khớp cắn, khám thần kinh loại trừ máu tụ trong sọ; X-quang Blondeau - Hirtz - sọ nghiêng, nếu có điều kiện chụp CT",
+        "Đường vào xoang hàm: rạch niêm mạc rãnh lợi môi (tổn thương hai xoang thì rạch liên rãnh lợi môi); đường cạnh mũi, góc trong ổ mắt nếu kết hợp tổn thương sàng, ổ mắt; hoặc qua vết thương hở",
+        "Cố định khớp cắn nếu có di lệch; kiểm tra lòng xoang, các thành xoang, hút máu tụ, chỉ lấy phần niêm mạc bị bong, hoại tử",
+        "Nắn lại các thành xoang bị vỡ, di lệch; kiểm tra sàn ổ mắt, xử trí sa sàn ổ mắt nếu vỡ và tổ chức mỡ ổ mắt tụt xuống; cố định trần xoang và các thành khác (cung gò má) bằng chỉ thép, nẹp vít, bấc",
+        "Xử trí vết thương hở: cắt lọc, rửa và khâu kín tổ chức phần mềm vùng mặt",
+        "Dẫn lưu qua khe giữa dưới nội soi nếu tổn thương ít; xoang sàng lấy bỏ các vách bị vỡ để dẫn lưu vào khe giữa; xoang hàm tổn thương nhiều dẫn lưu qua khe dưới",
+        "Theo dõi trong mổ: chảy máu (chú ý động mạch hàm trong, đông điện hoặc buộc chỉ), rách màng não (đánh giá mức độ để khâu hoặc bít lấp), vỡ thành ổ mắt"
+      ]
+    },
+    {
+      "no": 51,
+      "title": "Phẫu thuật nội soi thắt động mạch bướm khẩu cái",
+      "page": 154,
+      "indications": [
+        "Chảy máu nặng, tái phát ở vùng mũi phía sau",
+        "Giảm cung cấp máu vào khối u vùng cửa mũi sau trước khi tiến hành phẫu thuật"
+      ],
+      "contraindications": [
+        "Các bệnh về máu",
+        "Trẻ em chưa mọc răng vĩnh viễn"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ phẫu thuật nội soi mũi xoang (dao lưỡi liềm, que thăm dò cong, kéo cong, bay hút bóc tách, ống hút đông điện, optic 0° và 30°, clip), thuốc tê lidocain + adrenalin 1/10.000, thuốc co mạch oxymetazolin 1%; xét nghiệm thường quy, nội soi tai mũi họng, CT mũi xoang 2 tư thế coronal và axial",
+        "Vô cảm: gây tê tại chỗ hoặc gây mê toàn thân; người bệnh nằm ngửa, kê gối tròn dưới đầu; đặt bấc tẩm thuốc co mạch vào khe giữa và khe dưới",
+        "Xác định lỗ bướm khẩu cái ở phía sau và trên đuôi cuốn dưới, cách cửa mũi sau về phía trên ngoài khoảng 11-12 mm; thăm dò bằng que thăm dò đầu tù",
+        "Tiêm tê dưới niêm mạc tại vị trí động mạch bướm khẩu cái; phong bế thần kinh bướm khẩu cái hai bên (tiêm vào lỗ khẩu cái lớn 2 ml xylocain 1%)",
+        "Dùng dao lưỡi liềm rạch niêm mạc theo hướng nằm ngang, cách bờ lỗ bướm khẩu cái 5-10 mm; dùng bay hút (Suction Frier) bóc tách vạt niêm mạc sát xương, mở rộng vạt lên trên, bộc lộ lỗ bướm khẩu cái (lỗ nhỏ có thể mở rộng ra sau và xuống dưới bằng thìa nạo)",
+        "Dùng clip kẹp động mạch bướm khẩu cái; phủ lại vạt niêm mạc, chèn gelaspon và merocel",
+        "Sau mổ: rút merocel sau 24 giờ; kháng sinh, chống viêm, giảm đau; rửa mũi bằng nước muối sinh lý"
+      ]
+    },
+    {
+      "no": 52,
+      "title": "Phẫu thuật nội soi giảm áp ổ mắt",
+      "page": 157,
+      "indications": [
+        "Tăng áp ổ mắt do tụ máu, phù nề sau chấn thương, do viêm",
+        "Lồi mắt do bệnh lý tuyến giáp"
+      ],
+      "contraindications": [
+        "Quy trình gốc không có mục chống chỉ định"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ phẫu thuật nội soi mũi xoang, optic 0° và 45°, mũi khoan kim cương dài và thiết bị bơm nước giảm nhiệt vùng xương bị mài, thuốc tê lidocain + adrenalin 1/10.000, thuốc co mạch; xét nghiệm thường quy, nội soi tai mũi họng, CT mũi xoang coronal và axial; người thực hiện từ thạc sĩ, chuyên khoa II trở lên được đào tạo sâu",
+        "Vô cảm: gây tê tại chỗ hoặc gây mê toàn thân; người bệnh nằm ngửa, kê gối tròn dưới đầu; đặt bấc mũi tẩm thuốc co mạch",
+        "Cắt mỏm móc bằng kìm cắt ngược hoặc dao lá lúa; mở rộng lỗ thông xoang hàm bằng kìm cắt ngược hoặc dao hút - cắt (hummer)",
+        "Mở bóng sàng bằng kẹp Blakesley hoặc thìa nạo, mở các tế bào sàng trước và sàng sau để làm sạch, dẫn lưu, bộc lộ xương giấy; rạch xương giấy bằng bay",
+        "Dùng kìm đột gặm dần xương giấy xuống dưới, lên trên và ra sau, ngừng khi tiếp cận vùng xương cứng để tránh tổn thương ống lệ; người phụ ấn vào mi mắt để thấy phần bao ổ mắt được bộc lộ; không lấy phần xương nối giữa thành trong và thành dưới ổ mắt (gây song thị)",
+        "Rạch cốt mạc sau khi toàn bộ ổ mắt được giảm áp: rạch ngang từ phía sau trên, rồi các đường song song theo chiều đứng tạo hình mắt lưới, tránh rạch sâu làm tổn thương cơ thẳng trong; người phụ ấn nhãn cầu để mỡ ổ mắt ra hốc mũi",
+        "Giảm áp toàn bộ: dùng khoan kim cương lấy tổ chức xương ở đỉnh ổ mắt, thường xuyên bơm nước tránh hiệu ứng nhiệt làm tổn thương thần kinh thị giác",
+        "Sau mổ: kháng sinh, chống viêm, giảm đau, cầm máu; nhỏ mũi bằng nước muối sinh lý"
+      ]
+    },
+    {
+      "no": 53,
+      "title": "Phẫu thuật nội soi giảm áp thần kinh thị giác",
+      "page": 159,
+      "indications": [
+        "Các trường hợp giảm hoặc mất thị lực sau chấn thương do chèn ép thần kinh thị giác"
+      ],
+      "contraindications": [
+        "Quy trình gốc không có mục chống chỉ định"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ phẫu thuật nội soi mũi xoang, optic 0° và 45°, mũi khoan kim cương dài và thiết bị bơm nước giảm nhiệt, thuốc tê lidocain + adrenalin 1/10.000, thuốc co mạch; xét nghiệm cấp cứu, CT mũi xoang coronal và axial; người thực hiện từ thạc sĩ, chuyên khoa II trở lên được đào tạo sâu",
+        "Vô cảm: gây mê toàn thân; người bệnh nằm ngửa, kê gối tròn dưới đầu; đặt bấc mũi tẩm thuốc co mạch",
+        "Thực hiện các bước của phẫu thuật nội soi giảm áp ổ mắt, rồi giảm áp ổ mắt toàn bộ: dùng khoan kim cương lấy tổ chức xương ở đỉnh ổ mắt, thường xuyên bơm nước tránh hiệu ứng nhiệt làm tổn thương thần kinh thị giác",
+        "Lấy bỏ thành trong ống thần kinh thị giác để bộc lộ thần kinh thị giác từ đỉnh ổ mắt đến phần giao thoa thị giác",
+        "Rạch bao màng cứng để giảm áp thần kinh thị giác từ đỉnh ổ mắt đến phần giao thoa thị giác",
+        "Sau mổ: kháng sinh, chống viêm, giảm đau, cầm máu; nhỏ mũi bằng nước muối sinh lý"
+      ]
+    },
+    {
+      "no": 54,
+      "title": "Phương pháp Proetz",
+      "page": 162,
+      "indications": [
+        "Hút rửa và đưa thuốc vào xoang sau (xoang sàng, xoang bướm) khi lỗ thông xoang bít tắc không hoàn toàn"
+      ],
+      "contraindications": [
+        "Khi viêm xoang có biến chứng (đau đầu, nhìn mờ, sưng tấy quanh ổ mắt)"
+      ],
+      "steps": [
+        "Chuẩn bị kẹp khuỷu, 2 bơm tiêm (5 ml lấy thuốc, 10 ml lấy nước muối sinh lý), máy hút, ampu, thuốc co mạch (oxymetazolin hoặc naphazolin); giải thích để người bệnh an tâm và hợp tác",
+        "Đặt thuốc co mạch vào hai hốc mũi để làm thông mũi; người bệnh nằm đầu ngửa tối đa",
+        "Dùng máy hút đầu ống hút có lắp ampu vừa khít lỗ mũi, bịt chặt hốc mũi một bên, bảo người bệnh kêu kê kê để buồm hàm đậy kín đường xuống họng; bơm nước muối đẳng trương và hút mũi để lấy dung dịch rửa và dịch xuất tiết",
+        "Bơm khoảng 1 ml thuốc vào, làm như trên; kết thúc người bệnh nằm tư thế trên vài phút để giữ thuốc rồi mới đứng dậy; làm vài lần để rửa và dẫn lưu xoang"
+      ]
+    },
+    {
+      "no": 55,
+      "title": "Bẻ cuốn mũi",
+      "page": 164,
+      "indications": [
+        "Cuốn mũi bị vẩu (người bệnh ngạt nhiều nhưng niêm mạc cuốn còn co hồi với thuốc co mạch)"
+      ],
+      "contraindications": [
+        "Dị hình vách ngăn làm hốc mũi quá hẹp không có đường đưa dụng cụ vào",
+        "Đang viêm mũi xoang cấp"
+      ],
+      "steps": [
+        "Chuẩn bị kéo cong to bản đầu tù hoặc đầu tày, banh mũi, đèn Clar, que bông, bấc, thuốc tê niêm mạc (xylocain 6-10%) có thể pha adrenalin 1:20.000; người bệnh ngồi hoặc tốt hơn là nằm (có tiền mê)",
+        "Vô cảm: có thể tiền mê; gây tê tại chỗ xylocain 6-10% khắp bề mặt cuốn dưới, ngách dưới (đặt bấc 15 phút)",
+        "Dùng kéo cong dày đưa đầu kéo vào sát thành sau họng, bờ cong của kéo ôm lấy lưng cuốn và bờ tự do của cuốn, kéo lùi ra trước khoảng 1-2 cm; người bệnh ngồi thì ôm đầu tì vào ngực thầy thuốc, nằm thì phải cố định đầu",
+        "Bẻ từ từ, từ đuôi cuốn đến đầu cuốn (nghe như tiếng bánh đa vỡ là được)",
+        "Theo dõi chảy máu, sốc do thuốc, do đau, nhiễm khuẩn; chảy máu tùy mức độ nhét bấc và dùng thuốc cầm máu"
+      ]
+    },
+    {
+      "no": 56,
+      "title": "Đốt cuốn mũi bằng đông điện",
+      "page": 166,
+      "indications": [
+        "Cuốn mũi dưới bị quá phát thường xuyên",
+        "Không đáp ứng với điều trị nội khoa",
+        "Thuốc co mạch không còn tác dụng làm co cuốn mũi"
+      ],
+      "contraindications": [
+        "Cuốn mũi quá phát vẫn còn đáp ứng tốt với thuốc co mạch",
+        "Dị hình vách ngăn chạm đến cuốn",
+        "Đang viêm cấp (xung huyết, xuất tiết hay đang bội nhiễm)"
+      ],
+      "steps": [
+        "Chuẩn bị đông điện, banh mũi, đèn Clar, que bông, bấc, thuốc tê niêm mạc xylocain 6-10% (có thể pha adrenalin 0,1%); thăm khám kỹ tìm nguyên nhân, đặt thuốc co mạch đánh giá sự co hồi của niêm mạc",
+        "Vô cảm: gây tê toàn bộ cuốn dưới bằng xylocain 6-10%, bôi nhiều lần khắp bề mặt cuốn, khe giữa và dưới hoặc đặt bấc tẩm thuốc tê",
+        "Tay trái cầm banh mũi banh rộng cánh mũi; tay phải cầm đông điện nguội đưa dọc theo cuốn dưới đến tận thành sau họng rồi kéo ngược ra khoảng 2 cm (đuôi cuốn)",
+        "Cạnh sắc của đông điện thẳng góc với niêm mạc, bấm nút cho đông điện đỏ và kéo lùi ra từ từ đến tận đầu cuốn dưới, không chạm vách ngăn; có thể đốt nhiều đường song song (lưng cuốn, bờ tự do); hốc mũi hẹp thì đốt mặt bằng và chỉ đốt 1 lần; có thể đốt một hoặc hai bên",
+        "Theo dõi: khám lại sau 24 giờ; nhỏ thuốc co mạch 4 giờ/lần trong 6 ngày để tránh dính; rửa mũi hằng ngày bằng nước muối sinh lý; theo dõi kết quả trong 6 tháng"
+      ]
+    },
+    {
+      "no": 57,
+      "title": "Phẫu thuật cuốn mũi dưới bằng sóng cao tần (Coblator)",
+      "page": 168,
+      "indications": [
+        "Cuốn mũi dưới bị quá phát thường xuyên",
+        "Không đáp ứng với điều trị nội khoa",
+        "Thuốc co mạch không còn tác dụng làm co cuốn mũi"
+      ],
+      "contraindications": [
+        "Các bệnh về máu: rối loạn đông, chảy máu",
+        "Các bệnh về tim mạch và nội khoa khác chưa kiểm soát được",
+        "Thiếu máu",
+        "Nhiễm trùng cấp tính"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ và thiết bị máy Coblator II, bộ dụng cụ phẫu thuật nội soi mũi xoang, bấc tẩm thuốc co mạch (ephedrin 1‰, oxymetazolin 0,5‰ hoặc 1‰), lidocain 6% hoặc 10%; nội soi mũi xoang, CT mũi xoang tư thế coronal; bồi phụ máu, nước, điện giải; xét nghiệm chức năng tim, gan, thận, phổi, đông máu, điện tâm đồ",
+        "Tư thế nằm ngửa đầu cao 15-20° so với ngực; máy Coblator đặt bên trái người bệnh, phẫu thuật viên đứng bên phải; vô cảm gây tê tại chỗ hoặc gây mê toàn thân",
+        "Thì 1 đặt hoặc xịt thuốc gây tê tại chỗ và thuốc co mạch",
+        "Thì 2 dùng optic 0° kiểm tra toàn bộ hốc mũi và cuốn dưới 2 bên, đánh giá niêm mạc hốc mũi, cuốn mũi, khe mũi, vách ngăn, vòm",
+        "Đốt điện cao tần cuốn mũi dưới dưới niêm mạc bằng đầu dò chuyên dụng của máy Coblator II: đầu điện cực tạo 2 đường vào ở đầu cuốn dưới (trên và dưới), mỗi vạch khắc đốt khoảng 10 giây (thường có 6 vạch), dừng lại bôi chất dẫn điện; lặp lại ở mũi bên cạnh",
+        "Kiểm tra lại hốc mũi 2 bên; đặt merocel (bấc) chống dính và cầm máu",
+        "Sau mổ: thay băng mũi ngoài ngày 2 lần; bơm rửa hoặc nhỏ nước muối sinh lý nhiều lần mỗi ngày; rút merocel ngày thứ 3-6; tái khám mỗi tuần trong tháng đầu và 3 tháng sau mổ; tuần đầu tránh xì mũi mạnh"
+      ]
+    },
+    {
+      "no": 58,
+      "title": "Sinh thiết hốc mũi",
+      "page": 171,
+      "indications": [
+        "Các tổn thương bệnh lý của hốc mũi hoặc sàng hàm lan ra hốc mũi cần xác định mô bệnh học"
+      ],
+      "contraindications": [
+        "Các phình mạch",
+        "Sa màng não",
+        "U máu, u xơ mạch (chống chỉ định tương đối)"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ khám tai mũi họng, kẹp sinh thiết, bấc, gelaspon, xylocain 3% hoặc 6% (bơm xịt và đặt bấc); xét nghiệm máu chảy, máu đông; chụp Blondeau, Hirtz nếu cần",
+        "Tư thế người bệnh ngồi hoặc nằm; thầy thuốc ngồi đối diện hoặc đứng bên phải khi người bệnh nằm",
+        "Gây tê bằng xylocain 3% hoặc 6% bằng bơm xịt và đặt bấc xylocain",
+        "Dùng kẹp bấm một mảnh tổ chức nghi ngờ, tốt nhất ở vùng rìa tổn thương, không bấm vào tổ chức hoại tử; bỏ tổ chức vừa bấm vào dung dịch cố định",
+        "Đặt gelaspon hoặc bấc cầm máu và rút sau 24 giờ"
+      ]
+    },
+    {
+      "no": 59,
+      "title": "Chọc rửa xoang hàm",
+      "page": 173,
+      "indications": [
+        "Viêm xoang ứ mủ mạn tính hoặc bán cấp, đặc biệt viêm xoang do răng",
+        "Chọc thăm dò để chẩn đoán"
+      ],
+      "contraindications": [
+        "Chỉ có tính chất tạm thời: viêm xoang cấp",
+        "Viêm xoang polyp quá to làm tắc toàn bộ khe giữa",
+        "Dị dạng xoang",
+        "Người bệnh có bệnh về máu",
+        "Người có thai hoặc đang hành kinh"
+      ],
+      "steps": [
+        "Chuẩn bị đèn Clar, soi mũi, 2 trôca chọc xoang đầu thẳng hoặc đầu cong, dây cao su nối liền với kim, bơm tiêm 50 ml, que bông gây tê, khay quả đậu, khăn nilon, xylocain 6-10%; thử máu chảy, máu đông; chụp phim Blondeau; người bệnh ngồi ghế tựa, quàng khăn nilon",
+        "Vô cảm: đặt thuốc tê niêm mạc (xylocain 6%) vào ngách giữa và ngách dưới trong 5 phút (cách đầu cuốn dưới về phía sau 2 cm)",
+        "Chọc kim theo hướng vừa lên trên, vừa ra ngoài, vừa ra sau vào ngách mũi cách đầu cuốn dưới 0,5-1 cm, cách sàn mũi 1 cm gần chân cuốn mũi dưới; chọc qua vách mũi xoang đến khi có cảm giác rơi vào hốc rỗng",
+        "Rút nòng trong ra; hút thử thấy không khí hoặc mủ là đã vào xoang",
+        "Bơm rửa xoang bằng nước muối sinh lý; rửa sạch rồi bơm thuốc vào xoang; rút trôca và đặt bông ép trong 3 phút; có thể chọc lại sau 1-2 ngày",
+        "Để người bệnh ngồi nghỉ 10 phút trước khi về; theo dõi chảy máu, sốc"
+      ]
+    },
+    {
+      "no": 60,
+      "title": "Khoan xoang trán",
+      "page": 175,
+      "indications": [
+        "Viêm xoang trán mạn ứ mủ gây nhức đầu",
+        "Thăm dò và chẩn đoán"
+      ],
+      "contraindications": [
+        "Viêm cấp tính",
+        "Không có xoang trán"
+      ],
+      "steps": [
+        "Chuẩn bị khoan tay hoặc khoan điện, đinh Lemoyen, bơm tiêm 5 ml lắp vừa lòng đinh, xylocain hoặc lidocain 1-3% có và không có adrenalin; ngoài khám lâm sàng phải có phim Blondeau, sọ nghiêng",
+        "Vô cảm: người bệnh nằm ngửa trên bàn, gây tê tại chỗ vào khoảng giữa 2 lông mày, kim sâu đến cốt mạc",
+        "Tìm chỗ khoan: kẻ đường ngang nối 2 khuyết hố mắt và đường trung vị từ trán xuống mũi tạo 2 góc vuông hướng lên trán; điểm khoan nằm trên đường phân giác của góc vuông, cách gốc 1 cm",
+        "Chọc thủng da bằng dùi hoặc dao nhọn đến tận xương; khoan xương với chiều sâu mũi khoan khoảng 1 cm, mũi khoan luôn vuông góc với xương trán; lắp đinh nhỏ Lemoyen vào lỗ vừa khoan",
+        "Rửa xoang: bơm 2 ml xylocain và vài giọt adrenalin cho niêm mạc co lại, đợi 3-5 phút; người bệnh ngồi dậy cầm khay quả đậu hứng ở mũi; bơm rửa bằng nước muối sinh lý, bơm thuốc vào xoang, đặt lại nòng trôca và băng lại",
+        "Theo dõi: rửa mỗi ngày 1 lần trong 1 tuần; theo dõi biến chứng"
+      ]
+    },
+    {
+      "no": 61,
+      "title": "Cắt polyp mũi",
+      "page": 177,
+      "indications": [
+        "Polyp gây ngạt tắc mũi",
+        "Polyp gây rối loạn thông khí vòi nhĩ"
+      ],
+      "contraindications": [
+        "Cơ địa hen hay trạng thái hen (tạm thời, điều trị nội khoa trước phẫu thuật)",
+        "Nhiễm khuẩn mũi hoặc viêm xoang mủ (tạm thời, điều trị trước phẫu thuật)"
+      ],
+      "steps": [
+        "Chuẩn bị kìm Luc, kìm mỏ vịt, Lubet-Barbon, thòng lọng cắt polyp, banh mũi (Puplan, Killian), dao cắt hút (micro debrider); giải thích kỹ thuật cho người bệnh",
+        "Cắt bằng thòng lọng (polyp khối riêng biệt có cuống ở phần trước hốc mũi, khe giữa tách được thòng lọng vào): banh mũi bằng banh Killian, thăm dò bằng que thăm dò, đặt thòng lọng vào giữa polyp và vách mũi xoang, đưa dần đến sát chân polyp ở phía trên trước hốc mũi, thắt dần để chẹn cuống polyp",
+        "Cắt bằng kìm Luc (polyp trải rộng trong lòng khe giữa, polyp do thoái hóa cuốn): cắt bằng kìm Luc bẹt các cỡ, tách riêng các cuống polyp lấy lần lượt từ trước ra sau, kiểm tra hốc mũi lấy mảnh vụn niêm mạc (bảo vệ cuốn giữa), đặt bấc mũi hai bên",
+        "Cắt bằng dao cắt hút (micro-debrider, mọi loại polyp mũi): dùng mũi cắt thẳng hoặc khuỷu 30° cắt hút khối polyp từ trước ra sau, lấy hết chân; đặt bấc mũi hoặc merocel",
+        "Theo dõi: chảy máu thì kiểm tra vùng chảy máu và nhét bấc; kháng sinh toàn thân, chống viêm; rút bấc hoặc merocel ngày thứ 2 sau mổ"
+      ]
+    },
+    {
+      "no": 62,
+      "title": "Phẫu thuật mở xoang hàm",
+      "page": 179,
+      "indications": [
+        "Viêm xoang hàm mạn đã điều trị nội khoa (cả thủ thuật rửa xoang) không kết quả",
+        "Viêm xoang hàm mạn thoái hóa niêm mạc thành polyp làm tắc lỗ dẫn lưu mũi xoang tự nhiên, polyp trong xoang to",
+        "Viêm xoang và viêm phế quản, viêm xoang do răng có dò",
+        "U lành và ác trong xoang hàm"
+      ],
+      "contraindications": [
+        "Trẻ nhỏ (chưa thay răng sữa)",
+        "U ác đã xâm lấn ra ngoài thành xoang"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ phẫu thuật mổ xoang, máy hút; người bệnh không nhiễm khuẩn cấp, không bệnh tim mạch, thần kinh, phụ nữ không trong thời kỳ thai nghén, kinh nguyệt; xét nghiệm cơ bản, phim Blondeau; thuốc trước mổ cầm máu, giảm đau",
+        "Thì 1 gây tê (vùng hố chân bướm hàm, lỗ thần kinh dưới ổ mắt; tại chỗ niêm mạc tiền đình lợi môi) hoặc gây mê trẻ em, người già, yếu",
+        "Thì 2 bộc lộ mặt xoang: rạch niêm mạc tiền đình lợi môi từ răng 1-2 đến 5-6 cách lợi chân răng 1-1,5 cm, bóc tách bộc lộ mặt trước xoang (không làm tổn thương thần kinh dưới ổ mắt)",
+        "Thì 3 mở xoang: dùng đục hoặc khoan mở vào mặt trước xoang cách 1-1,5 cm, trong tiếp giáp vách ngăn, dưới gần đáy xoang; có thể khoan cắt mở nắp rồi khâu cốt mạc đậy lại",
+        "Thì 4 lấy bệnh tích: quan sát đánh giá, lấy bệnh phẩm (mủ, niêm mạc, u), lấy bỏ polyp, niêm mạc thoái hóa, u, nang",
+        "Thì 5 mở lỗ thông xoang mũi ở khe dưới: phá vách xương 1 x 2 cm, lấy bỏ niêm mạc lỗ thông",
+        "Thì 6 cầm máu, đóng xoang: nhét bấc thấm dầu kháng sinh xoang, mũi (2 bấc phải buộc nối), khâu niêm mạc lợi môi, kiểm tra chảy máu ở mũi, họng",
+        "Theo dõi chảy máu; tháo bấc sau 24-48 giờ; làm thuốc mũi, rửa xoang; thuốc sau mổ gồm kháng sinh, cầm máu, corticoid, vitamin; nằm viện 7-12 ngày"
+      ]
+    },
+    {
+      "no": 64,
+      "title": "Phẫu thuật nội soi mở xoang hàm",
+      "page": 184,
+      "indications": [
+        "Các bệnh lý của xoang hàm: viêm xoang hàm tái phát nhiều lần",
+        "Viêm xoang hàm do nấm, do răng",
+        "Dị vật xoang hàm",
+        "Polyp đơn độc mũi xoang (polyp Killian)",
+        "U nang, u lành tính xoang hàm"
+      ],
+      "contraindications": [
+        "Tuyệt đối: các bệnh lý nội khoa nặng, mất bù như suy thận, các bệnh lý về máu",
+        "Tương đối: viêm xoang cấp, viêm xoang có cốt tủy viêm"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ phẫu thuật nội soi mũi xoang, thuốc tê lidocain + adrenalin 1/10.000, thuốc co mạch; khám nội soi tai mũi họng, xét nghiệm công thức máu, đông máu cơ bản, chức năng gan, thận; CT mũi xoang coronal và axial nếu có điều kiện; khám trước mổ gây mê hồi sức",
+        "Vô cảm: gây tê tại chỗ hoặc gây mê toàn thân; người bệnh nằm ngửa, gối đầu, đầu cao hơn ngực 10-15°; phẫu thuật viên đứng bên phải",
+        "Đặt bấc mũi tẩm thuốc co mạch; tiêm tê dưới niêm mạc tại chân bám cuốn giữa, vùng mỏm móc, lưng cuốn dưới, lỗ thoát dây thần kinh khẩu cái trên",
+        "Cắt mỏm móc từ sau ra trước bằng kìm cắt ngược hoặc từ trước ra sau bằng dao lá lúa",
+        "Mở rộng lỗ thông xoang hàm bằng kìm cắt ngược hoặc dao hút - cắt (micro debrider, hummer); lấy sạch bệnh tích trong xoang hàm qua lỗ thông xoang",
+        "Sau mổ: rút merocel sau 24 hay 48 giờ; hút máu đọng, lấy vẩy hoặc giả mạc, làm thuốc mũi xoang hằng ngày; rửa mũi - xoang từ ngày thứ 3 sau mổ"
+      ]
+    },
+    {
+      "no": 65,
+      "title": "Phẫu thuật mở xoang trán",
+      "page": 187,
+      "indications": [
+        "Viêm xoang trán mạn đã điều trị nội khoa, khoan rửa xoang trán không kết quả",
+        "Viêm xoang trán mạn tắc ống dẫn lưu mũi xoang tự nhiên",
+        "Các u lành (polyp, u nang), u ác xoang trán"
+      ],
+      "contraindications": [
+        "Đang viêm cấp",
+        "Các bệnh về máu, tim mạch, thần kinh"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ phẫu thuật xoang trán, máy hút, thuốc giảm đau, tiền mê (nếu gây tê), cầm máu; cạo lông mày bên phẫu thuật; xét nghiệm cơ bản, phim Blondeau - sọ nghiêng",
+        "Vô cảm: gây tê vùng (hố chân bướm hàm, hõm thần kinh trên ổ mắt) và tại chỗ dọc đường rạch da, hoặc gây mê",
+        "Thì 1 bộc lộ mặt trước xoang: rạch da từ giữa gờ trên ổ mắt dọc theo đường lông mày cong xuống đến khóe trong ổ mắt, rạch tiếp cơ, cân, cốt mạc, bóc tách bộc lộ mặt trước xoang trán",
+        "Thì 2 vào xoang: dùng đục hoặc khoan thành trước một hốc đường kính 1-1,5 cm (tùy kích thước xoang) ngay trên gờ trong cung lông mày; dùng kìm gặm xương hoặc khoan mở rộng tùy bệnh tích",
+        "Thì 3 lấy bệnh tích: quan sát, đánh giá, lấy bệnh tích theo tổn thương; thận trọng không làm rạn, vỡ thành sau và thành dưới xoang",
+        "Thì 4 làm ống thông trán - mũi: tùy mức độ tắc ống thông tự nhiên, nếu không có thì tạo 1 ống thông đủ rộng; đặt ống dẫn lưu trán - mũi (thường 2 ống để tiện bơm rửa)",
+        "Thì 5 đóng xoang: nhét bấc thấm dầu - kháng sinh nếu cần, khâu vết mổ 2 lớp",
+        "Theo dõi: thay băng ngoài sau 24 giờ; rút bấc hốc phẫu thuật hoặc mũi sau 48 giờ; cắt chỉ ngày thứ 7; làm thuốc hằng ngày; bỏ ống dẫn lưu sau 3-6 tháng"
+      ]
+    },
+    {
+      "no": 66,
+      "title": "Phẫu thuật nội soi mở xoang trán",
+      "page": 190,
+      "indications": [
+        "Viêm xoang trán đơn thuần hoặc viêm đa xoang mạn tính có viêm xoang trán đã được điều trị nội khoa tối đa và hợp lý nhưng không có kết quả",
+        "Viêm xoang trán do nấm",
+        "U nhày xoang trán, u xương xoang trán, polyp xoang trán",
+        "Chấn thương xoang trán do áp lực"
+      ],
+      "contraindications": [
+        "Quy trình gốc không có mục chống chỉ định"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ phẫu thuật nội soi mũi xoang, thuốc tê, thuốc co mạch; khám nội soi tai, mũi, họng; CT mũi xoang 3 tư thế coronal, axial và sagital nếu có điều kiện; người thực hiện từ thạc sĩ, chuyên khoa II trở lên được đào tạo sâu",
+        "Vô cảm: gây tê tại chỗ hoặc gây mê toàn thân; đặt bấc mũi tẩm thuốc co mạch; tiêm tê dưới niêm mạc tại 3 điểm: chân bám cuốn giữa, vùng mỏm móc, vị trí động mạch bướm khẩu cái",
+        "Mở xoang trán loại I (ngách trán còn giữ nguyên, mỏm móc bám vào sàn sọ hoặc cuốn giữa làm hẹp ngách trán): cắt mỏm móc bằng kìm cắt ngược hoặc dao lá lúa, lấy phần trên mỏm móc để mở thông ngách trán nếu không có cấu trúc lân cận gây tắc (tế bào đê mũi, tế bào bóng trán, tế bào sàng trên ổ mắt)",
+        "Mở xoang trán loại II: mở rộng ngách trán bằng phẫu tích lấy các vách xương của tế bào đê mũi, tế bào bóng trán, tế bào sàng trên ổ mắt làm hẹp ngách trán",
+        "Mở xoang trán loại III: mở thật rộng ngách trán bao gồm lấy đi gai mũi trán hay mỏm trán",
+        "Đặt merocel hốc mổ; sau mổ rút merocel sau 24 hay 48 giờ, hút máu đọng, lấy vẩy hoặc giả mạc, làm thuốc mũi xoang hằng ngày"
+      ]
+    },
+    {
+      "no": 67,
+      "title": "Phẫu thuật chỉnh hình vách ngăn mũi",
+      "page": 193,
+      "indications": [
+        "Tất cả những dị hình vách ngăn gây cản trở thông khí của mũi, cản trở sự dẫn lưu của mũi xoang, vẹo gây kích thích nhức đầu, cản trở đường vào của phẫu thuật nội soi xoang",
+        "Dị hình gây viêm xoang"
+      ],
+      "contraindications": [
+        "Viêm mũi xoang cấp",
+        "Không nên phẫu thuật ở trẻ em dưới 16 tuổi (trừ trường hợp chấn thương)"
+      ],
+      "steps": [
+        "Chuẩn bị dao nhỏ và nhọn số 11 và 15, bóc tách nhỏ đầu tù và sắc, dao xén sụn Ballanger, kẹp Luc, kìm gặm sụn Jansen, đục xương, banh mũi, banh cửa mũi Palmer, chỉ catgut 5.0, nẹp mũi, máy hút, bộ nội soi, xylocain 1-2% pha adrenalin 0,1%; xét nghiệm cơ bản, vệ sinh hốc mũi, cắt lông cửa mũi; người bệnh nằm ngửa, thầy thuốc đứng bên phải",
+        "Vô cảm: tiền mê và gây mê hoặc gây tê cục bộ dưới niêm mạc, tiêm 4 điểm mỗi bên vách ngăn từ trong sâu ra dần phía cửa mũi, đầu kim tới dưới màng sụn bơm thuốc làm phồng trắng niêm mạc; có thể gây mê nội khí quản",
+        "Thì 1 rạch niêm mạc vách ngăn tới màng sụn theo đường hơi cong từ sống mũi đến sàn mũi, cách tiền đình mũi 1-1,5 cm",
+        "Thì 2 dùng bóc tách nhỏ và tù bóc tách niêm mạc, màng sụn ra khỏi sụn; rạch đứt sụn và tiếp tục bóc tách niêm mạc, màng sụn vách ngăn bên đối diện",
+        "Thì 3 dùng banh mũi kiểu Vacher banh hai mặt niêm mạc sang hai bên để sụn và xương vách ngăn nằm chính giữa",
+        "Thì 4 cắt bỏ phần sụn vách ngăn bị vẹo (sụn sử dụng lại được thì đặt lại, cố gắng bảo tồn tối đa); thì 5 cắt bỏ phần xương vẹo hoặc gai gờ vách ngăn; thì 6 đục bỏ phần chân của vách ngăn",
+        "Thì 7 đặt lại niêm mạc, khâu phục hồi; đặt merocel hoặc mảnh ép vách ngăn, nhét bấc tẩm dầu và kháng sinh vào hốc mũi hai bên",
+        "Theo dõi toàn trạng, mạch, nhiệt độ, huyết áp, chảy máu; kháng sinh, kháng viêm, giảm đau; rút bấc và phim nhựa sau 3 ngày"
+      ]
+    },
+    {
+      "no": 68,
+      "title": "Phẫu thuật thủng vách ngăn mũi",
+      "page": 196,
+      "indications": [
+        "Thủng vách ngăn mũi"
+      ],
+      "contraindications": [
+        "Tuyệt đối: các bệnh lý nội khoa nặng, mất bù như suy thận, các bệnh lý về máu",
+        "Tương đối: đang có viêm nhiễm vùng mũi xoang; người bệnh từ chối phẫu thuật"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ phẫu thuật phần mềm, thuốc tê lidocain + adrenalin 1/10.000; khám nội soi tai mũi họng, xét nghiệm công thức máu, đông máu cơ bản, chức năng gan, thận; CT mũi xoang coronal và axial nếu có điều kiện; khám trước mổ gây mê hồi sức",
+        "Vô cảm: gây mê toàn thân; người bệnh nằm ngửa có gối đầu, phẫu thuật viên đứng bên phải",
+        "Tiêm tê dưới da tiểu trụ mũi theo đường mổ tạo hình mũi đường ngoài (Medicain, Octocain 1%); rạch da hình chữ V qua tiểu trụ cách sàn mũi 2-3 mm, bóc vạt da lên trên bộc lộ sụn tiểu trụ và sụn cánh mũi",
+        "Bộc lộ phía trước sụn vách ngăn, bóc niêm mạc vách ngăn khỏi sụn thành 3 lớp qua lỗ thủng khoảng 1 cm về phía sau; bóc tách niêm mạc vách ngăn xuống sàn mũi đến bụng cuốn dưới",
+        "Rạch niêm mạc nơi tiếp giáp bụng cuốn dưới từ sau ra trước cho vạt niêm mạc 2 cuống đủ kéo lên bịt lỗ thủng (lỗ thủng to dùng thêm vạt 2 cuống ở phía trên vách ngăn); làm sạch, cắt phần xơ sẹo bờ lỗ thủng; khâu bờ lỗ thủng niêm mạc bằng chỉ chromic 4-0",
+        "Lấy mảnh cân cơ thái dương đủ lớn chèn giữa hai bên niêm mạc vách ngăn bịt lỗ thủng phần sụn, trùm qua lỗ thủng khoảng 0,5-1 cm; khâu xuyên niêm mạc hai bên qua sụn và mảnh cân cơ để cố định và tránh tụ máu",
+        "Khâu da tiểu trụ bằng chỉ prolene hoặc nilon 5-0 hoặc 6-0, khâu niêm mạc tiền đình bằng catgut 4-0 hoặc 5-0; cố định vách ngăn bằng mảnh nhựa ép, đặt merocel hoặc gelaspon",
+        "Sau mổ: nhỏ nước muối nhiều lần trong ngày; rút merocel hoặc gelaspon sau 5-6 ngày; rút mảnh nhựa ép sau 1 tuần; cắt chỉ khâu"
+      ]
+    },
+    {
+      "no": 69,
+      "title": "Phẫu thuật nội soi cắt cuốn dưới",
+      "page": 199,
+      "indications": [
+        "Cuốn mũi dưới quá phát to, co hồi kém với các thuốc co mạch, ảnh hưởng đến thở đường mũi"
+      ],
+      "contraindications": [
+        "Chống chỉ định chung như các can thiệp ngoại khoa khác; không có chống chỉ định đặc biệt",
+        "Không tiến hành phẫu thuật cắt bán phần cuốn mũi dưới cho trẻ em",
+        "Có khối u ở hốc mũi (ung thư xoang hàm, ung thư vòm)"
+      ],
+      "steps": [
+        "Chuẩn bị bộ nội soi mũi xoang (nguồn sáng lạnh 50W, dây dẫn sáng, ống nội soi 0° hoặc 30°), dao lá lúa, kéo cắt cuốn vi phẫu có răng, bay bóc tách, ống hút, kẹp Blakesley thẳng và khuỷu, soi mũi, kẹp khuỷu, thuốc oxymethazolin 0,1%, xylocain 3-6%, lidocain 1-2%; xét nghiệm cơ bản máu, nước tiểu, X-quang tim phổi; có thể gây tê hoặc gây mê",
+        "Phẫu thuật dưới quan sát nội soi: gây tê bề mặt niêm mạc hốc mũi bằng bông tẩm thuốc tê và co mạch trong 5 phút; tiêm thấm dưới niêm mạc cuốn dưới 5 ml lidocain 1%",
+        "Dùng kìm Kocher thẳng kẹp dọc theo bờ tự do cuốn dưới từ trước ra sau tới tận đuôi cuốn, tương ứng với phần định cắt, để tạo ranh giới đường cắt và hạn chế chảy máu",
+        "Dùng kéo cắt cuốn vi phẫu cắt dọc theo đường kẹp của kìm Kocher, cắt cả niêm mạc và xương cuốn, chú ý cắt cả phần đuôi cuốn; dùng kẹp Blakesley thẳng lấy phần cuốn đã cắt",
+        "Kiểm tra vết cắt, cầm máu bằng đông điện (nếu có) hoặc đặt một đoạn bấc mũi tẩm dầu kháng sinh dọc theo đường cắt",
+        "Theo dõi chảy máu sau phẫu thuật tại chỗ và toàn thân; rút bấc mũi sau 24-48 giờ; chăm sóc mũi, làm thuốc mũi; kháng sinh, chống viêm, chống phù nề"
+      ]
+    },
+    {
+      "no": 71,
+      "title": "Phẫu thuật tịt lỗ mũi sau bẩm sinh",
+      "page": 202,
+      "indications": [
+        "Tất cả các trường hợp tịt lỗ mũi sau bẩm sinh đều phải tiến hành phẫu thuật",
+        "Tịt 1 bên mũi thì việc phẫu thuật có thể trì hoãn được"
+      ],
+      "contraindications": [
+        "Trẻ có những dị tật kèm theo như sa màng não vào hốc mũi",
+        "Trẻ đang bị nhiễm khuẩn cấp, sốt, ho hoặc 1 bệnh cấp tính như ỉa chảy, viêm màng não",
+        "Trẻ có bệnh về máu như chảy máu kéo dài, bệnh máu chậm đông",
+        "Thận trọng khi trẻ có các dị tật tim mạch, thần kinh kèm theo"
+      ],
+      "steps": [
+        "Chuẩn bị soi mũi nhỏ có cán, bộ nội soi phóng đại, ống thông Itard, búa và đục nhỏ thẳng cỡ 2, 4, 6 mm, kim chọc (trôca), ống thông Nelaton, giũa Rasp, ống nong, máy khoan, bộ dao cắt - hút; khám lâm sàng và X-quang chẩn đoán xác định tịt cửa mũi sau và độ dày, loại trừ màng não sa vào hốc mũi, đánh giá bản chất màng tịt (màng mỏng, sụn hay xương); khám toàn thân, hồi sức tim phổi nếu gây mê",
+        "Màng bịt mỏng: dùng ống thông Nelaton hoặc Engom chọc mạnh qua màng bịt lỗ mũi sau, hoặc ống thông Itard chọc thủng, hoặc cắt bằng dao cắt hút qua nội soi (microdebrider)",
+        "Màng là sụn, xương: gây mê nội khí quản; đặt ephedrin 1% hoặc adrenalin 1/3000-1/5000",
+        "Dùng kim chọc dò thử, nếu không xuyên được dùng đục, đục từ trước ra sau kích thước từ 2 mm trở lên tùy tuổi hoặc dùng khoan mở rộng lỗ tịt xương, sụn",
+        "Đặt nong bằng 1 ống nhỏ vòng qua cửa mũi sau để giữ đường vừa mở được thông; cố định ống nong, giữ trong 6 tháng",
+        "Theo dõi: ống nong phải thông, không nhiễm khuẩn; nhỏ adrenalin 0,1% phòng hội chứng xanh sốt; kháng sinh, phòng phù nề; hằng tháng kiểm tra ống nong; sau 6 tháng rút ống nong, theo dõi phòng tịt trở lại"
+      ]
+    },
+    {
+      "no": 72,
+      "title": "Phẫu thuật mở cạnh mũi",
+      "page": 206,
+      "indications": [
+        "U hốc mũi",
+        "U vùng sàng - hàm, hốc mũi",
+        "U vùng vòm mũi họng và cửa mũi sau"
+      ],
+      "contraindications": [
+        "Như chống chỉ định của các phẫu thuật Tai Mũi Họng"
+      ],
+      "steps": [
+        "Chuẩn bị nguồn sáng (đèn Clar, đèn trán), bộ dụng cụ phẫu thuật xoang kinh điển; xét nghiệm cơ bản, X-quang (Blondeau, Hirtz, sọ nghiêng) hoặc CT mũi xoang",
+        "Vô cảm: gây mê nội khí quản; người bệnh nằm ngửa có gối đầu, phẫu thuật viên đứng cùng bên mổ hoặc bên phải",
+        "Kỹ thuật có 6 thì, bắt đầu bằng rạch da từ đầu trong cung mày",
+        "Bóc vén da và cốt mạc, tách niêm mạc mũi rời khỏi xương chính mũi",
+        "Thăm dò, xác định thể tích, độ lan rộng, chân bám khối u; lấy bỏ u sau khi đã bóc tách rời",
+        "Kiểm tra cầm máu và làm sạch hốc mổ; kết thúc đặt bấc có lót gelaspon hoặc vỏ Mickulicz, khâu phục hồi 2 lớp",
+        "Theo dõi chảy máu từ mép vết mổ, từ xương hay từ đông điện cầm máu; rút bấc sau 24-48 giờ; làm thuốc mũi hằng ngày; cắt chỉ ngày thứ 7 sau mổ"
+      ]
+    },
+    {
+      "no": 74,
+      "title": "Phẫu thuật nội soi cắt u xơ mạch vòm mũi họng",
+      "page": 210,
+      "indications": [
+        "U xơ mạch vòm mũi họng giai đoạn I, II (khối u chỉ khu trú ở cửa mũi sau, vòm họng, xoang hàm, hố chân bướm hàm; chưa lan tràn vào hố dưới thái dương, hốc mắt, đáy sọ)"
+      ],
+      "contraindications": [
+        "Không có chống chỉ định tuyệt đối",
+        "Trong các phẫu thuật mở đường ngoài (Rouge-Denker, xuyên khẩu cái, mở cạnh mũi, đường lột găng tầng giữa sọ mặt) vẫn có thể phối hợp với nội soi để bóc tách và cắt bỏ khối u xơ, tùy các thì phẫu thuật"
+      ],
+      "steps": [
+        "Chuẩn bị bộ nội soi optic 0°, 30° (có thể cả 70°, 90°), bộ vi phẫu mũi xoang, kìm Luc, gặm xương, kéo cắt cuốn, ống hút vi phẫu, dao điện, đông điện, bộ kẹp cầm máu Agraf, sáp cầm máu xương, merocel, gelaspon, bấc, gạc; chụp CT chẩn đoán, chụp mạch và tắc mạch số hóa xóa nền (không tắc mạch thì phải thắt động mạch hàm trong hoặc cảnh ngoài, có thể bộc lộ để dây chờ); chuẩn bị nhóm máu, dự kiến lượng máu mất cần bù; ký giấy mổ, giải thích truyền máu và mở khí quản khi cần",
+        "Kiểm tra lại bệnh án trước gây mê, rà soát nhóm máu; kiểm tra mạch, nhiệt độ, huyết áp",
+        "Thì 1 nội soi kiểm tra bệnh tích, đặt tê, co mạch bằng bấc tẩm oxymetazolin, naphazolin hoặc lidocain, xylocain 3%; sau 3-5 phút rút bấc, tiêm tê Medicain 2% vào vùng mỏm móc, dọc vách ngăn, cuốn giữa, vùng lỗ ra của động mạch bướm khẩu cái sau",
+        "Thì 2 cắt cuốn giữa hoặc chỉ phần đuôi cuốn giữa, có thể cắt cả đuôi cuốn dưới tùy thể tích và độ lan rộng khối u để bộc lộ phẫu trường; dùng que thăm dò đầu tù đánh giá vị trí chân bám, thể tích, độ dính, chảy máu",
+        "Thì 3 lấy bỏ mỏm móc, mở rộng lỗ thông xoang hàm, cắt bỏ một phần thành trong và sau xoang hàm bằng kìm Kerrison (có thể mở cả sàng trước) để bộc lộ rõ vùng hố chân bướm hàm",
+        "Thì 4 dùng đông điện lưỡng cực đông điện ven theo diện chân bám u từ trên xuống dưới, từ trước ra sau, từ ngoài vào trong; vừa đông điện vừa dùng bay tù đầu Freer bóc tách diện bám u khỏi vùng cánh chân bướm và đẩy dần u ra cửa mũi sau vòm họng xuống họng miệng; cầm máu kỹ các vị trí dễ chảy máu; lấy khối u theo đường họng miệng",
+        "Thì 5 kiểm tra lại hốc mổ, cầm máu kỹ bằng đông điện lưỡng cực; đặt gelaspon lót toàn bộ hốc mổ, merocel chèn ép vùng diện bám u và cửa mũi sau, vòm họng, chèn thêm bấc mũi nếu còn rỉ máu; kiểm tra kỹ họng miệng và ống thở",
+        "Thì 6 đánh giá lượng máu mất (đếm, cân gạc thấm, bình hút) để quyết định bù truyền máu; đánh giá thời gian phẫu thuật, dự phòng, tiên lượng biến chứng, ra y lệnh theo dõi",
+        "Theo dõi thoát mê và rút ống thở khi an toàn; rút bấc mũi, merocel sau 48 giờ; chăm sóc hằng ngày theo dõi chảy máu, xông khí dung kháng sinh chống viêm; ra viện sau 7 ngày khi an toàn về sẹo hóa và cầm máu"
+      ]
+    },
+    {
+      "no": 75,
+      "title": "Phẫu thuật rò sống mũi",
+      "page": 215,
+      "indications": [
+        "Khi có lỗ rò thỉnh thoảng bội nhiễm lại sưng đỏ; nên làm ở trẻ trên 3 tuổi"
+      ],
+      "contraindications": [
+        "Quy trình gốc ghi không có chống chỉ định"
+      ],
+      "steps": [
+        "Chuẩn bị cán dao, lưỡi dao số 11, kéo cong, kéo thẳng nhỏ, bay nhỏ, kẹp phẫu tích có mấu và không mấu nhỏ, kim chỉ, gạc, củ ấu, đông điện, thuốc co mạch dạng tiêm (octocain), thuốc chỉ thị màu bơm vào đường rò; xét nghiệm máu để gây mê, có phim chụp đường rò có bơm thuốc cản quang càng tốt; giải thích kỹ cho người bệnh (gia đình)",
+        "Gây mê toàn thân (trẻ nhỏ) hoặc gây tê tại chỗ bằng Octocain (người lớn); tiêm chỉ thị màu vào đường rò",
+        "Rạch da hình múi cam quanh miệng lỗ rò, hướng đường rạch song song với các nếp lằn tự nhiên trên mặt cạnh mũi",
+        "Dùng kéo hoặc kẹp phẫu tích bóc tách dọc theo đường rò để bộc lộ toàn bộ đường rò và nang rò; nang rò thường chui vào sau xương chính mũi hoặc khớp mũi trán, phải bóc tách lấy toàn bộ nang rò thì bệnh mới không tái phát",
+        "Khâu da ở vùng sống mũi bằng chỉ psollen hoặc chỉ nilon nhỏ cho sẹo đẹp; cắt chỉ sau 5-6 ngày",
+        "Theo dõi: nhiễm trùng dùng kháng sinh, chống phù nề; thay băng hằng ngày, băng ép vùng vết thương để tránh tụ máu"
+      ]
+    },
+    {
+      "no": 76,
+      "title": "Đốt họng hạt bằng nhiệt và đông lạnh",
+      "page": 218,
+      "indications": [
+        "Viêm họng hạt mạn tính kéo dài gây kích thích, ho kéo dài hoặc loạn cảm họng"
+      ],
+      "contraindications": [
+        "Viêm họng cấp tính",
+        "Viêm mũi xoang cấp tính",
+        "Viêm xoang sau cấp và mạn tính",
+        "Trẻ dưới 15 tuổi"
+      ],
+      "steps": [
+        "Chuẩn bị thuốc gây tê niêm mạc, bộ khám Tai Mũi Họng thông thường, bộ đốt họng bằng điện hoặc bộ đốt lạnh chuyên dùng cho đốt họng; giải thích kỹ cho người bệnh",
+        "Tư thế thầy thuốc và người bệnh như ngồi khám Tai Mũi Họng thông thường; gây tê niêm mạc họng",
+        "Đốt họng bằng hạt nhiệt: để núm điện ở nấc 6-8 vôn (đầu đốt hơi có màu đỏ); đè lưỡi nhẹ nhàng, đốt từng hạt một đến khi hết; thấy hạt đốt tạo lớp giả mạc trắng là được; tránh đốt sâu quá xuống lớp cơ tạo sẹo dày, xơ, cứng; tránh để que đốt chạm vào môi, lưỡi, màn hầu",
+        "Đốt họng hạt bằng đông lạnh: chọn đầu áp phù hợp với đường kính của hạt; chỉ đốt bề mặt hạt, không gây tổn thương sâu, không đốt quá nhiều hạt trong một lần điều trị",
+        "Sau khi đốt xong chấm họng bằng thuốc SMC hoặc Betadin 5%",
+        "Theo dõi: kháng sinh, giảm đau, chống phù nề, khí dung hoặc chấm SMC khi cần; súc họng bằng dung dịch kiềm hằng ngày"
+      ]
+    },
+    {
+      "no": 78,
+      "title": "Phẫu thuật nạo VA nội soi",
+      "page": 222,
+      "indications": [
+        "VA quá phát gây cản trở đường thở",
+        "VA hay bị viêm tái đi tái lại",
+        "VA gây viêm kế cận",
+        "Tuổi: không có giới hạn nhưng thường chỉ định nạo cho trẻ khoảng trên 1 tuổi"
+      ],
+      "contraindications": [
+        "Tuyệt đối: các bệnh lý nội khoa nặng như suy thận, bệnh lý về máu",
+        "Tương đối: đang có viêm nhiễm cấp tính; lao sơ nhiễm; trẻ hở hàm ếch; đang ở vùng có dịch lây đường hô hấp"
+      ],
+      "steps": [
+        "Chuẩn bị bộ nguồn sáng phẫu thuật Karl-Storz 250w, optic 0 độ 4 mm, bộ dụng cụ cắt hút XPS lưỡi cong và thẳng, banh miệng, thuốc co mạch nasolin, dây vén màn hầu; khám nội soi chẩn đoán VA trước đó, xét nghiệm gây mê, khám gây mê hồi sức, giải thích cách thức phẫu thuật và tai biến",
+        "Kiểm tra hồ sơ, người bệnh; gây mê toàn thân",
+        "Nạo VA đường miệng (trẻ em nhỏ): đặt thuốc co mạch (nasolin) hốc mũi 2 bên; đặt dây vén màn hầu (dây nhựa hút mũi) từ mũi xuống họng để kéo màn hầu và lưỡi gà lên; dùng ống cắt hút (XPS) lưỡi cong nạo VA qua đường miệng dưới sự kiểm tra của ống nội soi qua đường mũi",
+        "Nạo VA đường mũi (người lớn và trẻ em lớn): đặt thuốc co mạch nasolin hốc mũi 2 bên; đặt dây vén màn hầu; dùng ống cắt hút (XPS) lưỡi thẳng nạo VA qua đường mũi 1 bên dưới sự kiểm tra của ống nội soi qua đường mũi bên đối diện",
+        "Cầm máu bằng gạc tẩm oxy già; còn chảy máu thì đốt cầm máu bằng ống hút (suction) Bovie qua đường miệng",
+        "Hai giờ sau nạo VA kiểm tra họng: hết chảy máu cho người bệnh về, còn chảy máu đưa vào phòng mổ cầm máu lại; hẹn tái khám sau 5 ngày"
+      ]
+    },
+    {
+      "no": 79,
+      "title": "Phẫu thuật nạo VA gây mê nội khí quản bằng thìa La Force",
+      "page": 225,
+      "indications": [
+        "VA quá phát gây cản trở đường thở",
+        "VA hay bị viêm tái đi tái lại",
+        "VA gây viêm kế cận",
+        "Tuổi không có giới hạn nhưng thường chỉ định nạo cho trẻ khoảng trên 1 tuổi"
+      ],
+      "contraindications": [
+        "Các bệnh về máu",
+        "Đang có viêm nhiễm cấp tính",
+        "Lao sơ nhiễm",
+        "Trẻ hở hàm ếch",
+        "Đang ở vùng có dịch lây đường hô hấp"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ mở miệng David Boys, dụng cụ nạo VA La Force, ống hút nội soi, kẹp phẫu tích, bấc mũi, thuốc co mạch oxymetazolin, gương soi vòm, sonde Nelaton hoặc dây hút mũi số 6, dụng cụ cầm máu (kẹp, bông cầu); xét nghiệm máu cơ bản, XQ tim phổi, điện tâm đồ, nội soi tai mũi họng, khám trước mổ",
+        "Vô cảm: gây mê toàn thân",
+        "Đặt bấc mũi tẩm thuốc co mạch oxymetazolin khoảng 3-5 phút; mở miệng bằng bộ dụng cụ David Boys",
+        "Luồn sonde Nelaton hoặc dây hút mũi qua mũi xuống họng, buộc 2 đầu ở phần cửa mũi để kéo lưỡi gà ra trước; đưa gương soi vòm vào miệng sát lưỡi gà quan sát tổ chức VA",
+        "Đưa dụng cụ nạo VA qua đường miệng đến vòm, tỳ sát tổ chức VA, nạo hết tổ chức VA bằng dụng cụ La Force, không làm tổn thương thành sau vòm mũi họng",
+        "Cầm máu: dùng kẹp Kocher dài kẹp chặt quả bông cầu tẩm oxy già ấn sát lên trần vòm trong 1-2 phút",
+        "Theo dõi chảy máu tối thiểu trong 1 giờ đầu, sau 1-2 giờ mới cho ăn; khám lại sau một ngày"
+      ]
+    },
+    {
+      "no": 80,
+      "title": "Phẫu thuật cắt amidan",
+      "page": 227,
+      "indications": [
+        "Có nhiều đợt viêm cấp: 5 đợt/1 năm, trong 2 năm liền",
+        "Amidan quá to ảnh hưởng tới chức năng: thở, ăn, phát âm",
+        "Amidan viêm mạn tiềm tàng; đã có biến chứng tại chỗ, gần và xa"
+      ],
+      "contraindications": [
+        "Tạm thời: đang viêm cấp, nhiễm khuẩn cục bộ hay toàn thân; đang có bệnh mạn tính chưa ổn định; đang có dịch ở địa phương; phụ nữ đang thời gian có thai, có kinh nguyệt",
+        "Tuyệt đối: trong các bệnh tim mạch, rối loạn về máu, suy giảm miễn dịch toàn thân, đái đường, Basedow, hen, lao đang tiến triển"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ cắt amidan (tùy thủ thuật); xét nghiệm cơ bản đầy đủ, bình thường; thể trạng bình thường, không có chống chỉ định",
+        "Vô cảm: gây mê nội khí quản hoặc gây tê (chủ yếu giữa trụ trước và amidan để bóc tách cuống amidan), cắt cảm giác đau hoặc gây mê nông",
+        "Cắt bằng Sluder-Ballenger (thường ở trẻ em, amidan quá phát): cắt bên nào cầm dụng cụ tay đó, nâng khít amidan và nâng nhẹ lên; đẩy lọt amidan qua lỗ Sluder (đẩy hết khối amidan nhưng không lọt cả trụ trước); cắt rời amidan, khi bóp cán vẫn giữ nguyên ngón tay đẩy khối amidan; tách amidan khỏi hốc; kiểm tra và cầm máu",
+        "Bóc tách và cắt bằng thòng lọng (Anse): thì 1 gây tê xylocain 1% tại cuống, hốc amidan (có thể thêm trụ trước, trụ sau); thì 2 tách amidan khỏi các trụ, mở khuyết ở gần cực trên trụ trước, bóc tách trụ trước (bộc lộ đủ cực trên), bóc tách trụ sau",
+        "Thì 3 bóc tách amidan khỏi hốc, bảo đảm amidan chỉ còn dính với hốc ở cuống; thì 4 luồn thòng lọng qua amidan tì sát cuống, bóp hoặc vặn từ từ khít thòng lọng cắt rời cuống, lấy amidan ra khỏi hốc; thì 5 cầm máu bằng bông cầu thấm nước oxy già, cắt amidan bên còn lại như trên; thì 6 quan sát kỹ 2 hốc amidan, còn rỉ máu thì cầm máu tiếp (buộc, đông điện)",
+        "Cắt amidan gây mê nội khí quản: người bệnh nằm đầu ngửa, nhét bấc để máu khỏi xuống đường thở; phẫu thuật viên ngồi phía trên đầu; dùng mở miệng Kilner hay David-Boys, máy hút, bộ dụng cụ bóc tách amidan Portmann, dụng cụ đốt hoặc đông điện; các thì như phương pháp bóc tách; cầm máu thật chu đáo bảo đảm hai hốc amidan khô tốt",
+        "Theo dõi: nằm lưu từ 24 giờ, không cho về trước 12 giờ sau khi cắt; theo dõi chảy máu, mạch, huyết áp ít nhất 2-6 giờ sau mổ; kháng sinh 3-5 ngày, thuốc cầm máu, vitamin; ăn lỏng ngày đầu, ăn loãng 2 ngày sau, ăn mềm, bình thường sau 5-7 ngày; không ăn chất chua, quá nóng"
+      ]
+    },
+    {
+      "no": 81,
+      "title": "Phẫu thuật cắt amidan gây mê",
+      "page": 231,
+      "indications": [
+        "Có nhiều đợt viêm cấp 5 đợt/1 năm, trong 2 năm liền",
+        "Amidan quá to ảnh hưởng tới chức năng thở, ăn, phát âm",
+        "Amidan viêm mạn tiềm tàng, đã có biến chứng tại chỗ, gần và xa"
+      ],
+      "contraindications": [
+        "Tạm thời: đang viêm cấp, nhiễm khuẩn cục bộ hay toàn thân; đang có bệnh mạn tính chưa ổn định; đang có dịch ở địa phương; phụ nữ đang thời gian có thai, có kinh nguyệt",
+        "Tuyệt đối: trong các bệnh tim mạch, rối loạn về máu, suy giảm miễn dịch toàn thân, đái đường, Basedow, hen, lao đang tiến triển"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ cắt amidan bằng thòng lọng (Anse): banh miệng, spatule bóc tách, kẹp cầm máu, que vén trụ, thòng lọng, ống hút, kim chỉ, dao điện monopolar hay bipolar (nếu cắt bằng dao điện); xét nghiệm công thức máu, máu chảy, máu đông, chức năng đông máu toàn phần, test HIV, chức năng gan, thận, X-quang phổi; khám gây mê trước mổ, hội chẩn nếu có bệnh lý nặng",
+        "Vô cảm: có thể gây tê, châm tê và gây mê nội khí quản; quy trình này giới thiệu cắt amidan bóc tách bằng thòng lọng (Anse) dưới gây mê",
+        "Tư thế nằm ngửa, kê gối dưới vai để cổ ngửa ra; phẫu thuật viên ngồi hoặc đứng phía trên đầu, người phụ đứng đối diện phía cắt",
+        "Sát trùng rộng rãi vùng mũi, môi, miệng, có thể đổ dung dịch Betadin pha loãng vào họng rồi hút ra",
+        "Tùy phương pháp dùng phương tiện khác nhau (bay spatule, monopolar, bipolar, dao siêu âm, Micro debrider, Coblation, Laser); lưu ý ống nội khí quản đặt ở giữa có thể trở ngại, báo bác sĩ gây mê đặt bên phải để cắt amidan trái, đặt bên trái để cắt amidan phải",
+        "Bóc tách đúng bình diện amidan mới không sót và ít chảy máu, không để lại cuống quá dài (dễ tái phát) nhưng cũng không quá ngắn (khó buộc cầm máu); cầm máu bằng bông cầu tẩm oxy già 12 đơn vị thể tích, chảy máu thì cặp buộc, đốt muối nitrat bạc 5-10%, đặt cục gạc khâu trụ tạm thời 24 giờ, đốt điện, thậm chí thắt động mạch cảnh ngoài",
+        "Theo dõi chảy máu sớm trong 24 giờ và chảy máu muộn do bong vẩy ngày thứ 5-7; 2 ngày đầu uống sữa, 3 ngày tiếp ăn cháo loãng, từ ngày thứ 7 ăn cơm nhão, sau ngày thứ 10 ăn bình thường; tránh thức ăn chua, cay, mặn, nóng và cứng"
+      ]
+    },
+    {
+      "no": 82,
+      "title": "Phẫu thuật cắt amidan bằng coblator",
+      "page": 234,
+      "indications": [
+        "Amidan có nhiều đợt viêm cấp: 5 đợt/1 năm, trong 2 năm liền",
+        "Amidan quá to ảnh hưởng tới chức năng: thở, ăn, phát âm",
+        "Amidan viêm mạn tiềm tàng; đã có biến chứng tại chỗ, gần và xa"
+      ],
+      "contraindications": [
+        "Tạm thời: đang viêm cấp, nhiễm khuẩn cục bộ hay toàn thân; đang có bệnh mạn tính chưa ổn định; đang có dịch ở địa phương; phụ nữ đang thời gian có thai, có kinh nguyệt",
+        "Tuyệt đối: trong các bệnh tim mạch, rối loạn về máu, suy giảm miễn dịch toàn thân, đái đường, Basedow, hen, lao đang tiến triển"
+      ],
+      "steps": [
+        "Chuẩn bị máy Coblator II với chức năng cắt amidan và đủ dụng cụ, thiết bị đi kèm; giải thích rõ về bệnh và cách thức phẫu thuật; bồi phụ máu, nước, điện giải; nhịn ăn uống ít nhất 6 giờ trước phẫu thuật; xét nghiệm đánh giá chức năng tim, gan, thận, phổi, bệnh về máu (công thức máu, máu chảy máu đông, X-quang phổi, điện tâm đồ, siêu âm tim)",
+        "Tư thế nằm ngửa, đầu cao 15-20° so với ngực; máy Coblator II và dụng cụ đặt bên phải, máy gây mê bên trái người bệnh; phẫu thuật viên và trợ thủ đứng hoặc ngồi phía trên đầu",
+        "Vô cảm: gây mê toàn thân",
+        "Thì 1 đặt banh miệng tự hãm",
+        "Thì 2 dùng đầu dò chuyên dụng cắt amidan bằng nhiệt, vừa tưới nước và hút dịch cùng với mảnh vụn, đồng thời đốt các điểm chảy máu",
+        "Thì 3 kiểm tra lại hốc amidan đã cắt",
+        "Theo dõi: không la hét lớn, nằm viện thêm nửa ngày; kiêng thức ăn cứng, nóng, chua, cay, nên ăn thức ăn lỏng, nguội, mềm trong vòng 15 ngày đầu để tránh chảy máu; trở lại làm việc, học tập bình thường sau một tuần"
+      ]
+    },
+    {
+      "no": 83,
+      "title": "Phẫu thuật lấy đường rò luân nhĩ",
+      "page": 237,
+      "indications": [
+        "Các loại rò bẩm sinh vùng tai"
+      ],
+      "contraindications": [
+        "Tương đối: đường rò bẩm sinh đang viêm tấy, áp xe (nên chích rạch dẫn lưu mủ, khi ổn định sẽ phẫu thuật lấy đường rò)",
+        "Các chống chỉ định phẫu thuật nói chung"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ tiểu phẫu thêm 1 que thăm dò đầu tù, 1 kìm cặp kim và kim khâu, 1 kim đầu tù, xylocain 2%, xanh methylen; cạo tóc bên tai phẫu thuật (có thể mổ cả hai bên nếu rò hai bên); xét nghiệm cơ bản",
+        "Tư thế nằm trên bàn mổ, đầu nghiêng về bên đối diện",
+        "Vô cảm: gây mê hoặc gây tê tại chỗ (xylocain 2%); dùng que thăm dò xác định hướng đường rò; bơm xanh methylen vào đường rò hoặc không bơm tùy khả năng phẫu thuật viên",
+        "Rạch da hình quả trám dọc ôm lấy miệng lỗ rò; bóc tách đường rò theo chỉ thị màu của xanh methylen; lấy toàn bộ đường rò",
+        "Khâu vết mổ và chỉnh hình sẹo xấu nếu có; băng ép",
+        "Theo dõi: thay băng 2 ngày một lần; kháng sinh 5-7 ngày"
+      ]
+    },
+    {
+      "no": 85,
+      "title": "Phẫu thuật rò khe mang I",
+      "page": 241,
+      "indications": [
+        "Rò khe mang I"
+      ],
+      "contraindications": [
+        "Đường rò đang viêm tấy, áp xe",
+        "Các chống chỉ định phẫu thuật nói chung"
+      ],
+      "steps": [
+        "Chuẩn bị dụng cụ phẫu thuật thông thường, kéo nhỏ, kẹp phẫu tích nhỏ không mấu, banh, bay nhỏ, dao điện, đông điện lưỡng cực (cơ sở lớn có thể thêm máy theo dõi dây VII, kính lúp hoặc kính hiển vi); giải thích kỹ về nguy cơ tổn thương dây VII; xét nghiệm cơ bản; siêu âm tuyến mang tai, nếu cần chụp cắt lớp tuyến mang tai có bơm thuốc cản quang đường rò",
+        "Vô cảm: gây mê toàn thân; tư thế nằm đầu nghiêng tối đa về bên lành, có đệm gối dưới vai; thầy thuốc đứng phía bên phẫu thuật",
+        "Thì 1 rạch da theo đường mổ tuyến mang tai, bóc tách vạt da ra phía trước",
+        "Thì 2 bóc tách bộc lộ bờ sau tuyến mang tai, phần dưới sụn ống tai (ngón tay chỉ), bờ trước cơ ức đòn chũm, bụng sau cơ nhị thân",
+        "Thì 3 tìm thân dây thần kinh số VII theo hướng ngón tay chỉ và trên bình diện của cơ nhị thân, tiếp tục bộc lộ các nhánh dây VII",
+        "Thì 4 bóc tách đuổi theo ống rò đến kết thúc ở ống tai ngoài, xác định ống rò đi trên, đi dưới hay xuyên qua các nhánh dây VII, cắt bỏ toàn bộ đường rò mà không làm tổn thương dây VII",
+        "Thì 5 khâu bít lỗ trong của ống rò ở ống tai ngoài; thì 6 đóng da sau khi đặt dẫn lưu kín, hút chân không",
+        "Theo dõi: hút dịch hằng ngày, thay băng, băng ép; rút ống dẫn lưu sau 48 giờ; cắt chỉ sau 7 ngày; điều trị chống viêm, chống phù nề"
+      ]
+    },
+    {
+      "no": 86,
+      "title": "Phẫu thuật lấy nang rò khe mang II",
+      "page": 244,
+      "indications": [
+        "Nang và rò khe mang II"
+      ],
+      "contraindications": [
+        "Tuyệt đối: các bệnh lý nội khoa nặng, mất bù như suy thận, các bệnh lý về máu",
+        "Tương đối: đang có viêm tấy hoặc áp xe đường rò; người bệnh từ chối phẫu thuật"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ phẫu thuật phần mềm, thuốc tê lidocain + adrenalin 1/10.000; khám nội soi tai mũi họng, xét nghiệm công thức máu, đông máu cơ bản, chức năng gan, thận; CT vùng mang cổ 2 tư thế coronal và axial; khám gây mê hồi sức",
+        "Vô cảm: gây mê toàn thân; người bệnh nằm ngửa, có gối độn vai, đầu ngửa tối đa; phẫu thuật viên đứng bên cần phẫu thuật",
+        "Tiêm tê dưới da theo đường ngang cổ quanh miệng lỗ rò bằng Medicain (Octocain) 1%; rạch da qua lớp cơ bám da, bóc vạt da lên trên và xuống dưới theo bình diện dưới cơ bám da cổ",
+        "Bóc tách quanh lỗ rò tìm đường rò chạy trong máng cảnh; đường rò chạy lên ngang mức xương móng sẽ vào sâu nên thường phải rạch da đường thứ 2 ngang mức sừng lớn xương móng cùng bên để lấy hết đường rò",
+        "Đường rò chạy vào sâu đến amidan ở bờ trên sừng lớn xương móng: bóc tách đến bình diện sâu hơn sừng lớn xương móng thì kẹp và buộc thắt đường rò bằng chỉ không tiêu 2-0 hoặc 3-0; một số tác giả khuyến cáo có thể cắt amidan bên có đường rò",
+        "Đặt dẫn lưu kín, khâu da hai lớp",
+        "Sau mổ: rút dẫn lưu sau 48 giờ; thay băng hằng ngày; cắt chỉ sau 5-7 ngày"
+      ]
+    },
+    {
+      "no": 87,
+      "title": "Phẫu thuật rò xoang lê (rò túi mang IV)",
+      "page": 246,
+      "indications": [
+        "Rò xoang lê"
+      ],
+      "contraindications": [
+        "Đường rò đang viêm tấy, áp xe",
+        "Các chống chỉ định phẫu thuật nói chung"
+      ],
+      "steps": [
+        "Chuẩn bị dụng cụ phẫu thuật thông thường, thêm kéo nhỏ, kẹp phẫu tích nhỏ không mấu, banh, bay nhỏ, dao điện, đông điện lưỡng cực; xét nghiệm cơ bản; soi hạ họng - xoang lê xác định lỗ rò trong, nếu cần chụp cắt lớp vùng cổ có bơm thuốc cản quang đường rò",
+        "Vô cảm: gây mê toàn thân; tư thế nằm đầu ngửa, nghiêng về bên lành, có đệm gối dưới vai; thầy thuốc đứng phía bên phẫu thuật",
+        "Thì 1 rạch da đường ngang cổ tương ứng vị trí nang rò, vòng quanh lỗ rò",
+        "Thì 2 bóc tách qua các lớp, bộc lộ bờ trước cơ ức đòn chũm, vào sâu đến bao tuyến giáp, dùng ecarter kéo bó mạch cảnh ra ngoài",
+        "Thì 3 bộc lộ bờ sau sụn giáp, cắt phần dưới cơ khít họng dưới để bộc lộ xoang lê; bóc tách túi rò, tiếp tục đuổi theo ống rò lên phía trên",
+        "Thì 4 bóc tách đuổi theo ống rò đến kết thúc ở đáy xoang lê; thì 5 khâu bít lỗ trong của ống rò ở đáy xoang lê; thì 6 đóng da sau khi đặt dẫn lưu kín, hút chân không",
+        "Theo dõi: hút dịch hằng ngày, thay băng, băng ép; rút ống dẫn lưu sau 48 giờ; cắt chỉ sau 7 ngày; điều trị chống viêm, chống phù nề"
+      ]
+    },
+    {
+      "no": 88,
+      "title": "Phẫu thuật nang rò giáp lưỡi",
+      "page": 248,
+      "indications": [
+        "Các nang vùng cổ trước dính vào xương móng di động theo nhịp nuốt"
+      ],
+      "contraindications": [
+        "Không thấy hình ảnh tuyến giáp trên siêu âm vùng cổ",
+        "Các chống chỉ định do bệnh lý toàn thân không thể gây mê hay gây tê và phẫu thuật được"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ phẫu thuật vùng cổ, kéo cắt xương móng, máy hút, đông điện; xét nghiệm cơ bản; siêu âm vùng cổ hoặc chụp cắt lớp vi tính vùng cổ xác định vị trí, kích thước, mật độ khối u và tình trạng tuyến giáp lạc chỗ",
+        "Kiểm tra hồ sơ, kết quả xét nghiệm, siêu âm; thăm khám toàn thân và tại chỗ đánh giá vị trí, kích thước, mật độ khối u",
+        "Vô cảm: gây mê nội khí quản (gây tê khi người bệnh không có khả năng gây mê); người bệnh nằm ngửa, kê gối vai",
+        "Rạch da vùng cổ trước ngang mức khối phồng, từ bờ trước cơ ức đòn chũm bên này sang bên kia; rạch qua lớp mỡ dưới da và cơ da, bóc tách vạt da bộc lộ mặt trước các cơ dưới móng đến tận bờ trên xương móng",
+        "Rạch đường trắng giữa, bóc tách khối u nang ra khỏi các lớp cơ dưới móng đến tận chỗ bám của khối vào thân xương móng; bóc tách chỗ bám của các cơ trên móng và dưới móng vào thân xương móng, cắt thân xương móng",
+        "Tiếp tục bóc tách đường rò đến lỗ tịt; kẹp buộc và cắt bỏ đường rò ở sát lỗ tịt",
+        "Khâu đáy lưỡi, khâu cơ trên móng và dưới móng, đặt dẫn lưu, khâu phục hồi các lớp cơ da và da theo bình diện giải phẫu",
+        "Theo dõi: kháng sinh 5 ngày; rút dẫn lưu (nếu có) trong vòng 48 giờ"
+      ]
+    },
+    {
+      "no": 89,
+      "title": "Phẫu thuật lấy bỏ u nang vùng hố lưỡi thanh thiệt",
+      "page": 251,
+      "indications": [
+        "Khối u nang nằm ở vùng hố lưỡi thanh thiệt"
+      ],
+      "contraindications": [
+        "Không có chống chỉ định đặc biệt",
+        "Chống chỉ định chung như các phẫu thuật gây mê khác"
+      ],
+      "steps": [
+        "Chuẩn bị bàn mổ có bộ phận thay đổi tư thế đầu (nếu có), bộ dụng cụ soi thanh quản treo, bộ dụng cụ vi phẫu thanh quản, đông điện, máy hút và ống hút nhỏ dài; khám xác định vị trí kích thước khối u nang; điều trị phối hợp ngăn ngừa phản xạ trào ngược dạ dày (nếu có); xét nghiệm cơ bản, phim cổ nghiêng, cổ thẳng; siêu âm tuyến giáp, chụp xạ hình tuyến giáp nếu nghi ngờ tuyến giáp lạc chỗ",
+        "Vô cảm: gây mê nội khí quản; khối u nhỏ, đáy lưỡi không quá dày có thể gây tê tại chỗ; nếu u to, có khó thở cần chọc hút giảm thể tích trước khi gây mê",
+        "Tư thế nằm, đầu ngửa, có kê gối dưới vai",
+        "Dùng bộ soi thanh quản treo bộc lộ rõ hố lưỡi thanh thiệt",
+        "Dùng dụng cụ vi phẫu lấy bỏ khối u",
+        "Kiểm tra và cầm máu kỹ bằng đông điện đơn cực hoặc lưỡng cực",
+        "Theo dõi: kháng sinh 5 ngày; chú ý điều trị hiện tượng trào ngược dạ dày nếu có"
+      ]
+    },
+    {
+      "no": 90,
+      "title": "Cắt phanh lưỡi",
+      "page": 253,
+      "indications": [
+        "Khi phanh lưỡi quá ngắn ảnh hưởng tới vận động của lưỡi"
+      ],
+      "contraindications": [
+        "Quy trình gốc ghi không có chống chỉ định"
+      ],
+      "steps": [
+        "Chuẩn bị 01 kéo sim nhỏ, 02 kẹp phẫu tích cầm máu không mấu, gạc nhỏ hoặc củ ấu, đông điện (nếu có), thuốc tê xịt lidocain 10%; giải thích kỹ cho người bệnh hoặc bố mẹ; xét nghiệm máu chảy, máu đông, HIV",
+        "Người bệnh ngồi, há miệng, lưỡi cong lên (bệnh nhi phải bó chặt trẻ trong tấm vải, mở miệng để trẻ không cắn hàm lại được)",
+        "Gây tê tại chỗ bằng xịt hoặc đặt bông thấm lidocain",
+        "Kẹp hãm lưỡi sát mặt dưới của lưỡi bằng kẹp phẫu tích cầm máu không mấu, kéo nhẹ ra trước lên trên căng phanh lưỡi ra",
+        "Dùng kéo nhỏ cắt phanh lưỡi ngay dưới kẹp phẫu tích cầm máu, cắt từ trước ra sau đến sát chân lưỡi",
+        "Bỏ kẹp phẫu tích ra, thông thường không chảy máu; nếu chảy máu thì cầm máu bằng đông điện hoặc đặt thuốc co mạch tại chỗ",
+        "Sau thủ thuật: phòng nhiễm trùng bằng kháng sinh uống; phòng nề sàn miệng bằng thuốc chống phù nề"
+      ]
+    },
+    {
+      "no": 91,
+      "title": "Phẫu thuật dính mép trước dây thanh",
+      "page": 255,
+      "indications": [
+        "Màng dính trên 1/3 dây thanh (bẩm sinh hay mắc phải: sau viêm nhiễm, chấn thương, phẫu thuật)"
+      ],
+      "contraindications": [
+        "Các chống chỉ định do bệnh lý toàn thân không thể gây mê hay gây tê, phẫu thuật được"
+      ],
+      "steps": [
+        "Chuẩn bị bộ soi treo vi phẫu thanh quản, bộ kẹp phẫu tích, kéo vi phẫu thanh quản, laser (nếu có), kính hiển vi phẫu thuật (nếu có), bộ nội soi phẫu thuật, que dẫn sáng 0,4 mm, máy hút, ống hút; thăm khám đường thở đánh giá chấn thương sẹo hẹp đi kèm, tình trạng khó thở; trẻ em chú ý tìm dị tật bẩm sinh khác; xét nghiệm cơ bản, siêu âm vùng cổ hoặc phim cổ nghiêng hoặc CT vùng cổ",
+        "Kiểm tra hồ sơ; thăm khám toàn thân và tại chỗ, đánh giá hô hấp, chấn thương sẹo hẹp đi kèm, dị tật bẩm sinh",
+        "Vô cảm: gây mê nội khí quản (gây tê khi không có khả năng gây mê); người bệnh khó thở cần được mở khí quản trước khi phẫu thuật; tư thế nằm ngửa, kê gối dưới vai",
+        "Dùng ống soi thanh quản có giá treo (Karlz-Storz) bộc lộ thanh quản sát tận mép trước, đánh giá tổn thương",
+        "Dùng kẹp phẫu tích và kéo vi phẫu cắt bỏ màng dính ở sát bờ tự do hai bên dây thanh từ sau ra tới tận mép trước, cắt phẳng sát bờ tự do; cầm máu kỹ",
+        "Chấm Mitomycin C tại chỗ (trong 5 phút) để chống dính trở lại do tổ chức xơ sẹo; làm sạch nơi đã chấm bằng nước muối 9‰",
+        "Sau 2 tuần soi treo kiểm tra lại, nếu còn dính thì tiếp tục làm nhẵn diện cắt và chấm Mitomycin C như trên",
+        "Theo dõi tình trạng khó thở, chảy máu, biến chứng do Mitomycin C (sốt, giảm bạch cầu, nôn)"
+      ]
+    },
+    {
+      "no": 92,
+      "title": "Phẫu thuật điều trị liệt cơ mở thanh quản hai bên",
+      "page": 258,
+      "indications": [
+        "Người bệnh liệt cơ mở gây khó thở, ngủ ngáy, ngừng thở khi ngủ"
+      ],
+      "contraindications": [
+        "Các chống chỉ định do bệnh lý toàn thân không thể gây mê hay gây tê phẫu thuật được"
+      ],
+      "steps": [
+        "Chuẩn bị bộ soi treo vi phẫu thanh quản, bộ kẹp phẫu tích, kéo vi phẫu thanh quản, laser nếu có; người bệnh được mở khí quản (trường hợp khó thở) từ trước khi phẫu thuật 6 tháng (thời gian tối thiểu để quan sát sự phục hồi của dây thần kinh chi phối); xét nghiệm cơ bản, khám nội soi, X-quang cổ nghiêng, phổi thẳng, chụp thực quản cản quang, siêu âm vùng cổ tìm nguyên nhân liệt cơ mở",
+        "Kiểm tra hồ sơ; thăm khám toàn thân, khám thần kinh tìm bệnh lý toàn thân và tình trạng liệt các dây thần kinh kèm theo",
+        "Vô cảm: gây mê qua canuyn khí quản (gây tê khi không có khả năng gây mê); tư thế nằm ngửa, kê gối vai",
+        "Cắt dây thanh quản nội soi: đặt ống soi treo thanh quản bộc lộ dây thanh cần cắt; tiêm tê vào khoang cạnh thanh môn; bóc tách dây thanh khỏi khoang cạnh thanh môn",
+        "Cắt dây thanh: phía sau ở vị trí chỗ bám vào mấu thanh của sụn phễu; phía trước tùy mức độ hẹp của thanh môn mà cắt một phần hay toàn bộ dây thanh; tùy mức độ hẹp có thể cắt một hoặc cả hai dây thanh; cầm máu kỹ",
+        "Các phương pháp khác tùy trang bị và đào tạo: cắt sụn phễu một phần hoặc toàn bộ bằng laser dưới nội soi; mở cổ bên cắt chỗ bám của cơ siết họng dưới bộc lộ xoang lê, sụn phễu, khâu treo sụn phễu ra phía ngoài; luồn chỉ thép qua buồng Morgagni xuống mặt dưới dây thanh kéo dây thanh sụn phễu ra ngoài áp vào sụn giáp",
+        "Theo dõi: kháng sinh, corticoid 5 ngày; theo dõi khó thở do phù nề, chảy máu vào đường hô hấp; tập ăn, phục hồi chức năng nuốt nếu ăn sặc; kiểm tra định kỳ hằng tháng"
+      ]
+    },
+    {
+      "no": 93,
+      "title": "Phẫu thuật treo sụn phễu",
+      "page": 261,
+      "indications": [
+        "Hội chứng Gerhardt do tổn thương trung ương",
+        "Liệt nhóm cơ mở 2 bên sau phẫu thuật tuyến giáp"
+      ],
+      "contraindications": [
+        "Không có chống chỉ định đặc biệt",
+        "Người bệnh từ chối phẫu thuật, chấp nhận mở khí quản đeo ống thở lâu dài"
+      ],
+      "steps": [
+        "Chuẩn bị dao, ống thông lòng máng, bay bóc tách thẳng và cong, kéo, banh khí quản, canuyn khí quản có nòng, kìm phẫu tích, kim khâu 3 cạnh khâu sụn, kìm Reverdin, banh Farabeuf, móc Ollier, kìm Pean, khăn, gạc, bấc; xét nghiệm mổ gây mê, khám kỹ tai mũi họng bằng nội soi và chụp X-quang; người thực hiện bác sĩ chuyên khoa cấp II; khó thở thanh quản từ độ II trở lên nên mở khí quản trước",
+        "Vô cảm: gây mê toàn thân, nếu đã mở khí quản gây mê qua lỗ mở khí quản; người bệnh nằm ngửa, vai và gáy kê gối làm cổ căng, đầu hơi nghiêng về bên đối diện; sát trùng bằng cồn iod rồi lau bằng cồn 90°",
+        "Thì 1 rạch da theo bờ trước cơ ức đòn chũm đường ngang từ ngang tầm xương móng đến sụn nhẫn, rạch tổ chức dưới da, cơ bám da cổ và cân cổ nông",
+        "Thì 2 cắt cơ vai móng và buộc các mạch máu (phần lớn là nhánh của động mạch giáp trạng trên); thì 3 giải phóng bờ sau cánh sụn giáp bằng cách cắt cơ siết họng dưới, có thể cắt cơ liên phễu, nhẫn phễu sau",
+        "Thì 4 bộc lộ bờ sau cánh sụn giáp bằng móc Ollier kéo ra 1 bên; thì 5 cắt khớp nhẫn phễu và giải phóng sụn phễu",
+        "Thì 6 cố định mấu thanh của sụn phễu vào bờ sau bên cánh sụn giáp bằng chỉ không tiêu; thì 7 khâu phục hồi các bình diện",
+        "Thì 8 soi lại thanh quản xem treo đã đủ mở rộng chưa (bình thường 3-4 mm là đủ)",
+        "Theo dõi: 24 giờ đầu rút dẫn lưu; 2 ngày thay băng 1 lần; hút đờm dãi; đặt ống thông thực quản dạ dày cho ăn, rút khi ăn uống tốt; rút canuyn sau khi soi đánh giá thanh môn đã mở đủ rộng"
+      ]
+    },
+    {
+      "no": 94,
+      "title": "Phẫu thuật cắt tuyến dưới hàm",
+      "page": 264,
+      "indications": [
+        "Viêm tuyến dưới hàm tái phát nhiều lần",
+        "U tuyến dưới hàm",
+        "Sỏi tuyến dưới hàm",
+        "Co thắt (hẹp) ống tuyến sau thủ thuật vùng sàn miệng hoặc sau điều trị tia xạ",
+        "Mở đường cho các phẫu thuật vùng bên họng, sàn miệng",
+        "Là một phần trong nạo vét hạch cổ"
+      ],
+      "contraindications": [
+        "Tuyệt đối: các bệnh lý nội khoa nặng, mất bù như suy thận, các bệnh lý về máu",
+        "Tương đối: đang có viêm cấp; người bệnh từ chối phẫu thuật"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ phẫu thuật phần mềm, thuốc tê lidocain + adrenalin 1/10.000; khám nội soi tai mũi họng, xét nghiệm công thức máu, đông máu cơ bản, chức năng gan, thận; CT vùng mang cổ coronal và axial nếu có điều kiện; khám gây mê hồi sức",
+        "Vô cảm: gây mê toàn thân; người bệnh nằm ngửa, gối độn vai, đầu ngửa tối đa; phẫu thuật viên đứng bên cần phẫu thuật",
+        "Tiêm tê dưới da theo đường ngang cổ, dưới bờ hàm dưới 2 khoát ngón tay, từ đầu ngoài thân xương móng tới ngang mức góc hàm bằng Medicain (Octocain) 1%",
+        "Rạch da qua lớp cơ bám da, bộc lộ lớp sâu của cân cổ nông ở phía ngoài tuyến; tìm và thắt tĩnh mạch mặt ở bụng sau cơ nhị thân; rạch lớp cân phủ mặt ngoài tuyến từ sau ra trước theo bờ dưới tuyến, bộc lộ tuyến theo bình diện dưới tĩnh mạch mặt để tránh tổn thương nhánh bờ hàm dưới",
+        "Bộc lộ tuyến ra phía trước, thắt nhánh trước của động mạch mặt; kéo bụng trước cơ nhị thân và bờ sau cơ cằm móng lên trên, ra trước tìm và thắt ống tuyến",
+        "Tìm dây thần kinh dưới lưỡi, cắt nhánh thần kinh dưới hàm phía dưới hạch dưới hàm; bộc lộ dây XII ở phía trên trong của bụng trước cơ nhị thân; tìm và thắt động mạch hàm ngoài ở phía sau dưới tuyến, ngay trên bụng sau cơ nhị thân",
+        "Đặt dẫn lưu kín, khâu da hai lớp; sau mổ rút dẫn lưu sau 48 giờ, thay băng hằng ngày, cắt chỉ sau 5-7 ngày"
+      ]
+    },
+    {
+      "no": 95,
+      "title": "Phẫu thuật cắt một phần đáy lưỡi",
+      "page": 267,
+      "indications": [
+        "Ung thư đáy lưỡi nhỏ và vừa"
+      ],
+      "contraindications": [
+        "Khối u lan rộng ra ngoài đáy lưỡi hoặc vượt qua đường giữa",
+        "Ung thư không biệt hóa, lymphome, sarcome"
+      ],
+      "steps": [
+        "Chuẩn bị bộ phẫu thuật phần mềm, cưa cắt xương, khoan cưa, bộ cố định xương bằng nẹp vít; giải thích kỹ cho người bệnh; xét nghiệm cơ bản, CT scan đánh giá độ lan rộng và di căn hạch",
+        "Vô cảm: gây mê nội khí quản (có thể mở khí quản); người bệnh nằm ngửa, kê gối vai, đầu ngửa tối đa và quay về bên lành",
+        "Thì 1 rạch da từ điểm giữa môi dưới vòng quanh cằm xuống cổ, chạy song song xương hàm dưới cách 2 khoát ngón tay tới gần mỏm chũm (nếu nạo vét hạch cổ kết hợp thì rạch tiếp dọc bờ trước cơ ức đòn chũm đến giữa xương đòn); bóc tách vạt da bộc lộ trường phẫu thuật hạch cổ và xương hàm dưới",
+        "Thì 2 nạo vét hạch cổ: nạo vét chọn lọc nếu N0 (nhóm I, II và III); nạo vét hạch 2 bên nếu N1, N2, N3",
+        "Thì 3 dùng cưa cắt xương hàm dưới ở gần góc hàm (cắt theo hình zic zắc để sau cố định); thì 4 kéo xương hàm dưới sang 2 bên, mở thành bên họng bộc lộ rõ vùng đáy lưỡi và khối u, tránh làm tổn thương dây IX, XII",
+        "Thì 5 dùng dao điện cắt u, ngoài ranh giới u 1,5-2 cm, đến vị trí sinh thiết tức thì vùng rìa âm tính; khối u phải được cắt liền một khối với tổ chức nạo vét hạch cổ",
+        "Thì 6 đóng hố phẫu thuật: đóng đáy lưỡi theo lớp bằng Vicryl 2.0 hoặc 1.0, khâu ống họng theo lớp bằng Vicryl 4.0 hoặc 3.0, cố định lại xương hàm dưới bằng nẹp vít, đặt dẫn lưu kín, khâu da 2 lớp (khâu đúng viền môi), đặt ống thông cho ăn",
+        "Theo dõi sát ở phòng hồi sức 24 giờ đầu (chảy máu, mạch, huyết áp, khó thở nếu không mở khí quản); cho ăn qua ống thông; dẫn lưu thường rút sau 2-3 ngày"
+      ]
+    },
+    {
+      "no": 96,
+      "title": "Phẫu thuật cắt thuỳ giáp",
+      "page": 270,
+      "indications": [
+        "Các khối u lành tính một bên tuyến giáp",
+        "Quá phát tuyến giáp một bên"
+      ],
+      "contraindications": [
+        "Các chống chỉ định về ngoại khoa thông thường",
+        "Basedow và các ung thư tuyến giáp có phẫu thuật riêng"
+      ],
+      "steps": [
+        "Chuẩn bị bộ phẫu thuật phần mềm vùng cổ, dòng đông điện đơn cực hoặc lưỡng cực; giải thích cuộc phẫu thuật và tai biến; xét nghiệm thường quy và xét nghiệm chức năng, kích thước, mật độ tuyến giáp; khám thanh quản và đánh giá dây thanh",
+        "Vô cảm: có thể gây tê tại chỗ hoặc gây mê; đường phẫu thuật ngang rộng rãi cắt đến hết cơ bám da cổ, thường ở lằn cổ dưới",
+        "Bóc tách kéo vạt da lên trên ngang tầm xương móng; cắt cân cổ nông, cổ giữa ở đường trắng giữa theo chiều dọc tùy theo u ở thùy phải hay thùy trái, rồi vén các cơ ở dưới móng ra ngoài",
+        "Bộc lộ eo giáp; bộc lộ cực trên, thắt các cuống mạch giáp trên; tìm dây thần kinh quặt ngược để không làm tổn thương",
+        "Bộc lộ cực dưới và thắt các cuống mạch giáp dưới; nhận rõ tuyến cận giáp để bảo tồn; bộc lộ rõ tĩnh mạch giáp giữa, buộc 2 lần",
+        "Cắt eo giáp, buộc hoặc khâu cầm máu; cắt dây chằng Berry để giải phóng toàn bộ thùy giáp",
+        "Đóng hố phẫu thuật có đặt dẫn lưu kín; theo dõi chảy máu (tụ máu vùng cổ), khó thở, hạ calci máu"
+      ]
+    },
+    {
+      "no": 97,
+      "title": "Điều trị phẫu thuật túi thừa Zenker",
+      "page": 272,
+      "indications": [
+        "Túi thừa Zenker chỉ can thiệp phẫu thuật khi có biểu hiện triệu chứng",
+        "Tổn thương nhỏ (< 2 cm) ít cần can thiệp, có thể điều trị bằng cắt cơ nhẫn hầu có hoặc không kèm theo thủ thuật xâm lấn",
+        "Tổn thương trung bình và lớn (2-6 cm): tốt nhất mổ hở cắt túi thừa kèm cắt cơ nhẫn hầu hoặc cắt túi thừa qua nội soi",
+        "Tổn thương rất lớn (> 6 cm): tốt nhất cắt túi thừa kèm cắt cơ nhẫn hầu hoặc khâu thắt túi với cắt cơ nhẫn hầu"
+      ],
+      "contraindications": [
+        "Người bệnh có các bệnh lý nội khoa nặng không chịu đựng nổi cuộc phẫu thuật và các bệnh lý kèm theo như bệnh Parkinson",
+        "Hạn chế dùng phương pháp nội soi ở những người bệnh khít hàm hoặc cứng khớp cổ",
+        "Đang viêm túi thừa"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ phẫu thuật cổ, bộ dụng cụ phẫu thuật nội soi ống mềm, bộ soi treo túi thừa, kẹp (stapler); xét nghiệm công thức máu, đông máu cơ bản, sinh hóa máu, X-quang thực quản (uống Barium), nội soi họng thực quản ống mềm, Manometry; điều trị viêm nhiễm ở túi thừa trước và hút các chất ứ đọng qua nội soi thực quản; chế độ ăn lỏng hai ngày trước mổ để túi thừa trống",
+        "Chọn phương pháp: mổ hở (chỉ cắt cơ nhẫn hầu; cắt túi thừa cắt cơ nhẫn hầu; treo túi + cắt cơ nhẫn hầu) hoặc mổ nội soi (cắt bằng nhiệt monopolar, cắt bằng laser, dùng kẹp stapler)",
+        "Vô cảm: gây mê toàn thân qua đường tự nhiên; người bệnh nằm ngửa, gối vai để cổ thẳng",
+        "Mổ hở: rạch da bờ trước cơ ức đòn chũm hoặc đường ngang cổ cách xương đòn 2-3 khoát ngón tay; vén cơ ức đòn chũm ra ngoài và cắt cơ vai móng; bộc lộ mạc bao khí quản, thực quản và tuyến giáp phía trong bao cảnh, cắt mạc bằng kéo Metzenbaum",
+        "Bóc tách từng lớp thấy mặt sau thực quản và họng (dính khó phân biệt thì đặt ống cao su xuống thực quản bơm khí hoặc nước 50 ml làm căng phồng túi thừa); tách túi thừa khỏi vùng cổ và di động, cẩn thận dây thần kinh hồi quy, rồi thắt túi thừa; có thể cắt cơ nhẫn hầu; có thể đặt endostapler GIA hoặc TA qua cổ túi thừa rồi cắt ngang",
+        "Khâu treo bằng Vicryl hoặc silk ở vị trí 3 giờ và 9 giờ rồi cắt túi bằng dao; đặt ống Levin vào thực quản khi đóng tránh làm hẹp lòng; khâu thực quản 2 lớp (niêm mạc chỉ tan chậm 4.0), lớp ngoài giữa cơ siết họng dưới và cơ nhẫn hầu chỉ 4.0; đặt dẫn lưu, khâu cơ vai móng và cơ bám da cổ, khâu dưới da",
+        "Mổ nội soi: soi treo nhìn rõ hành giữa túi thừa và thực quản; dùng laser hoặc kẹp (stapler) hoặc cắt đốt monopolar cắt vách giữa túi thừa và thực quản (cắt cơ nhẫn hầu); cầm máu",
+        "Sau mổ hở: kháng sinh, không ăn bằng miệng ít nhất 3 ngày, nuôi ăn qua ống Levin và dịch truyền, rút dẫn lưu ngày thứ 2; sau mổ nội soi: kháng sinh và theo dõi chảy máu trong 24 giờ đầu, ăn từ lỏng đến đặc"
+      ]
+    },
+    {
+      "no": 101,
+      "title": "Phẫu thuật khối u khoảng bên họng",
+      "page": 287,
+      "indications": [
+        "Các khối u của khoảng bên họng lành và ác tính: khối u của thùy sâu tuyến mang tai, u xơ, u xơ thần kinh, u nang, u hạch, u máu, u cuộn cảnh, ung thư di căn hạch khoảng bên họng và hạch Cuneo-Krause (vùng lỗ rách sau), u bào thai, sarcoma cơ"
+      ],
+      "contraindications": [
+        "Các khối u đã phá hủy đáy sọ, đã xâm lấn trục mạch, lỗ rách sau",
+        "Những người bệnh có các bệnh lý toàn thân như đái tháo đường, tim mạch huyết áp (không tuyệt đối)"
+      ],
+      "steps": [
+        "Chuẩn bị bộ phẫu thuật đầu cổ, chỉ Vicryl khâu mạch máu, kẹp cầm máu Agraffe, dẫn lưu kín; chụp CT scan chẩn đoán, chụp mạch và tắc mạch số hóa xóa nền (nếu cần) vừa chẩn đoán vừa giảm chảy máu; giải thích kỹ về truyền máu, liệt dây VII, dò chảy dịch não tủy, liệt dây thần kinh sọ, mở khí quản khi cần; chuẩn bị nhóm máu, dự kiến lượng máu mất; ký giấy mổ",
+        "Kiểm tra lại bệnh án trước gây mê, rà soát nhóm máu; kiểm tra mạch, nhiệt độ, huyết áp",
+        "Thì 1 rạch da theo đường cổ bên từ ngang tầm sau góc hàm (khối u khu trú phần thấp khoảng bên họng), hoặc theo đường Sebileau-Carrega nếu u khu trú cao, cực trên và nằm sâu",
+        "Thì 2 bóc tách cân cổ nông và cân cổ giữa dọc theo đường rạch da để vào máng cảnh, buộc và thắt các nhánh của hệ tĩnh mạch cảnh ngoài",
+        "Thì 3 tìm và thắt tĩnh mạch mặt, tìm tĩnh mạch cảnh ngoài, dây 12 và tĩnh mạch mặt (tam giác Faraboeuf) để mở rộng đường vào vùng tuyến dưới hàm; thì 4 cắt bỏ tuyến dưới hàm để mở rộng đường vào cực dưới khoảng bên họng, bóc tách bao tuyến, thắt và cắt ống tuyến",
+        "Thì 5 bóc tách qua cân cổ sâu và giữa bộc lộ bao khối u, cầm máu tốt mạch nuôi dưỡng vỏ bao bằng đông điện lưỡng cực, chú ý cực trên khối u thường dính vào cân, màng xương đáy sọ hoặc vùng vịnh cảnh; bóc tách bằng tay, bay, kẹp phẫu tích không mấu; u cuộn cảnh phải rất thận trọng, vừa tách vừa đông điện; u to dính sát niêm mạc họng dễ rách thủng vào họng",
+        "Thì 6 kiểm tra hốc mổ, cầm máu kỹ, đặt gelaspon nếu cần, đặt dẫn lưu kín, đóng kín hốc mổ bằng 2 hoặc 3 lớp (cân cổ sâu, cơ, dưới da và da), băng ép nhẹ vùng sau góc hàm và cổ",
+        "Theo dõi thoát mê và rút ống thở khi an toàn; rút dẫn lưu sau 48 giờ; chăm sóc hằng ngày theo dõi chảy máu, kháng sinh, chống viêm, giảm phù nề; ra viện cắt chỉ sau 7 ngày"
+      ]
+    },
+    {
+      "no": 102,
+      "title": "Phẫu thuật sinh thiết hạch cổ",
+      "page": 291,
+      "indications": [
+        "Hạch sưng ở vùng cổ ở bất kỳ vị trí nào, mới, to hay nhỏ, di động hay cố định, đau hay không, chưa rõ ràng bản chất của hạch",
+        "Hạch ở vùng cổ không đáp ứng với điều trị nội khoa",
+        "Sinh thiết hạch nhằm chẩn đoán hạch viêm, u lành hay ác tính, di căn từ lĩnh vực đầu, mặt, cổ hay từ đâu đến"
+      ],
+      "contraindications": [
+        "Chống chỉ định trong các thủ thuật ngoại khoa chung như bệnh về máu, đang bị bệnh cấp tính, bệnh mạn tính đang tiến triển nặng",
+        "Có thể chỉ trì hoãn sinh thiết khi người bệnh quá yếu không chịu đựng được phẫu thuật do bệnh lý như bệnh chuyển hóa, bệnh hệ thống, suy mòn vì ung thư"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ phẫu thuật sinh thiết hạch (dao, kéo, kẹp cầm máu, kim chỉ, bông băng, cồn gạc), thuốc tê lidocain + adrenalin 1/10.000; xét nghiệm công thức máu, đông máu cơ bản; siêu âm vùng cổ và vị trí hạch, CT vùng cổ khi cần; khám trước phẫu thuật, hội chẩn nếu có bệnh lý nặng",
+        "Vô cảm: gây tê tại chỗ hay gây mê toàn thân (trẻ em dưới 10 tuổi và người bệnh quá nhút nhát nên gây mê); người bệnh nằm ngửa, cổ hơi nghiêng về bên đối diện, có gối kê dưới cổ; phẫu thuật viên đứng bên phải",
+        "Sát trùng rộng rãi vùng cổ cần sinh thiết hạch; tiêm thuốc tê lidocain pha adrenalin 1/10.000",
+        "Dùng dao số 15 hay 11 rạch da trên vùng hạch, nên rạch theo nếp lằn cổ để hạn chế sẹo xấu; bộc lộ hạch, cầm máu cẩn thận",
+        "Dùng kéo hay dụng cụ bóc tách để lấy toàn bộ khối hạch; cẩn thận khi bóc tách ở vị trí gần mạch máu lớn hay thần kinh, đặc biệt khi hạch đã dính vào tổ chức lân cận",
+        "Đặt dẫn lưu hố mổ hoặc không tùy trường hợp; khâu da 2 hay 3 lớp",
+        "Gửi hạch đến khoa giải phẫu bệnh (sinh thiết tươi) hoặc giữ bệnh phẩm trong dung dịch formol 10%",
+        "Sau phẫu thuật: băng ép vô trùng vết mổ, thay băng hằng ngày, cắt chỉ sau 6-7 ngày"
+      ]
+    },
+    {
+      "no": 105,
+      "title": "Soi thanh quản trực tiếp",
+      "page": 300,
+      "indications": [
+        "Các bệnh lý thanh quản",
+        "Soi thanh quản trực tiếp để dẫn đường cho soi thanh khí quản trẻ em"
+      ],
+      "contraindications": [
+        "Trong soi thanh quản trực tiếp bằng ống cứng: lao cột sống cổ; khít hàm; khó thở thanh quản cấp II, cấp III"
+      ],
+      "steps": [
+        "Chuẩn bị hệ thống soi thanh quản với ống cứng hoặc ống mềm, máy hút, ống hút, chêm miệng, que ngoáy họng, bình phun gây tê tại chỗ, bơm tiêm thanh quản, kìm gắp dị vật, kìm sinh thiết, thuốc xylocain 4-6%, oxy; khám nội khoa toàn diện; xét nghiệm công thức máu, đông máu toàn bộ, HIV, HBsAg, chụp phổi; tối hôm trước soi cho an thần, sáng hôm soi nhịn ăn uống",
+        "Tìm thanh thiệt",
+        "Vén thanh thiệt",
+        "Quan sát thanh quản: băng thanh thất, dây thanh, thanh môn, hạ thanh môn",
+        "Theo dõi trong khi soi mạch, nhịp thở, huyết áp, màu sắc da và niêm mạc; sau khi soi theo dõi khó thở, mạch, nhiệt độ, huyết áp"
+      ]
+    },
+    {
+      "no": 106,
+      "title": "Sinh thiết thanh quản",
+      "page": 302,
+      "indications": [
+        "Các tổn thương vùng thanh quản - hạ họng cần xác định mô bệnh học"
+      ],
+      "contraindications": [
+        "Khó thở thanh quản cấp II",
+        "Khối u mạch máu",
+        "Bệnh nhi quá nhỏ",
+        "Người bệnh không đồng ý"
+      ],
+      "steps": [
+        "Chuẩn bị bộ soi thanh quản gián tiếp hoặc bộ khám nội soi optic 70° hoặc 90°, kẹp sinh thiết thanh quản, bơm gây tê thanh quản, thuốc gây tê niêm mạc, lọ đựng dung dịch Bouin hoặc formol 10% cố định bệnh phẩm",
+        "Tư thế: người bệnh ngồi như khám soi thanh quản gián tiếp, lưỡi thè ra ngoài, ngửa mặt; thầy thuốc ngồi đối diện",
+        "Vô cảm: gây tê họng, hạ họng và thanh quản",
+        "Người bệnh tự kéo lưỡi; soi thanh quản hạ họng gián tiếp bằng gương soi thanh quản hoặc optic 70° hoặc 90°",
+        "Tay phải cầm kẹp sinh thiết bấm lấy một mảnh nhỏ tổ chức nghi ngờ; làm nhanh để tránh phản xạ co thắt",
+        "Theo dõi: chảy máu thường ít gặp; khó thở do co thắt thanh quản thì xịt ventolin, kháng sinh chống viêm, giảm phù nề bằng khí dung họng thanh quản; sốc do xylocain thì chống sốc"
+      ]
+    },
+    {
+      "no": 112,
+      "title": "Phẫu thuật cắt bỏ thuỳ nông tuyến mang tai bảo tồn dây VII",
+      "page": 317,
+      "indications": [
+        "Khối u hỗn hợp thùy nông tuyến mang tai",
+        "U nang thùy nông tuyến mang tai",
+        "Rò khe mang I",
+        "Sỏi tuyến mang tai điều trị nội khoa không giảm"
+      ],
+      "contraindications": [
+        "Viêm tuyến mang tai"
+      ],
+      "steps": [
+        "Chuẩn bị dụng cụ phẫu thuật thông thường, thêm kéo nhỏ, kẹp phẫu tích nhỏ không mấu, banh, bay nhỏ, dao điện, đông điện lưỡng cực, kính lúp hoặc kính hiển vi (nếu có), bộ monitoring dây VII NIMS (nếu có); chẩn đoán tế bào học bằng chọc hút kim nhỏ, siêu âm, CT scan đánh giá khối u, sinh thiết tức thì khi cần",
+        "Tư thế nằm đầu nghiêng tối đa về bên lành, có đệm gối dưới vai; thầy thuốc đứng phía bên phẫu thuật; vô cảm gây mê toàn thân",
+        "Thì 1 rạch da đường đi ở trước bình tai xuống dưới theo rãnh bám của dái tai và vòng ra sau tới mỏm chũm rồi đi cong ra trước theo bờ trước cơ ức đòn chũm tới ngang tầm góc hàm",
+        "Thì 2 bóc tách bộc lộ bờ sau của tuyến mang tai, tìm bờ trước cơ ức đòn chũm, bụng sau cơ nhị thân",
+        "Thì 3 tìm thân dây thần kinh VII dựa trên các mốc: ngón tay chỉ của sụn ống tai, phần trên bụng sau cơ nhị thân và mấu chũm (thân chính màu trắng, đường kính khoảng 2 mm, sau đó phân chia các nhánh)",
+        "Thì 4 cắt bỏ thùy nông: bóc tách dọc theo thân dây VII và các nhánh bằng cặp cầm máu cong nhỏ rồi cắt bỏ diện tuyến đã tách khỏi dây thần kinh; người phụ luôn quan sát bất cứ dấu hiệu giật cơ nào trên mặt người bệnh",
+        "Thì 5 đóng da hai bình diện sau khi đặt dẫn lưu kín",
+        "Theo dõi: hút dịch, thay băng hằng ngày; rút ống dẫn lưu sau 24 hoặc 36 giờ; cắt chỉ sau 7 ngày; điều trị chống viêm, chống phù nề"
+      ]
+    },
+    {
+      "no": 113,
+      "title": "Phẫu thuật cắt tuyến mang tai có hoặc không bảo tồn dây VII",
+      "page": 320,
+      "indications": [
+        "U lành tính hoặc u độ ác tính thấp",
+        "Viêm tuyến mang tai tái phát hoặc viêm do sỏi",
+        "Viêm tuyến phì đại làm ảnh hưởng đến thẩm mỹ",
+        "Lấy bỏ hạch tuyến mang tai nghi ngờ hoặc đã xác định di căn"
+      ],
+      "contraindications": [
+        "Khối u độ ác tính trung bình hoặc ác tính cao",
+        "Khối u lành tính ở cực dưới của tuyến",
+        "Người bệnh có bệnh lý toàn thân ảnh hưởng đến quá trình gây mê"
+      ],
+      "steps": [
+        "Chuẩn bị bộ dụng cụ phẫu thuật phần mềm, thuốc tê lidocain + adrenalin 1/10.000; khám nội soi tai mũi họng, xét nghiệm công thức máu, đông máu cơ bản, chức năng gan, thận; CT vùng mang tai cổ hai tư thế coronal và axial (nếu điều kiện cho phép); khám gây mê hồi sức",
+        "Vô cảm: gây mê toàn thân; người bệnh nằm ngửa, gối độn vai, đầu ngửa tối đa, bộc lộ vùng tai, cổ, tuyến mang tai, góc ngoài mắt và miệng cùng bên; phẫu thuật viên đứng bên cần phẫu thuật",
+        "Đường mổ đi từ phía trước vành tai ngang mức nắp tai, vòng qua dái tai ra sau đến mỏm chũm, vòng theo góc hàm xuống cổ theo đường ngang dưới bờ hàm dưới 2 khoát ngón tay",
+        "Bóc tách vạt da phía trước theo bình diện ngoài bao mặt ngoài tuyến đến bờ trước của tuyến tiếp giáp với cân bọc cơ cắn; vạt da phía sau được bộc lộ khỏi tuyến",
+        "Tìm dây VII: tách bờ sau tuyến ra khỏi cơ ức đòn chũm, sụn ống tai ngoài; tìm dây VII dựa vào mốc bụng sau cơ nhị thân, sụn chỉ điểm (pointer) và mỏm chũm",
+        "Bóc tách các nhánh dây VII: tách tổ chức tuyến dọc theo đường đi của các nhánh, lấy đi toàn bộ phần thùy nông nằm ngoài các nhánh",
+        "Đặt dẫn lưu kín, khâu da hai lớp",
+        "Sau mổ: rút dẫn lưu sau 48 giờ; thay băng hằng ngày; cắt chỉ sau 5-7 ngày"
+      ]
+    },
+    {
+      "no": 115,
+      "title": "Phẫu thuật chỉnh hình họng màn hầu lưỡi gà (UPPP)",
+      "page": 326,
+      "indications": [
+        "Ngủ ngáy",
+        "Hội chứng tắc nghẽn đường thở"
+      ],
+      "contraindications": [
+        "Hở màn hầu",
+        "Rối loạn đông máu",
+        "Bệnh phổi mạn tính",
+        "Nhạc công thổi kèn",
+        "Màn hầu không phải là nguyên nhân tắc nghẽn"
+      ],
+      "steps": [
+        "Chuẩn bị dụng cụ phẫu thuật đầu cổ, dao điện, đông điện đơn - lưỡng cực, bộ Laser CO2 và tay cầm (nếu có); giải thích kỹ về nguy cơ sau mổ; xét nghiệm cơ bản; khám tai mũi họng, răng hàm mặt; đo đa ký giấc ngủ",
+        "Vô cảm: gây mê toàn thân; tư thế nằm thẳng, đầu ngửa như trong phẫu thuật cắt amidan; thầy thuốc đứng phía trên đầu người bệnh, người phụ đứng một bên",
+        "Thì 1 đặt mở miệng Davis, bộc lộ vùng họng, màn hầu",
+        "Thì 2 kéo lưỡi gà ra trước và lên trên, cắt niêm mạc bắt đầu từ đường giữa, phía trên lưỡi gà, đi ngang ra phía ngoài rồi vòng xuống phía đáy lưỡi",
+        "Thì 3 sau khi cắt niêm mạc ở mặt trong miệng, cắt cơ lưỡi gà, niêm mạc phía sau được cắt thấp hơn một mức để tạo thành vạt niêm mạc có thể quay, khâu phủ lên cơ màn hầu; cắt bỏ niêm mạc thừa thành bên họng ở trụ sau amidan cùng với niêm mạc màn hầu; cầm máu kỹ",
+        "Thì 4 khâu phục hồi, khâu đính cơ họng - màn hầu và cơ lưỡi - màn hầu với nhau; phẫu thuật này có thể thực hiện bằng Laser, Coblator, tổ chức ít bị tổn thương",
+        "Theo dõi: kháng sinh phổ rộng, chống viêm, chống phù nề, giảm đau; ăn mềm, nguội trong 10 ngày; vệ sinh họng miệng"
+      ]
+    }
+  ]
+}
