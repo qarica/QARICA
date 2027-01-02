@@ -5,7 +5,8 @@ import qd7708 from "@/data/qtkt/qd7708-2016.json";
 import qd4484 from "@/data/qtkt/qd4484-2016.json";
 import qd3338 from "@/data/qtkt/qd3338-2013.json";
 import qd3978 from "@/data/qtkt/qd3978-2012.json";
-import { QTKT_LINKS, QTKT_LINKS_3338, QTKT_LINKS_3978, QTKT_LINKS_4484, QTKT_LINKS_7708, qtktKey, qtktSummariesFor } from "./technique-qtkt-summary";
+import qd5728 from "@/data/qtkt/qd5728-2017.json";
+import { QTKT_LINKS, QTKT_LINKS_3338, QTKT_LINKS_3978, QTKT_LINKS_4484, QTKT_LINKS_5728, QTKT_LINKS_7708, qtktKey, qtktSummariesFor } from "./technique-qtkt-summary";
 import { buildPaySheet } from "./bhyt-pay-sheet";
 
 describe("Tóm tắt QTKT QĐ 201/QĐ-BYT gắn vào DVKT trong Tra cứu", () => {
@@ -235,5 +236,40 @@ describe("Tóm tắt QTKT QĐ 3978/QĐ-BYT (Tai Mũi Họng) gắn vào DVKT tro
     expect(qtktSummariesFor("15.81")).toEqual([]); // nội soi cắt polyp mũi
     expect(qtktSummariesFor("15.113")).toEqual([]); // nội soi chỉnh hình vách ngăn
     expect(qtktSummariesFor("15.166")).toEqual([]); // vi phẫu thanh quản
+  });
+});
+
+describe("Tóm tắt QTKT QĐ 5728/QĐ-BYT (Chấn thương chỉnh hình) gắn vào DVKT trong Tra cứu", () => {
+  it("mỗi quy trình có số trang, chỉ định, chống chỉ định và các bước", () => {
+    expect(qd5728.procedures.length).toBe(36);
+    for (const p of qd5728.procedures) {
+      expect(p.page, `quy trình ${p.no}`).toBeGreaterThan(1);
+      expect(p.indications.length, `quy trình ${p.no}`).toBeGreaterThan(0);
+      expect(p.contraindications.length, `quy trình ${p.no}`).toBeGreaterThan(0);
+      expect(p.steps.length, `quy trình ${p.no}`).toBeGreaterThan(2);
+    }
+  });
+
+  it("mọi số quy trình trong bảng liên kết 5728 đều có trong tài liệu", () => {
+    const nos = new Set(qd5728.procedures.map((p) => p.no));
+    for (const l of Object.values(QTKT_LINKS_5728)) {
+      expect(l.qd).toBe("5728/QĐ-BYT");
+      for (const n of l.nos) expect(nos.has(n), `quy trình ${n}`).toBe(true);
+    }
+  });
+
+  it("lấy đúng quy trình và trang in của bản gốc", () => {
+    const pick = (c: string) => qtktSummariesFor(c).map((x) => [x.qd, x.no, x.page]);
+    expect(pick("10.774")).toEqual([["5728/QĐ-BYT", 1, 2]]); // lấy toàn bộ xương bánh chè
+    expect(pick("10.896")).toEqual([["5728/QĐ-BYT", 19, 39], ["5728/QĐ-BYT", 20, 41]]); // chân chữ O và chữ X
+    expect(pick("10.1008")).toEqual([["5728/QĐ-BYT", 33, 66]]); // nắn bó bột Pouteau - Colles
+    expect(pick("10.0996.0545")).toEqual([["5728/QĐ-BYT", 31, 62]]); // mã tương đương vẫn ra nắn bó bột xương đòn
+    expect(pick("10.962")).toEqual([["5728/QĐ-BYT", 62, 119]]); // vá da > 10 cm2
+  });
+
+  it("không gắn khi QĐ 5728 không có quy trình cùng tên", () => {
+    expect(qtktSummariesFor("10.892")).toEqual([]); // bàn chân khoèo Ponseti
+    expect(qtktSummariesFor("10.913")).toEqual([]); // kết hợp xương gãy Monteggia
+    expect(qtktSummariesFor("13.151")).toEqual([]); // chích áp xe Bartholin ghi nhầm QĐ 5728
   });
 });

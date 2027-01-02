@@ -7,12 +7,13 @@ import qd7708 from "@/data/qtkt/qd7708-2016.json";
 import qd4484 from "@/data/qtkt/qd4484-2016.json";
 import qd3338 from "@/data/qtkt/qd3338-2013.json";
 import qd3978 from "@/data/qtkt/qd3978-2012.json";
+import qd5728 from "@/data/qtkt/qd5728-2017.json";
 
 export type QtktProcedure = { no: number; title: string; page?: number; indications: string[]; contraindications: string[]; steps: string[] };
 export type QtktVolume = { qd: string; qd_date: string; title: string; note: string; procedures: QtktProcedure[] };
 export type QtktSummary = QtktProcedure & { qd: string; qd_year: string; qd_title: string; note: string };
 
-const VOLUMES: QtktVolume[] = [qd201 as QtktVolume, qd7708 as QtktVolume, qd4484 as QtktVolume, qd3338 as QtktVolume, qd3978 as QtktVolume];
+const VOLUMES: QtktVolume[] = [qd201 as QtktVolume, qd7708 as QtktVolume, qd4484 as QtktVolume, qd3338 as QtktVolume, qd3978 as QtktVolume, qd5728 as QtktVolume];
 
 // Mã PL1 (chương.số theo TT 23) → [quyết định, các số quy trình]. Chỉ các mã mà dữ liệu liên kết của bệnh viện ghi căn cứ QĐ 201/QĐ-BYT (16/01/2014).
 // Mổ mở và nội soi là hai quy trình khác nhau: ví dụ 10.506 (cắt ruột thừa mổ mở đơn thuần) và 10.621 (cắt túi mật mổ mở)
@@ -423,7 +424,58 @@ export const QTKT_LINKS_3978: Record<string, { qd: string; nos: number[] }> = Ob
   ).map(([code, nos]) => [code, { qd: "3978/QĐ-BYT", nos: [...nos] }]),
 );
 
-const LINK_TABLES = [QTKT_LINKS, QTKT_LINKS_7708, QTKT_LINKS_4484, QTKT_LINKS_3338, QTKT_LINKS_3978];
+// Mã PL1 → quy trình trong QĐ 5728/QĐ-BYT (21/12/2017, Hướng dẫn QTKT Ngoại khoa, chuyên khoa Chấn thương chỉnh hình).
+// Chỉ các mã mà dữ liệu liên kết của bệnh viện ghi căn cứ QĐ 5728 và tên DVKT trùng nghĩa tên quy trình.
+// Chỉnh sửa lệch trục chi (chân chữ X, O) gắn cả hai quy trình chân chữ O và chân chữ X.
+// Chuyển gân điều trị liệt thần kinh mác chung gắn quy trình chuyển gân chi, vì quy trình này mô tả chuyển gân chày sau trong liệt thần kinh mác chung.
+// Chưa gắn vì QĐ 5728 không có quy trình cùng tên: các mã kết hợp xương vùng khuỷu, cẳng tay ở trẻ em, bàn chân khoèo Ponseti,
+// liệt đám rối (phẫu thuật thần kinh), xơ cứng cơ, trật khớp háng bẩm sinh, nhân nhầy đĩa đệm, ghép xương cuống mạch, thương tích bàn tay phức tạp,
+// các mã của chuyên khoa khác mà dữ liệu bệnh viện ghi nhầm QĐ 5728 (chích áp xe, khâu vết thương nhỏ, tai mũi họng, sản, chẩn đoán hình ảnh).
+export const QTKT_LINKS_5728: Record<string, { qd: string; nos: number[] }> = Object.fromEntries(
+  (
+    [
+      ["10.774", [1]], // Phẫu thuật lấy toàn bộ xương bánh chè
+      ["10.814", [3]], // Phẫu thuật chuyển vạt che phủ phần mềm cuống mạch rời
+      ["10.818", [4]], // Phẫu thuật tạo hình tổn thương dây chằng mạn tính của ngón I
+      ["10.822", [6]], // Phẫu thuật và điều trị trật khớp quay trụ dưới
+      ["10.823", [6]], // Phẫu thuật và điều trị trật khớp quay trụ dưới
+      ["10.829", [9]], // Phẫu thuật phương pháp Suave.Kapandji và điều trị viêm khớp quay trụ dưới
+      ["10.831", [10]], // Phẫu thuật điều trị khớp giả xương thuyền bằng mảnh ghép xương cuống mạch liền
+      ["10.834", [11]], // Phẫu thuật điều trị hội chứng chèn ép thần kinh quay
+      ["10.846", [50]], // Phẫu thuật làm cứng khớp cổ tay
+      ["10.847", [51]], // Phẫu thuật điều trị viêm bao hoạt dịch của gân gấp bàn ngón tay
+      ["10.850", [13]], // Phẫu thuật tạo hình điều trị tật dính ngón tay
+      ["10.852", [14]], // Phẫu thuật điều trị tật thiếu xương quay bẩm sinh
+      ["10.856", [54]], // Chỉnh hình tật dính quay trụ trên bẩm sinh
+      ["10.886", [16]], // Phẫu thuật điều trị đứt gân Achille tới muộn
+      ["10.888", [17]], // Chuyển gân điều trị liệt đám rối thần kinh cánh tay
+      ["10.889", [24]], // Chuyển gân điều trị liệt thần kinh mác chung
+      ["10.890", [18]], // Phẫu thuật chỉnh hình cổ bàn chân sau bại liệt
+      ["10.896", [19, 20]], // Chỉnh sửa lệch trục chi (chân chữ X, O)
+      ["10.898", [21]], // Phẫu thuật trật bánh chè bẩm sinh
+      ["10.899", [22]], // Phẫu thuật trật bánh chè mắc phải
+      ["10.907", [23]], // Phẫu thuật cứng gối theo phương pháp JUDET
+      ["10.946", [24]], // Phẫu thuật chuyển gân chi (Chuyển gân chày sau, chày trước, cơ mác bên dài)
+      ["10.951", [56]], // Phẫu thuật gỡ dính khớp gối
+      ["10.952", [25]], // Phẫu thuật sửa mỏm cụt chi
+      ["10.954", [57]], // Phẫu thuật vết thương phần mềm đơn giản/rách da đầu
+      ["10.955", [58]], // Phẫu thuật vết thương phần mềm phức tạp
+      ["10.956", [59]], // Phẫu thuật làm sạch ổ khớp
+      ["10.957", [26]], // Phẫu thuật điều trị gãy xương/đặt lại xương trên một vùng chi thể (không sử dụng các phương tiện kết hợp xương)
+      ["10.959", [27]], // Phẫu thuật chuyển da, cơ che phủ
+      ["10.961", [61]], // Phẫu thuật vá da diện tích từ 5-10cm2
+      ["10.962", [62]], // Phẫu thuật vá da diện tích >10cm2
+      ["10.975", [28]], // Phẫu thuật gỡ dính thần kinh
+      ["10.976", [29]], // Phẫu thuật chuyển giường thần kinh trụ
+      ["10.983", [30]], // Phẫu thuật vết thương khớp
+      ["10.996", [31]], // Nắn, bó bột gãy xương đòn
+      ["10.1008", [33]], // Nắn, bó bột gãy Pouteau - Colles
+      ["10.1026", [34]], // Nắn, bó bột gãy Dupuptren
+    ] as const
+  ).map(([code, nos]) => [code, { qd: "5728/QĐ-BYT", nos: [...nos] }]),
+);
+
+const LINK_TABLES = [QTKT_LINKS, QTKT_LINKS_7708, QTKT_LINKS_4484, QTKT_LINKS_3338, QTKT_LINKS_3978, QTKT_LINKS_5728];
 
 /** Mã bất kỳ (PL1 "10.507", mã tương đương "10.0507.0459", có hậu tố _GT) → mã PL1 "10.507". */
 export function qtktKey(code: string): string {
