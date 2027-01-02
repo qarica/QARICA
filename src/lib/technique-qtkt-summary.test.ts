@@ -300,6 +300,16 @@ describe("Tóm tắt QTKT QĐ 5728/QĐ-BYT (Chấn thương chỉnh hình) gắn
     expect(qt52?.performers).toBe("Người thực hiện chuyên khoa tiêu hóa đã được đào tạo phẫu thuật nội soi cơ bản");
   });
 
+  it("QĐ 4484 có người thực hiện cho đủ 88 quy trình theo mục Chuẩn bị của bản gốc", () => {
+    const thieu = qd4484.procedures.filter((p) => !("performers" in p)).map((p) => p.no);
+    expect(thieu).toEqual([]);
+    const qt5 = qd4484.procedures.find((p) => p.no === 5);
+    expect(qt5?.page).toBe(12);
+    expect(qt5?.performers).toBe("Phẫu thuật viên là bác sĩ chuyên khoa chấn thương chỉnh hình");
+    const qt84 = qd4484.procedures.find((p) => p.no === 84);
+    expect(qt84?.performers).toBe("Phẫu thuật viên chuyên khoa chấn thương chỉnh hình đã được đào tạo về thay khớp; 2 phẫu thuật viên phụ mổ");
+  });
+
   it("không gắn khi QĐ 5728 không có quy trình cùng tên", () => {
     expect(qtktSummariesFor("10.892")).toEqual([]); // bàn chân khoèo Ponseti
     expect(qtktSummariesFor("10.913")).toEqual([]); // kết hợp xương gãy Monteggia
