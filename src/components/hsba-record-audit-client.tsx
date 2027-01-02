@@ -7,6 +7,7 @@ import { VnDateInput } from "@/components/vn-date-input";
 import { auditTypeUsesDocument } from "@/lib/hsba-document-link";
 import { hsbaAuditHref } from "@/lib/hsba-audit-routes";
 import { INTERNAL_AUDIT_TYPES, INTERNAL_AUDIT_TYPE_LABEL, type InternalAuditType } from "@/lib/internal-audit-types";
+import { BYT_QTKT_BADGE } from "@/lib/qtkt-criteria";
 
 export type RecordTemplateOption = {
   id: string;
@@ -16,6 +17,8 @@ export type RecordTemplateOption = {
   auditType: InternalAuditType;
   document: { id: string; title: string; document_code: string | null } | null;
   documentReviewNeeded?: boolean;
+  /** Mẫu xây từ QTKT Bộ Y tế (có tiêu chí ghi căn cứ "QĐ … · QT …"). */
+  fromByt?: boolean;
 };
 type Department = { id: string; name: string };
 type SectionState = { results: Record<string, ScoreResult>; notes: Record<string, string>; saved: string | null; error: string; items: ScoringItem[]; groups: ScoringGroup[]; loading: boolean; loadedVersionId?: string };
@@ -207,7 +210,7 @@ export function HsbaRecordAuditClient({
                   <div className="hsba-check-template">
                     <select className="input" aria-label={`Bảng kiểm ${INTERNAL_AUDIT_TYPE_LABEL[type]}`} value={templateByType[type]} disabled={!!section.saved} onChange={(e) => { setTemplateByType((v) => ({ ...v, [type]: e.target.value })); setPickNotice((v) => ({ ...v, [type]: "" })); }}>
                       <option value="">{options.length ? "- Chọn bảng kiểm -" : "- Chưa có bảng kiểm đã phát hành -"}</option>
-                      {options.map((t) => <option key={t.id} value={t.id}>{t.name} (v{t.versionNo}){t.document ? ` · ${t.document.title}` : ""}</option>)}
+                      {options.map((t) => <option key={t.id} value={t.id}>{t.name} (v{t.versionNo}){t.fromByt ? ` · ${BYT_QTKT_BADGE}` : ""}{t.document ? ` · ${t.document.title}` : ""}</option>)}
                     </select>
                     {usesDocument && !section.saved ? (
                       <button type="button" className="button secondary small" onClick={() => setPickerOpen((v) => ({ ...v, [type]: !v[type] }))}>Tìm theo văn bản</button>

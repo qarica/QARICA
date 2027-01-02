@@ -16,6 +16,8 @@ export type ChecklistVersionSummary = {
   status: ChecklistVersionStatus;
   published_at: string | null;
   item_count: number;
+  /** Căn cứ QTKT Bộ Y tế của các tiêu chí lấy từ Bộ Y tế ("QĐ 1296 · QT 190"); rỗng nếu mẫu do bệnh viện tự soạn. */
+  byt_refs: string[];
 };
 
 export type ChecklistLinkedDocument = { id: string; title: string; document_code: string | null; version_label: string | null };
