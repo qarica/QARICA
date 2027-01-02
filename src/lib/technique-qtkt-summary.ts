@@ -618,3 +618,22 @@ export function qtktSummariesFor(code: string): QtktSummary[] {
     });
   });
 }
+
+const fold = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
+
+/** Tìm quy trình đã tóm tắt theo mã DVKT (PL1 hoặc mã tương đương) hoặc theo tên quy trình (mọi từ đều phải có). */
+export function qtktSearch(query: string, limit = 12): QtktSummary[] {
+  const q = String(query).trim();
+  if (!q) return [];
+  const byCode = qtktKey(q) ? qtktSummariesFor(q) : [];
+  if (byCode.length) return byCode.slice(0, limit);
+  const words = fold(q).split(/\s+/).filter((w) => w.length >= 2);
+  if (!words.length) return [];
+  const out: QtktSummary[] = [];
+  for (const vol of VOLUMES) for (const p of vol.procedures) {
+    const t = fold(p.title);
+    if (words.every((w) => t.includes(w))) out.push({ ...p, qd: vol.qd, qd_year: vol.qd_date.slice(0, 4), qd_title: vol.title, note: vol.note });
+    if (out.length >= limit) return out;
+  }
+  return out;
+}

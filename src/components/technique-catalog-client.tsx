@@ -2,6 +2,8 @@
 
 
 import { DecisionCell, useDecisionIndex } from "./technique-decision-cell";
+import { QtktSummaryList } from "./qtkt-summary-list";
+import type { QtktSummary } from "@/lib/technique-qtkt-summary";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -212,10 +214,11 @@ export function TechniqueCatalogClient({ departments, groups, canManage, kpi }: 
                   </tr>
                   {openId === it.id ? (
                     <tr className="tc-variants"><td colSpan={canManage ? 8 : 7}>
-                      {/* Anh Vinh 30/12: Chi tiết chỉ giữ mã PL2; HIS, điều kiện thanh toán, ICD xem ở Tra cứu của Rà soát chi phí BHYT; ô gắn QTKT tạm ẩn, dùng cột QĐ QTKT của Bộ Y tế. */}
+                      {/* Anh Vinh 30/12: Chi tiết chỉ giữ mã PL2; HIS, điều kiện thanh toán, ICD xem ở Tra cứu của Rà soát chi phí BHYT; ô gắn QTKT tạm ẩn, dùng cột QĐ QTKT của Bộ Y tế. Anh Vinh 2/1: thêm tóm tắt QTKT của Bộ Y tế (một dòng mỗi quy trình, bấm mở) để kiểm tuân thủ. */}
                       <dl className="tc-detail">
                         <div><dt>Mã TT23 (PL2)</dt><dd>{it.tt23_code || it.pl2_code ? <span className="code-pill">{it.tt23_code || it.pl2_code}</span> : "—"}{!it.tt23_code && (it.pl2_count ?? 0) > 1 ? <span className="subline">+{(it.pl2_count ?? 1) - 1} mã PL2 khác</span> : null}{it.pl2_name ? <span className="subline" title="Tên theo Phụ lục 2 TT23">{it.pl2_name}</span> : null}{it.tt23_status === "CONVERTED" ? <span className="tc-tick" role="img" aria-label={TT23_STATUS_LABEL[it.tt23_status]} title={TT23_STATUS_LABEL[it.tt23_status]}>✓</span> : <span className={`status-badge ${it.tt23_status === "NOT_APPLICABLE" ? "muted" : "warning"}`}>{TT23_STATUS_LABEL[it.tt23_status]}</span>}</dd></div>
                       </dl>
+                      <TechniqueQtkt code={it.code} />
                     </td></tr>
                   ) : null}
                   </Fragment>
@@ -763,4 +766,17 @@ export function TechniquePrivilegesClient({ initialCredentialId = "", credential
 function conversionPercent(done: number, total: number) {
   if (!total) return 0;
   return done === total ? 100 : Math.min(99.99, Math.round(done / total * 10000) / 100);
+}
+
+/** Chi tiết kỹ thuật: tóm tắt QTKT của Bộ Y tế gắn với mã (mỗi quy trình một dòng, bấm mở). Chỉ tải khi mở Chi tiết. */
+function TechniqueQtkt({ code }: { code: string }) {
+  const [items, setItems] = useState<QtktSummary[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch(`/api/qtkt-summary?code=${encodeURIComponent(code)}`).then((r) => r.json()).then((j) => { if (live) setItems(j.items || []); }).catch(() => { if (live) setItems([]); });
+    return () => { live = false; };
+  }, [code]);
+  if (items === null) return null;
+  if (!items.length) return <span className="subline">Chưa có tóm tắt quy trình kỹ thuật của Bộ Y tế cho mã này.</span>;
+  return <QtktSummaryList items={items} />;
 }
