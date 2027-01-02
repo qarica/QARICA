@@ -138,7 +138,7 @@ export async function POST(request: Request) {
       document: linkedDocument,
       document_review_needed: false,
       published_version: null,
-      draft_version: { id: versionId, version_no: 1, status: "DRAFT", published_at: null, item_count: 0 },
+      draft_version: { id: versionId, version_no: 1, status: "DRAFT", published_at: null, item_count: 0, byt_refs: [] },
     } satisfies ChecklistTemplateSummary,
   });
 }
