@@ -8,12 +8,15 @@ import qd4484 from "@/data/qtkt/qd4484-2016.json";
 import qd3338 from "@/data/qtkt/qd3338-2013.json";
 import qd3978 from "@/data/qtkt/qd3978-2012.json";
 import qd5728 from "@/data/qtkt/qd5728-2017.json";
+import qd1296 from "@/data/qtkt/qd1296-2026.json";
 
-export type QtktProcedure = { no: number; title: string; page?: number; indications: string[]; contraindications: string[]; steps: string[] };
+// performers, duration, place: mục "Người thực hiện", "Thời gian thực hiện", "Địa điểm thực hiện" của quy trình gốc,
+// để khi kiểm tuân thủ QTKT đối chiếu được ê kíp, thời gian và nơi làm ghi trong hồ sơ.
+export type QtktProcedure = { no: number; title: string; page?: number; indications: string[]; contraindications: string[]; steps: string[]; performers?: string; duration?: string; place?: string };
 export type QtktVolume = { qd: string; qd_date: string; title: string; note: string; procedures: QtktProcedure[] };
 export type QtktSummary = QtktProcedure & { qd: string; qd_year: string; qd_title: string; note: string };
 
-const VOLUMES: QtktVolume[] = [qd201 as QtktVolume, qd7708 as QtktVolume, qd4484 as QtktVolume, qd3338 as QtktVolume, qd3978 as QtktVolume, qd5728 as QtktVolume];
+const VOLUMES: QtktVolume[] = [qd201 as QtktVolume, qd7708 as QtktVolume, qd4484 as QtktVolume, qd3338 as QtktVolume, qd3978 as QtktVolume, qd5728 as QtktVolume, qd1296 as QtktVolume];
 
 // Mã PL1 (chương.số theo TT 23) → [quyết định, các số quy trình]. Chỉ các mã mà dữ liệu liên kết của bệnh viện ghi căn cứ QĐ 201/QĐ-BYT (16/01/2014).
 // Mổ mở và nội soi là hai quy trình khác nhau: ví dụ 10.506 (cắt ruột thừa mổ mở đơn thuần) và 10.621 (cắt túi mật mổ mở)
@@ -475,7 +478,126 @@ export const QTKT_LINKS_5728: Record<string, { qd: string; nos: number[] }> = Ob
   ).map(([code, nos]) => [code, { qd: "5728/QĐ-BYT", nos: [...nos] }]),
 );
 
-const LINK_TABLES = [QTKT_LINKS, QTKT_LINKS_7708, QTKT_LINKS_4484, QTKT_LINKS_3338, QTKT_LINKS_3978, QTKT_LINKS_5728];
+// Mã PL1 → quy trình trong QĐ 1296/QĐ-BYT (08/05/2026) Hướng dẫn quy trình kỹ thuật về Sản phụ khoa - Tập 1.
+// Gồm các mã mà dữ liệu liên kết của bệnh viện ghi căn cứ QĐ 1296, và các mã Sản trước đây ghi QĐ 1377/QĐ-BYT (2013, đã hết hiệu lực,
+// được QĐ 1296 thay thế) hoặc ghi nhầm QĐ 5728, khi QĐ 1296 có quy trình cùng tên. Tên DVKT gộp hai kỹ thuật (ví dụ cắt vách ngăn
+// và mở thông âm đạo, u buồng trứng hoặc phần phụ, khâu rách cổ tử cung và âm đạo) gắn cả hai quy trình.
+// Xoắn polyp cổ tử cung gắn quy trình 104 (cắt polype đường âm đạo, có bước kẹp xoắn cuống), không gắn quy trình 90 dành cho polype lớn.
+// Chưa gắn vì QĐ 1296 Tập 1 không có quy trình cùng tên: nội soi buồng tử cung can thiệp (13.128, 20.103, tên quá chung),
+// nội soi bóc u lạc nội mạc tử cung (13.77), nội soi điều trị vô sinh (13.97), phẫu thuật vết thương tầng sinh môn đơn giản (3.3407).
+export const QTKT_LINKS_1296: Record<string, { qd: string; nos: number[] }> = Object.fromEntries(
+  (
+    [
+      ["3.2247", [88]], // Cắt cụt cổ tử cung
+      ["3.2252", [97, 98]], // Phẫu thuật cắt vách ngăn âm đạo, mở thông âm đạo
+      ["3.2254", [70]], // Phẫu thuật mở bụng xử trí viêm phúc mạc tiểu khung, viêm phần phụ, ứ mủ vòi trứng
+      ["3.2256", [99]], // Phẫu thuật làm lại tầng sinh môn và cơ vòng do rách phức tạp
+      ["3.2258", [111]], // Chích áp xe tuyến Bartholin
+      ["3.2260", [121]], // Chọc dò túi cùng Douglas
+      ["3.2261", [127]], // Chọc hút dịch do máu tụ sau mổ
+      ["3.2262", [108]], // Lấy dị vật âm đạo
+      ["3.2263", [109]], // Khâu rách cùng đồ âm đạo
+      ["3.2732", [58, 59]], // Phẫu thuật mở bụng cắt u buồng trứng hoặc cắt phần phụ
+      ["3.2733", [92]], // Cắt u thành âm đạo
+      ["3.3400", [175]], // Lấy máu tụ tầng sinh môn
+      ["3.3405", [121]], // Chọc dò túi cùng Douglas
+      ["3.3406", [181]], // Trích áp xe tầng sinh môn
+      ["3.4133", [69]], // Phẫu thuật nội soi xử trí viêm phúc mạc tiểu khung, viêm phần phụ, ứ mủ vòi trứng
+      ["3.4141", [63, 64]], // Phẫu thuật nội soi cắt u buồng trứng và phần phụ
+      ["12.279", [104]], // Thủ thuật xoắn polyp cổ tử cung, âm đạo
+      ["12.289", [57]], // Phẫu thuật cắt polip buồng tử cung
+      ["12.302", [29]], // Bóc nhân ung thư nguyên bào nuôi di căn âm đạo
+      ["12.309", [112]], // Bóc nang tuyến Bartholin
+      ["13.2", [191]], // Phẫu thuật lấy thai lần hai trở lên
+      ["13.3", [192]], // Phẫu thuật lấy thai trên người bệnh có sẹo mổ bụng cũ phức tạp
+      ["13.7", [190]], // Phẫu thuật lấy thai lần đầu
+      ["13.18", [201]], // Khâu tử cung do nạo thủng
+      ["13.19", [179]], // Giảm đau trong đẻ bằng phương pháp gây tê ngoài màng cứng
+      ["13.23", [150]], // Nonstress test (Khoa Sản)
+      ["13.24", [158]], // Đỡ đẻ ngôi ngược (*)
+      ["13.25", [162]], // Nội xoay thai
+      ["13.26", [157]], // Đỡ đẻ từ sinh đôi trở lên
+      ["13.27", [167]], // Forceps
+      ["13.28", [168]], // Giác hút
+      ["13.30", [171, 172]], // Khâu phục hồi rách cổ tử cung, âm đạo
+      ["13.32", [175]], // Lấy khối máu tụ âm đạo, tầng sinh môn
+      ["13.33", [156]], // Đỡ đẻ thường ngôi chỏm
+      ["13.40", [184]], // Làm thuốc vết khâu tầng sinh môn nhiễm khuẩn
+      ["13.48", [117]], // Nong cổ tử cung do bế sản dịch
+      ["13.49", [180]], // Nạo sót thai, nạo sót rau sau sẩy, sau đẻ
+      ["13.51", [183]], // Điều trị tắc tia sữa bằng sóng ngắn, hồng ngoại
+      ["13.52", [188]], // Khâu vòng cổ tử cung
+      ["13.53", [189]], // Cắt chỉ khâu vòng cổ tử cung
+      ["13.54", [181]], // Chích áp xe tầng sinh môn
+      ["13.55", [34]], // Phẫu thuật nội soi cắt tử cung hoàn toàn và vét hạch chậu hai bên
+      ["13.62", [36]], // Phẫu thuật Wertheim (cắt tử cung tận gốc + vét hạch)
+      ["13.63", [33]], // Phẫu thuật nội soi cắt tử cung hoàn toàn
+      ["13.64", [45]], // Phẫu thuật nội soi cắt tử cung bán phần
+      ["13.65", [52]], // Phẫu thuật nội soi bóc u xơ tử cung
+      ["13.67", [49]], // Phẫu thuật cắt tử cung đường âm đạo
+      ["13.70", [47]], // Phẫu thuật mở bụng cắt tử cung bán phần
+      ["13.71", [54]], // Phẫu thuật mở bụng bóc u xơ tử cung
+      ["13.72", [58, 59]], // Phẫu thuật mở bụng cắt u buồng trứng hoặc cắt phần phụ
+      ["13.73", [69]], // Phẫu thuật nội soi xử trí viêm phúc mạc tiểu khung, viêm phần phụ, ứ mủ vòi trứng
+      ["13.74", [70]], // Phẫu thuật mở bụng xử trí viêm phúc mạc tiểu khung, viêm phần phụ, ứ mủ vòi trứng
+      ["13.80", [63]], // Phẫu thuật nội soi cắt u nang buồng trứng xoắn
+      ["13.81", [63, 67]], // Phẫu thuật nội soi cắt u nang buồng trứng, nang cạnh vòi tử cung
+      ["13.82", [63, 146]], // Phẫu thuật nội soi cắt u nang buồng trứng kèm triệt sản
+      ["13.83", [63, 64]], // Phẫu thuật nội soi cắt u buồng trứng và phần phụ
+      ["13.88", [66]], // Phẫu thuật nội soi thai ngoài tử cung vỡ
+      ["13.90", [66]], // Phẫu thuật nội soi thai ngoài tử cung chưa vỡ
+      ["13.91", [71]], // Phẫu thuật chửa ngoài tử cung vỡ có choáng
+      ["13.92", [71]], // Phẫu thuật chửa ngoài tử cung không có choáng
+      ["13.93", [71]], // Phẫu thuật chửa ngoài tử cung thể huyết tụ thành nang
+      ["13.101", [80]], // Phẫu thuật Crossen
+      ["13.102", [81]], // Phẫu thuật Manchester
+      ["13.109", [97, 98]], // Phẫu thuật cắt vách ngăn âm đạo, mở thông âm đạo
+      ["13.112", [99]], // Phẫu thuật làm lại tầng sinh môn và cơ vòng do rách phức tạp
+      ["13.114", [29]], // Bóc nhân ung thư nguyên bào nuôi di căn âm đạo
+      ["13.115", [101, 102]], // Phẫu thuật bóc khối lạc nội mạc tử cung ở tầng sinh môn, thành bụng
+      ["13.121", [43]], // Phẫu thuật nội soi buồng tử cung cắt nhân xơ tử cung dưới niêm mạc
+      ["13.122", [42]], // Phẫu thuật nội soi buồng tử cung cắt polip buồng tử cung
+      ["13.124", [40]], // Phẫu thuật nội soi buồng tử cung tách dính buồng tử cung
+      ["13.127", [38]], // Nội soi buồng tử cung chẩn đoán
+      ["13.129", [39]], // Nội soi buồng tử cung + sinh thiết buồng tử cung
+      ["13.136", [103]], // Làm lại vết mổ thành bụng (bục, tụ máu, nhiễm khuẩn...) sau phẫu thuật sản phụ khoa
+      ["13.140", [87]], // Khoét chóp cổ tử cung
+      ["13.141", [88]], // Cắt cụt cổ tử cung
+      ["13.143", [90]], // Phẫu thuật cắt polip cổ tử cung
+      ["13.144", [104]], // Thủ thuật xoắn polip cổ tử cung, âm đạo
+      ["13.145", [105]], // Điều trị tổn thương cổ tử cung bằng đốt điện, đốt nhiệt, đốt laser, áp lạnh...
+      ["13.147", [92]], // Cắt u thành âm đạo
+      ["13.148", [108]], // Lấy dị vật âm đạo
+      ["13.149", [109]], // Khâu rách cùng đồ âm đạo
+      ["13.150", [100]], // Làm lại thành âm đạo, tầng sinh môn
+      ["13.151", [111]], // Chích áp xe tuyến Bartholin
+      ["13.152", [112]], // Bóc nang tuyến Bartholin
+      ["13.153", [126]], // Chích rạch màng trinh do ứ máu kinh
+      ["13.156", [117]], // Nong buồng tử cung đặt dụng cụ chống dính
+      ["13.157", [118]], // Hút buồng tử cung do rong kinh, rong huyết
+      ["13.158", [120]], // Nạo hút thai trứng
+      ["13.159", [122]], // Dẫn lưu cùng đồ Douglas
+      ["13.160", [121]], // Chọc dò túi cùng Douglas
+      ["13.161", [127]], // Chọc hút dịch do máu tụ sau mổ
+      ["13.163", [25]], // Chích áp xe vú
+      ["13.166", [124]], // Soi cổ tử cung
+      ["13.174", [6]], // Cắt u vú lành tính
+      ["13.175", [1]], // Bóc nhân xơ vú
+      ["13.221", [227]], // Phẫu thuật nội soi lấy dụng cụ tử cung trong ổ bụng
+      ["13.223", [146]], // Phẫu thuật nội soi triệt sản nữ
+      ["13.224", [147]], // Triệt sản nữ qua đường rạch nhỏ
+      ["13.231", [232, 233]], // Phá thai bằng thuốc cho tuổi thai đến hết 8 tuần
+      ["13.238", [235, 236]], // Phá thai từ tuần thứ 6 đến hết 12 tuần bằng phương pháp hút chân không
+      ["13.239", [232, 233]], // Phá thai bằng thuốc cho tuổi thai đến hết 7 tuần
+      ["20.98", [38]], // Nội soi buồng tử cung chẩn đoán
+      ["20.102", [40]], // Nội soi buồng tử cung tách dính buồng tử cung
+      ["27.421", [52]], // Phẫu thuật nội soi bóc u xơ tử cung
+      ["27.422", [42]], // Phẫu thuật nội soi buồng tử cung cắt polyp
+    ] as const
+  ).map(([code, nos]) => [code, { qd: "1296/QĐ-BYT", nos: [...nos] }]),
+);
+
+const LINK_TABLES = [QTKT_LINKS, QTKT_LINKS_7708, QTKT_LINKS_4484, QTKT_LINKS_3338, QTKT_LINKS_3978, QTKT_LINKS_5728, QTKT_LINKS_1296];
 
 /** Mã bất kỳ (PL1 "10.507", mã tương đương "10.0507.0459", có hậu tố _GT) → mã PL1 "10.507". */
 export function qtktKey(code: string): string {
