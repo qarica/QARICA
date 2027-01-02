@@ -22,7 +22,10 @@
         "Khâu phục hồi da bằng khâu luồn dưới da chỉ tiêu; băng ép bằng băng chun quanh ngực, đặt dẫn lưu nếu nghi diện bóc tách còn chảy máu",
         "Gửi tổ chức bóc bỏ xét nghiệm giải phẫu bệnh; đánh giá người bệnh, hoàn thiện hồ sơ, bàn giao",
         "Tai biến chảy máu: tổ chức vú lỏng lẻo dễ chảy máu, cần vừa bóc tách vừa cầm máu và khâu ép hết đáy diện bóc tách"
-      ]
+      ],
+      "performers": "01 thủ thuật viên chính (bác sĩ), 01-02 thủ thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 0,5-2 giờ",
+      "place": "Phòng thủ thuật"
     },
     {
       "no": 6,
@@ -46,7 +49,10 @@
         "Cầm máu thật kỹ bằng dao điện hoặc buộc chỉ, khâu cầm máu; khâu phục hồi tuyến vú bằng chỉ tự tiêu 3.0 hoặc 4.0",
         "Diện bóc tách rộng có thể đặt dẫn lưu; khâu da mũi rời hoặc luồn trong da bằng chỉ không tiêu, cắt chỉ sau 1 tuần",
         "Tai biến: chảy máu, dị ứng thuốc; chảy máu sau mổ (mở lại vết mổ cầm máu, băng ép); nhiễm trùng vết mổ (kháng sinh 7-10 ngày, thay băng hằng ngày)"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh), 01 điều dưỡng",
+      "duration": "khoảng 1-3 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 25,
@@ -66,7 +72,10 @@
         "Bơm rửa ổ áp xe bằng Oxy già rồi Povidone-iodine",
         "Để da hở, đặt gạc trong ổ áp xe để dẫn lưu mủ và cầm máu, rút sau 12 giờ; dùng thuốc giảm đau, kháng sinh 5-7 ngày, thuốc chống phù nề",
         "Tai biến: chảy máu (khâu chỗ chảy máu, kháng sinh), không thoát mủ (mở thông lại, kháng sinh tiêm)"
-      ]
+      ],
+      "performers": "01 thủ thuật viên chính, 01 thủ thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1/4-1/2 giờ",
+      "place": "Phòng thủ thuật hoặc phòng phẫu thuật"
     },
     {
       "no": 29,
@@ -86,7 +95,10 @@
         "Khâu lại vỏ u bằng chỉ tiêu nhỏ; chèn gạc nếu rỉ máu",
         "Đánh giá người bệnh, hoàn thiện hồ sơ, bàn giao",
         "Tai biến trong mổ: tổn thương niệu đạo (mời ngoại tiết niệu), tổn thương trực tràng (mời ngoại tiêu hóa); sau mổ: toác vết mổ do nhiễm khuẩn (chăm sóc, khâu thì 2); muộn: hẹp lỗ âm đạo, giảm khoái cảm, đau khi quan hệ"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 01-02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-2 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 33,
@@ -112,7 +124,10 @@
         "Đốt và cắt 2 dây chằng tròn; đốt cắt 2 dây chằng thắt lưng - buồng trứng hoặc dây chằng tử cung - buồng trứng nếu để lại buồng trứng; mở lá phúc mạc, đẩy bàng quang xuống, đốt cắt 2 động mạch tử cung",
         "Cắt rời tử cung khỏi âm đạo, lấy bệnh phẩm qua đường âm đạo, khâu mỏm âm đạo (qua âm đạo hoặc qua nội soi); kiểm tra cầm máu, rửa bụng, kiểm tra niệu quản, bàng quang, trực tràng; rút Trocar, khâu lỗ chọc",
         "Tai biến: tắc mạch do khí, tràn khí dưới da, tổn thương mạch máu lớn hoặc tạng do chọc Trocar, tổn thương bàng quang, niệu quản, ruột, chảy máu (chuyển mổ mở nếu cầm máu khó); sau mổ: chảy máu (mổ lại cầm máu, hồi sức), nhiễm trùng, viêm phúc mạc (mổ lại rửa, dẫn lưu), tắc ruột"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-3 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 34,
@@ -133,7 +148,10 @@
         "Cắt tử cung triệt căn: cắt lá phúc mạc túi cùng trước, đẩy bàng quang xuống thấp, cắt động mạch tử cung ở chỗ phân nhánh từ động mạch hạ vị, cắt 2 dây chằng tử cung - cùng, đẩy trực tràng xuống, cắt tử cung hoàn toàn và 1/3 trên âm đạo, khâu mỏm âm đạo",
         "Kiểm tra cầm máu, niệu quản, bàng quang; tháo CO2, rút Trocar, khâu lỗ chọc",
         "Tai biến: tắc mạch do khí, tràn khí dưới da, tổn thương mạch máu lớn, ruột, bàng quang do chọc Trocar; tổn thương tiêu hóa, tiết niệu, mạch máu khi vét hạch (hội chẩn chuyên khoa); chảy máu (mở bụng nếu cầm máu khó); sau mổ: chảy máu, nhiễm trùng, viêm phúc mạc, tắc ruột"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-3 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 36,
@@ -153,7 +171,10 @@
         "Thì 3 cắt tử cung triệt căn: cắt lá phúc mạc túi cùng trước, đẩy bàng quang xuống, cắt động mạch tử cung ở chỗ phân nhánh từ động mạch hạ vị, cắt 2 dây chằng tử cung - cùng, cắt tử cung hoàn toàn và 1/3 trên âm đạo, khâu mỏm âm đạo",
         "Thì 4 đóng bụng: kiểm tra cầm máu, niệu quản, bàng quang, chèn vật liệu cầm máu vào vị trí vét hạch, đóng bụng theo các lớp giải phẫu",
         "Tai biến: chảy máu trong mổ, tổn thương tiêu hóa, tiết niệu (hội chẩn chuyên khoa); sau mổ: chảy máu (mổ lại, hồi sức), nhiễm trùng, viêm phúc mạc (mổ lại rửa, dẫn lưu), tắc ruột"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02-03 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 2-3 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 38,
@@ -176,7 +197,10 @@
         "Đưa dụng cụ qua ống soi để sinh thiết hoặc làm thủ thuật khác nếu cần",
         "Đánh giá người bệnh, hoàn thiện hồ sơ, bàn giao",
         "Tai biến: thủng tử cung (ngừng thủ thuật, soi ổ bụng đánh giá và xử trí), quá tải tuần hoàn do dịch vào mạch máu (không làm quá 30 phút, kiểm soát dịch vào ra, dùng máy bơm hút chuyên dụng); sau mổ: nhiễm khuẩn (kháng sinh dự phòng); muộn: dính buồng tử cung"
-      ]
+      ],
+      "performers": "01 thủ thuật viên chính, 01-02 thủ thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1/2-1 giờ",
+      "place": "Phòng thủ thuật hoặc phòng phẫu thuật"
     },
     {
       "no": 39,
@@ -199,7 +223,10 @@
         "Dùng kẹp hình tim gắp tổn thương hoặc thìa nạo buồng tử cung tại vị trí đã xác định lúc soi",
         "Lấy bệnh phẩm xét nghiệm mô bệnh học; đánh giá người bệnh, hoàn thiện hồ sơ, bàn giao",
         "Tai biến: thủng tử cung, tổn thương ruột, bàng quang, trực tràng (ngừng thủ thuật, soi ổ bụng đánh giá, chuyển mổ mở nếu cần), quá tải tuần hoàn (không quá 30 phút, kiểm soát dịch vào ra); sau mổ: nhiễm khuẩn, chảy máu (mổ lại cầm máu, hồi sức); muộn: dính buồng tử cung"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 0,25-1 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 40,
@@ -219,7 +246,10 @@
         "Soi buồng tử cung phẫu thuật: nong cổ tử cung đến nến Hegar số 10.5, đưa kính soi phẫu thuật vào, dùng đầu cắt thẳng hay bóng lăn cắt tổn thương dính, chỉ cắt khi quan sát dính rõ ràng, cắt hết tổn thương dính",
         "Kiểm tra lại: soi lại buồng tử cung bảo đảm không chảy máu và buồng tử cung toàn vẹn, có thể đặt dụng cụ chuyên biệt chống dính lại; tháo Pozzi, kiểm tra chảy máu vị trí kẹp, sát khuẩn cổ tử cung, âm đạo, tháo mỏ vịt",
         "Tai biến: thủng tử cung (ngừng thủ thuật, soi ổ bụng đánh giá và xử trí), rách cổ tử cung hoặc tầng sinh môn (chèn gạc, khâu cầm máu), quá tải tuần hoàn (không phẫu thuật quá lâu, kiểm soát dịch vào ra); sau mổ: chảy máu (kiểm tra, cầm máu), nhiễm trùng (kháng sinh); muộn: dính lại buồng tử cung (soi buồng cắt dính)"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-2 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 42,
@@ -240,7 +270,10 @@
         "Soi buồng tử cung phẫu thuật: nới vòng cắt đến phía sau polype, bật dòng điện và kéo vòng về phía cổ tử cung để cắt polype; kẹp polype kéo ra qua lỗ cổ tử cung, polype to có thể cắt nhiều mảnh từ phía đỉnh xuống dần tới cuống",
         "Kiểm tra lại: soi lại buồng tử cung và vị trí cắt, chảy máu thì đốt điện cực cầm máu; tháo Pozzi, kiểm tra chảy máu, sát khuẩn cổ tử cung, âm đạo, tháo mỏ vịt",
         "Tai biến: thủng tử cung (ngừng thủ thuật, soi ổ bụng đánh giá), rách cổ tử cung hoặc tầng sinh môn (chèn gạc hoặc khâu), quá tải tuần hoàn (không phẫu thuật quá lâu, kiểm soát dịch vào ra); sau mổ: chảy máu (kiểm tra lại, cầm máu), nhiễm trùng (kháng sinh); muộn: dính buồng tử cung (soi buồng cắt dính)"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 0,5-1 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 43,
@@ -260,7 +293,10 @@
         "Lần lượt cắt từ bề mặt xuống sâu dần đến hết cuống u xơ hay đến mức tiếp xúc với bề mặt niêm mạc tử cung; lấy các mảnh cắt ra ngoài",
         "Kiểm tra lại: soi lại buồng tử cung và vị trí cắt, chảy máu thì đốt điện cực cầm máu; tháo Pozzi, sát khuẩn cổ tử cung, âm đạo, tháo mỏ vịt",
         "Tai biến: thủng tử cung (ngừng thủ thuật, soi ổ bụng đánh giá), rách cổ tử cung hoặc tầng sinh môn, quá tải tuần hoàn (kiểm soát dịch vào ra); sau mổ: chảy máu, nhiễm trùng (kháng sinh); muộn: dính buồng tử cung (soi buồng cắt dính)"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 0,5-1 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 45,
@@ -285,7 +321,10 @@
         "Cắt tử cung ngang đoạn eo (nơi bám phúc mạc đoạn dưới), đốt cầm máu mỏm cắt; lấy bệnh phẩm bằng Morcellator",
         "Kiểm tra ổ bụng: rửa sạch, kiểm tra cuống mạch, mỏm cắt, niệu quản, bàng quang, trực tràng; tháo CO2, rút Trocar, khâu da",
         "Tai biến: tắc mạch do khí, tràn khí dưới da, tổn thương mạch máu lớn hoặc tạng do chọc Trocar, tổn thương bàng quang, niệu quản, ruột khi tách dính, chảy máu (mở bụng nếu cầm máu khó); sau mổ: chảy máu (mổ lại, hồi sức), nhiễm trùng, viêm phúc mạc, tắc ruột"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-3 giờ",
+      "place": "Phòng thực hiện kỹ thuật"
     },
     {
       "no": 47,
@@ -308,7 +347,10 @@
         "Cắt tử cung vòng quanh ngang eo, chếch xuống về phía lỗ cổ tử cung tạo hình chóp nông; khâu mỏm cắt chữ X hoặc mũi rời",
         "Phủ phúc mạc mỏm cắt và cuống mạch, lau sạch cùng đồ Douglas, kiểm tra ổ bụng, niệu quản; đóng thành bụng theo các lớp giải phẫu",
         "Tai biến: tai biến gây mê (kém thông khí, trào ngược, tụt huyết áp, loạn nhịp), theo dõi sát tim mạch hô hấp; sau mổ: chảy máu do tuột chỉ (mổ lại cầm máu, hồi sức), tổn thương tiêu hóa, tiết niệu (hội chẩn ngoại), nhiễm trùng, viêm phúc mạc, tắc mạch; muộn: tắc ruột"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-3 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 49,
@@ -332,7 +374,10 @@
         "Cắt cuống phần phụ, dây chằng tròn (thường để lại 2 phần phụ), khâu riêng cuống mạch dây chằng tử cung - buồng trứng và dây chằng tròn; kiểm tra chảy máu, lau sạch cùng đồ",
         "Đóng phúc mạc cùng đồ, khâu thành âm đạo; đặt thông tiểu theo dõi 2-3 ngày, sát trùng âm hộ hằng ngày bằng Povidone-iodine, chèn gạc thì rút sau 24 giờ, cho ngồi dậy sớm sau 8-12 giờ",
         "Tai biến trong mổ: không kéo được tử cung xuống, chảy máu do tuột chỉ, tổn thương niệu quản, bàng quang, trực tràng, ruột (chuyển mổ mở hoặc nội soi); sau mổ: chảy máu (mổ lại, hồi sức), nhiễm trùng, viêm phúc mạc; muộn: tắc ruột do dính"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-3 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 52,
@@ -354,7 +399,10 @@
         "Thì 4: dùng morcelator bào nhỏ u xơ, nên cho bệnh phẩm vào túi trước khi bào để tránh rơi vãi",
         "Thì 5: rửa tiểu khung, kiểm tra diện khâu không chảy máu; tháo CO2, rút Trocar, khâu da; theo dõi sinh tồn, ổ bụng, vết chọc, ra máu âm đạo, cắt chỉ sau 2-3 ngày, ổn định ra viện sau 3-5 ngày",
         "Tai biến: gây mê (theo dõi sát tim mạch hô hấp), tắc mạch do khí, tràn khí dưới da, tổn thương mạch máu lớn, ruột, bàng quang, niệu quản (hay do đốt điện), chảy máu diện bóc (mở bụng nếu khó); sau mổ: chảy máu, nhiễm trùng, viêm phúc mạc; tái khám 1 tháng rồi mỗi 6-12 tháng, mổ lấy thai chủ động sau bóc nhân xơ"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-3 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 54,
@@ -379,7 +427,10 @@
         "Khâu kín khoang bóc tách từng lớp bằng mũi chữ X chỉ Vicryl hoặc khâu vắt V-lock, lớp đầu lấy hết đáy khoang, lớp ngoài cùng khâu vắt lộn mép vào trong",
         "Lau sạch ổ bụng, kiểm tra niệu quản, đóng thành bụng theo từng lớp giải phẫu",
         "Tai biến: chảy máu (mũi chữ X, kẹp tạm, thắt động mạch tử cung 2 bên; không cầm được phải cắt tử cung bán phần), thủng khoang bóc tách thông buồng tử cung (khâu phục hồi niêm mạc, cơ), tổn thương tiêu hóa, tiết niệu; sau mổ: chảy máu trong ổ bụng (tăng co, truyền máu, mổ lại), nhiễm trùng, viêm phúc mạc, tụ máu thành bụng; tái khám 1 tháng rồi mỗi 6-12 tháng, mổ lấy thai chủ động sau bóc nhân xơ"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-2 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 57,
@@ -400,7 +451,10 @@
         "Đường âm đạo (polype tụt xuống cổ tử cung, âm đạo): sát khuẩn âm đạo, bộc lộ cổ tử cung, xác định cuống polype; kẹp Pozzi kéo polype ra, cắt sát cuống, lấy polype ra khỏi âm đạo",
         "Khâu ở vị trí cuống polype, sát trùng lại buồng tử cung, cổ tử cung, âm đạo, chèn meches vào vị trí cuống polype",
         "Tai biến: chảy máu (mũi chữ X, kẹp tạm, chèn gạc, thắt động mạch tử cung; không cầm được phải cắt tử cung bán phần), tổn thương tiêu hóa, tiết niệu; sau mổ: chảy máu trong ổ bụng (tăng co, truyền máu, mổ lại), nhiễm trùng, viêm phúc mạc, tụ máu thành bụng, ra máu âm đạo; muộn: dính buồng tử cung"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-3 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 58,
@@ -419,7 +473,10 @@
         "Cắt buồng trứng có u: kẹp Kocher cặp cuống khối u dọc mạc treo sát khối u, cắt dây chằng tử cung - buồng trứng, cắt bỏ khối u, khâu mỏm cắt bằng chỉ Vicryl 1.0; u to thì chọc hút bớt dịch sau khi bọc lót kỹ; nghi ung thư thì hội chẩn ung thư, giải phẫu bệnh",
         "Gửi bệnh phẩm giải phẫu bệnh; lau sạch ổ bụng, kiểm tra diện khâu hoặc cuống buồng trứng, khâu tăng cường nếu chảy máu; đóng bụng theo lớp, băng vết thương",
         "Tai biến: chảy máu sau mổ (mổ lại cầm máu, hồi sức), tổn thương tiêu hóa, tiết niệu (hội chẩn ngoại), viêm phúc mạc (kháng sinh phối hợp, mổ lại rửa, dẫn lưu)"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 0,5-1,5 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 59,
@@ -442,7 +499,10 @@
         "Cắt phần phụ: kẹp Kocher cặp dây chằng thắt lưng - buồng trứng và dây chằng rộng sát tử cung, cặp kìm thứ hai cách 1-1,5 cm, cắt bỏ phần phụ, khâu mỏm cắt bằng chỉ Vicryl 1.0; u to thì chọc hút bớt dịch sau khi bọc lót; cắt hai phần phụ nếu có chỉ định; sinh thiết buồng trứng đối diện nếu ung thư ở người trẻ chưa có con",
         "Gửi bệnh phẩm giải phẫu bệnh; lau sạch ổ bụng, kiểm tra diện khâu, khâu tăng cường nếu chảy máu; đóng bụng theo lớp, băng vết thương",
         "Tai biến: tổn thương tiêu hóa, tiết niệu (hội chẩn ngoại); sau mổ: chảy máu (mổ lại, hồi sức), viêm phúc mạc (mổ lại rửa, dẫn lưu); muộn: suy buồng trứng, giảm khả năng sinh sản"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 0,5-1,5 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 63,
@@ -465,7 +525,10 @@
         "Cắt buồng trứng có u: dao 2 cực cặp đốt cuống khối u dọc mạc treo buồng trứng, đốt cắt dây chằng tử cung - buồng trứng, cắt cuống khối u; u to thì chọc hút bớt dịch; nghi ung thư thì hội chẩn ung thư, giải phẫu bệnh",
         "Lấy bệnh phẩm qua túi gửi giải phẫu bệnh; rửa tiểu khung, kiểm tra diện bóc, cầm máu bằng dao 2 cực; tháo CO2, rút Trocar, khâu da; cắt chỉ sau 1-2 ngày, ổn định ra viện sau 48 giờ",
         "Tai biến: tổn thương tiêu hóa, tiết niệu (hội chẩn ngoại); sau mổ: tụ máu lỗ Trocar (băng ép hoặc khâu lại), chảy máu (mổ lại, hồi sức), viêm phúc mạc; muộn: suy buồng trứng sớm, giảm khả năng sinh sản, tắc ruột"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-3 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 64,
@@ -489,7 +552,10 @@
         "Cắt phần phụ: dao 2 cực cặp đốt cuống thắt lưng - buồng trứng, bờ trên dây chằng rộng dọc phần phụ, dây chằng tử cung - buồng trứng, rồi dùng kéo hoặc dao một cực cắt; u to thì chọc hút bớt dịch; cắt hai phần phụ nếu có chỉ định; sinh thiết buồng trứng đối diện nếu ung thư ở người trẻ chưa có con",
         "Lấy bệnh phẩm qua túi gửi giải phẫu bệnh; rửa tiểu khung, kiểm tra cầm máu bằng dao 2 cực; tháo CO2, rút Trocar, khâu da; cắt chỉ sau 1-2 ngày, ổn định ra viện sau 48 giờ",
         "Tai biến: tổn thương tiêu hóa, tiết niệu (hội chẩn ngoại); sau mổ: tụ máu lỗ Trocar (băng ép hoặc khâu lại), chảy máu (mổ lại, hồi sức), viêm phúc mạc; muộn: suy buồng trứng sớm, giảm khả năng sinh sản, tắc ruột"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-3 giờ",
+      "place": "Phòng thực hiện kỹ thuật"
     },
     {
       "no": 66,
@@ -511,7 +577,10 @@
         "Bảo tồn vòi tử cung (không bảo tồn khi huyết tụ thành nang hoặc đã có tim thai): rạch bờ tự do vòi khoảng 1 cm chỗ phồng nhất bằng dao 1 cực, hút và bơm rửa lấy hết tổ chức rau thai, cầm máu mép rạch bằng dao 2 cực cường độ thấp, cho tổ chức rau vào túi lấy ra",
         "Rửa tiểu khung, kiểm tra diện cắt, cầm máu bằng dao 2 cực; tháo CO2, rút Trocar, khâu da; cắt chỉ sau 1-2 ngày, ổn định ra viện sau 48 giờ",
         "Tai biến: tổn thương tiêu hóa, tiết niệu, bỏng do điện, chảy máu lỗ Trocar; sau mổ: chảy máu ở diện rau bám khi bảo tồn (có thể phải cắt vòi, mổ lại cầm máu), nhiễm trùng; muộn: tồn tại nguyên bào nuôi do lấy bệnh phẩm không hết, tắc ruột"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 0,5-2 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 67,
@@ -533,7 +602,10 @@
         "Cắt nang có cuống: dao 2 cực cặp đốt cuống nang, cắt bằng kéo hoặc dao một cực, tránh tổn thương vòi trứng",
         "Lấy bệnh phẩm qua túi gửi giải phẫu bệnh; rửa tiểu khung, kiểm tra diện bóc, cầm máu bằng dao 2 cực; tháo CO2, rút Trocar, khâu da; cắt chỉ sau 1-2 ngày, ổn định ra viện sau 48 giờ",
         "Tai biến: tổn thương tiêu hóa, tiết niệu (hội chẩn ngoại); sau mổ: tụ máu lỗ Trocar, chảy máu (mổ lại, hồi sức), viêm phúc mạc; muộn: suy buồng trứng sớm, giảm khả năng sinh sản do đốt vào mạch cấp máu buồng trứng, hẹp lòng vòi tử cung"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-2 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 69,
@@ -559,7 +631,10 @@
         "Làm sạch ổ bụng: lấy bỏ giả mạc, rửa bằng Povidone-iodine pha Ringer Lactat hoặc nước muối sinh lý ấm",
         "Đặt ống dẫn lưu mềm ở túi cùng sau; lấy bệnh phẩm, tháo CO2, đóng bụng",
         "Tai biến: tắc mạch do khí, tràn khí dưới da, tổn thương mạch máu lớn, ruột, bàng quang, niệu quản khi tách dính, chảy máu (mở bụng nếu khó); sau mổ: chảy máu (mổ lại, hồi sức), nhiễm trùng, viêm phúc mạc (mổ lại rửa, dẫn lưu); muộn: tắc ruột"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-2 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 70,
@@ -582,7 +657,10 @@
         "Rửa ổ phúc mạc bằng Povidone-iodine pha dung dịch Ringer Lactat hoặc nước muối sinh lý ấm",
         "Dẫn lưu ổ phúc mạc; đóng bụng theo các lớp giải phẫu",
         "Tai biến: tổn thương bàng quang, niệu quản, ruột khi tách dính (phát hiện và sửa chữa kịp thời), chảy máu; sau mổ: chảy máu (mổ lại, hồi sức), nhiễm trùng, viêm phúc mạc (kháng sinh phối hợp, mổ lại rửa, dẫn lưu); muộn: tắc ruột"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-3 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 71,
@@ -604,7 +682,10 @@
         "Chửa đoạn kẽ thì rạch cơ tử cung lấy khối chửa rồi khâu phục hồi; chửa ở buồng trứng thì cắt vùng buồng trứng tổn thương, khâu cầm máu bằng chỉ tự tiêu vắt",
         "Cho nằm đầu cao, lau sạch ổ bụng, kiểm tra tiểu khung, vòi tử cung; đóng bụng theo lớp giải phẫu, truyền máu hoặc dịch thay máu nếu cần",
         "Tai biến: tổn thương tiêu hóa, tiết niệu, sốc mất máu (cần đội ngũ và phương tiện hồi sức tích cực); sau mổ: chảy máu (theo dõi 6 giờ đầu tại hồi tỉnh, mổ lại cầm máu), chảy máu thành bụng, nhiễm khuẩn (lau sạch máu đọng, kháng sinh); muộn: nguyên bào nuôi tồn tại (điều trị MTX phối hợp), tắc ruột"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-3 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 80,
@@ -623,7 +704,10 @@
         "Bước 3: cắt bớt thành âm đạo trước, đóng mỏm cắt",
         "Bước 4: khâu cơ thắt âm môn, làm lại tầng sinh môn",
         "Tai biến trong mổ: chảy máu do tụt cuống mạch (khâu buộc lại), tổn thương bàng quang (khâu lại, lưu ống thông 7 ngày), tổn thương trực tràng (hội chẩn ngoại); sau mổ: chảy máu trong ổ bụng (nội soi cầm máu), chảy máu âm đạo (khâu, chèn meches), tụ máu mỏm cắt, nhiễm trùng (kháng sinh tĩnh mạch, sát trùng âm đạo); muộn: dính ruột"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 điều dưỡng dụng cụ (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-3 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 81,
@@ -643,7 +727,10 @@
         "Bước 4: làm lại thành sau âm đạo và tầng sinh môn",
         "Theo dõi: rút sonde tiểu và meche âm đạo sau 24 giờ, kháng sinh 7 ngày, làm thuốc âm đạo hằng ngày",
         "Tai biến: tổn thương bàng quang (khâu lại, lưu ống thông 7 ngày); sau mổ: chảy máu cổ tử cung (chèn meches, khâu), nhiễm trùng (kháng sinh tĩnh mạch)"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 điều dưỡng dụng cụ (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-3 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 87,
@@ -662,7 +749,10 @@
         "Cắt thẳng góc với ống cổ tử cung ở đáy phần khoét bằng kéo hoặc dao điện, kẹp cầm máu diện cắt; nạo ống cổ tử cung gửi giải phẫu bệnh",
         "Đốt cầm máu diện cắt, khâu tạo hình cổ tử cung bằng các mũi Sturmdorf, sát khuẩn lại, chèn meche âm đạo",
         "Tai biến: chảy máu (mổ lại, đốt điện hoặc khâu cầm máu), tổn thương niệu đạo, bàng quang (mời ngoại tiết niệu), thủng trực tràng (mời ngoại tiêu hóa); sau mổ: chảy máu, nhiễm trùng (kháng sinh); muộn: chít hẹp cổ tử cung gây ứ máu kinh (nong cổ tử cung)"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-3 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 88,
@@ -681,7 +771,10 @@
         "Cắt cụt cổ tử cung dài 2-3 cm; nạo ống cổ tử cung gửi giải phẫu bệnh",
         "Khâu 2 mũi Sturmdorf phía trước và sau; sát khuẩn lại, chèn meche âm đạo; kiêng giao hợp trong 6 tuần",
         "Tai biến: chảy máu do tuột chỉ, khâu cầm máu không tốt, rối loạn đông máu (mổ lại, đốt điện hoặc khâu), tổn thương niệu đạo, bàng quang, thủng trực tràng (mời chuyên khoa ngoại); sau mổ: chảy máu, nhiễm trùng (kháng sinh); muộn: chít hẹp cổ tử cung gây ứ máu kinh (nong cổ tử cung)"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-2 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 90,
@@ -700,7 +793,10 @@
         "Sát khuẩn lại âm đạo, chèn meches nếu cần; gửi bệnh phẩm xét nghiệm mô bệnh học",
         "Theo dõi toàn trạng, chảy máu âm đạo, rút meches sau 6-12 giờ, vệ sinh bằng Povidone-iodine; kiêng quan hệ ít nhất 1 tuần, khám lại ngay khi sốt kéo dài, ra huyết nhiều hoặc đau bụng dưới",
         "Tai biến: chảy máu chân polype (đốt điểm chảy máu, khâu cầm máu, khâu 2 động mạch cổ tử cung âm đạo ở 9 giờ và 3 giờ, soi cầm máu nếu chân polype nằm sâu); sau thủ thuật: nhiễm trùng hoặc chảy máu kéo dài (kháng sinh, khâu hoặc chèn gạc, đốt điện)"
-      ]
+      ],
+      "performers": "01 thủ thuật viên chính, 01 thủ thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 0,2-0,5 giờ",
+      "place": "Phòng thủ thuật hoặc phòng phẫu thuật"
     },
     {
       "no": 92,
@@ -720,7 +816,10 @@
         "Nang giữa vách âm đạo - trực tràng: rạch rộng tầng sinh môn, bóc tách cẩn thận với ngón tay trỏ trái trong trực tràng hướng dẫn, khâu phục hồi theo lớp",
         "U xơ cơ âm đạo: u nhỏ bóc tận đáy; u có cuống rạch vòng quanh cuống, cắt sâu đáy, không xoắn cuống (tránh tổn thương bàng quang, trực tràng); u to rạch vòng quanh, gỡ dính bằng ngón tay, cắt thành từng mảnh, khâu phục hồi theo lớp",
         "Tai biến: chảy máu do tuột chỉ, rối loạn đông máu (mổ lại, đốt điện hoặc khâu), tổn thương niệu đạo, bàng quang (mời ngoại tiết niệu), thủng trực tràng do u ở vách trực tràng âm đạo (mời ngoại tiêu hóa); sau mổ: chảy máu, nhiễm trùng (kháng sinh)"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-2 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 97,
@@ -740,7 +839,10 @@
         "Vách ngăn ngang: xác định vị trí bằng khám âm đạo, trực tràng, thăm dò bàng quang; thăm dò âm đạo qua lỗ thông bằng ống Nelaton (không có lỗ thì dùng kim tiêm); mở rộng lỗ thông bằng pince nhỏ, luồn sonde Foley lên trên vách, bơm 20 ml nước muối vào bóng",
         "Kéo sonde Foley xuống cho bóng chèn sát vách, cắt vách ngăn trên bóng càng sát âm đạo càng tốt; khâu các mép cắt bằng chỉ tiêu lấy hết niêm mạc; đặt khuôn nong âm đạo tránh dính lại (thay hằng ngày); đặt sonde bàng quang 2-5 ngày",
         "Tai biến: thủng trực tràng, niệu đạo (phối hợp chuyên khoa khâu lại), chảy máu (chèn meches hoặc bóng Foley); sau mổ: nhiễm khuẩn (kháng sinh dự phòng); muộn: rò trực tràng - âm đạo (mổ đóng rò)"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-3 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 98,
@@ -759,7 +861,10 @@
         "Mở rộng miệng khối ứ máu kinh tối đa (tới gần cổ tử cung), lấy hết máu kinh; qua miệng khối có thể sờ thấy cổ tử cung trong âm đạo tịt; khâu hình vành khăn thành âm đạo vừa mở rộng",
         "Đặt khuôn nong âm đạo hoặc chèn 1 meche vào âm đạo vừa mở thông; đặt sonde bàng quang 2-5 ngày; theo dõi ra máu âm đạo, thay khuôn nong hoặc meche hằng ngày",
         "Tai biến: thủng trực tràng, niệu đạo (phối hợp chuyên khoa khâu lại), chảy máu (chèn meches hoặc bóng Foley); sau mổ: nhiễm khuẩn (kháng sinh dự phòng)"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-2 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 99,
@@ -777,7 +882,10 @@
         "Bước 3: tìm 2 đầu cơ thắt âm môn, khâu nối 2 đầu cơ tận tận, khâu lại tầng sinh môn; khâu cơ vòng hậu môn bằng hai mũi chỉ tiêu hình chữ U",
         "Bước 4: cắt mảnh niêm mạc âm đạo, khâu bờ trong và sâu của hai bó cơ nâng hậu môn (chỉ không tiêu), khâu niêm mạc âm đạo mũi rời, khâu tổ chức dưới da và cân tầng sinh môn bằng chỉ Vicryl 2.0, mũi tăng cường xuyên từ da qua tổ chức dưới da đến hai đầu cơ vòng",
         "Theo dõi: rút sonde tiểu và meche âm đạo sau 24 giờ, kháng sinh 7 ngày, làm thuốc âm đạo hằng ngày; tai biến: chảy máu (mổ lại cầm máu), nhiễm trùng (kháng sinh đường tĩnh mạch)"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-3 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 100,
@@ -800,7 +908,10 @@
         "Bước 3: khâu lại tầng sinh môn bằng chỉ Vicryl 2/0",
         "Theo dõi: rút sonde tiểu và meches sau 24 giờ, kháng sinh 5 ngày, làm thuốc âm đạo hằng ngày; quan hệ sau khoảng 6 tuần, không được thì khám lại",
         "Tai biến: chảy máu (khâu cầm máu), tổn thương trực tràng (hội chẩn ngoại); sau mổ: tụ máu âm đạo tầng sinh môn (phẫu thuật lấy khối máu tụ), nhiễm trùng (kháng sinh tĩnh mạch, sát trùng âm đạo)"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-3 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 101,
@@ -820,7 +931,10 @@
         "Bước 2: dùng dao điện bóc tách và cắt hết khối lạc nội mạc; khối sát trực tràng thì cho 1 ngón tay vào trực tràng rồi bóc tách phía trên tay để tránh thủng trực tràng",
         "Bước 3: khâu lại bằng chỉ tiêu sợi to (Vicryl 1.0) mũi rời, khâu hết đáy, có thể khâu nhiều lớp nếu khối sâu; khâu phục hồi da",
         "Theo dõi: rút sonde tiểu sau 6 giờ, sát khuẩn hằng ngày, kháng sinh 5 ngày; tai biến: thủng trực tràng (khâu lại ngay, tiếp tục phẫu thuật), tụ máu (theo dõi, kháng sinh, mổ lại nếu khối tụ to), nhiễm trùng"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-3 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 102,
@@ -840,7 +954,10 @@
         "Khâu cầm máu kỹ cuống khối bằng chỉ Vicryl số 1, khâu hết đáy và khâu cân cơ thành bụng mũi rời; có thể đặt sonde hoặc lam dẫn lưu ở đáy vết mổ",
         "Bước 3: đóng da mũi liền hoặc mũi rời, sát khuẩn và băng lại; đặt sonde bàng quang 2-5 ngày",
         "Theo dõi băng thấm máu, bầm tím, sưng đỏ; tai biến: chảy máu vết mổ (khâu tăng cường), tụ máu (sau 3-4 ngày cắt nới 1 mũi chỉ nặn dịch máu, rửa bằng oxy già), nhiễm khuẩn vết mổ (tăng liều kháng sinh)"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-2 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 103,
@@ -859,7 +976,10 @@
         "Toác qua lớp cân cơ: bóc tách, gỡ dính, lấy hết máu cục, tổ chức hoại tử, mủ; thăm dò ổ bụng; lấy dịch, bệnh phẩm làm vi sinh, kháng sinh đồ; lau rửa ổ bụng, đặt dẫn lưu; khâu phục hồi lớp cân cơ, khâu da một lớp mũi rời chỉ số 1.0, đặt sonde dẫn lưu vết mổ",
         "Bước 2: sát trùng, băng ép vết mổ, tạo áp lực âm hút liên tục sonde dẫn lưu nếu có",
         "Theo dõi: truyền dịch, kháng sinh, giảm đau, theo dõi ổ bụng, vết mổ, dẫn lưu, toàn thân; tai biến: chảy máu thành bụng, nhiễm trùng vết mổ, bục lại vết mổ, thoát vị vết mổ (theo dõi bảo tồn hay mổ lại tùy tình huống)"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 1-3 giờ",
+      "place": "Phòng phẫu thuật"
     },
     {
       "no": 104,
@@ -882,7 +1002,10 @@
         "Bước 3: lau và sát khuẩn lại âm đạo, cổ tử cung, tháo dụng cụ; lấy bệnh phẩm gửi giải phẫu bệnh, kháng sinh",
         "Theo dõi toàn trạng, chảy máu âm đạo, rút meches sau 6-12 giờ, vệ sinh bằng Povidone-iodine; kiêng quan hệ ít nhất 1 tuần, khám lại ngay khi sốt kéo dài, ra huyết nhiều hoặc đau bụng dưới",
         "Tai biến: chảy máu chân polype (đốt điểm chảy máu, khâu cầm máu); sau thủ thuật: nhiễm trùng, chảy máu kéo dài (kháng sinh toàn thân, khâu hoặc chèn gạc, đốt điện)"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 phẫu thuật viên phụ (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 0,5-1 giờ",
+      "place": "Phòng thủ thuật hoặc phòng phẫu thuật"
     },
     {
       "no": 105,
@@ -906,7 +1029,10 @@
         "Bước 5: đốt vùng tổn thương: đốt vòng quanh tổn thương, đốt môi trước rồi môi sau cổ tử cung; Bước 6: sát trùng, tháo mỏ vịt, kê kháng sinh",
         "Theo dõi: kiêng giao hợp ít nhất 4 tuần, khám lại ngay khi chảy máu nhiều, ra dịch hôi, đau bụng dưới, sốt; soi lại cổ tử cung sau 2 tháng",
         "Tai biến: viêm, bội nhiễm (kháng sinh, thuốc đặt), chảy máu (chèn gạc, thuốc cầm máu, có thể đốt lại), chít hẹp cổ tử cung (nong cổ tử cung), vô sinh do diệt tuyến quá nhiều (cho estrogen)"
-      ]
+      ],
+      "performers": "01 thủ thuật viên chính (bác sĩ), 01 dụng cụ viên (điều dưỡng/hộ sinh)",
+      "duration": "khoảng 0,5 giờ",
+      "place": "Phòng thủ thuật"
     },
     {
       "no": 108,
