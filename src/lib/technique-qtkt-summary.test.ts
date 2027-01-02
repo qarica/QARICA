@@ -271,6 +271,13 @@ describe("Tóm tắt QTKT QĐ 5728/QĐ-BYT (Chấn thương chỉnh hình) gắn
     expect(pick("10.962")).toEqual([["5728/QĐ-BYT", 62, 119]]); // vá da > 10 cm2
   });
 
+  it("có người thực hiện theo mục Chuẩn bị của bản gốc, quy trình bản gốc không ghi thì để trống", () => {
+    const [bot] = qtktSummariesFor("10.1008"); // nắn bó bột Pouteau - Colles
+    expect(bot.performers).toBe("04 người: 01 bác sĩ, 03 kỹ thuật viên");
+    const khongGhi = qd5728.procedures.filter((p) => !("performers" in p)).map((p) => p.no);
+    expect(khongGhi).toEqual([3, 4, 16, 18]);
+  });
+
   it("không gắn khi QĐ 5728 không có quy trình cùng tên", () => {
     expect(qtktSummariesFor("10.892")).toEqual([]); // bàn chân khoèo Ponseti
     expect(qtktSummariesFor("10.913")).toEqual([]); // kết hợp xương gãy Monteggia
