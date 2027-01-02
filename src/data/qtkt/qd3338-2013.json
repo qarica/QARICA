@@ -22,7 +22,8 @@
         "Cắt từng thùy: giải phóng cực dưới, bộc lộ thần kinh quặt ngược và tuyến cận giáp dưới; buộc riêng nhánh động mạch giáp trên, giải phóng cực trên, tránh thần kinh thanh quản trên",
         "Phẫu tích bảo tồn thần kinh quặt ngược và tuyến cận giáp, bóc tách eo giáp khỏi khí quản, cắt hết cả thùy tháp; cầm máu",
         "Theo dõi tai biến: liệt dây thanh âm (tạm thời hoặc vĩnh viễn), suy tuyến cận giáp sau mổ (cơn tetani), chảy máu, khó thở do xẹp khí quản"
-      ]
+      ],
+      "performers": "Phẫu thuật viên tổng quát hoặc chuyên khoa, nắm vững giải phẫu sinh lý tuyến giáp và các bộ phận liên quan như tuyến cận giáp, dây thần kinh quặt ngược, đồng thời phải có thời gian thực hành"
     },
     {
       "no": 10,
@@ -42,7 +43,8 @@
         "U ở phế quản gốc, thùy, phân thùy: tách lấy u hoặc cắt đoạn phế quản rồi tạo hình, khâu nối bảo tồn thùy phổi; có thể phải cắt thùy, phân thùy hoặc cả lá phổi; u nhỏ < 1 cm có thể cắt qua nội soi phế quản ống cứng",
         "Cầm máu, rửa khoang màng phổi NaCl 0,9%, đặt 1-2 dẫn lưu silicon 30-32F; kiểm tra phổi nở tốt, đóng ngực kín, hút -20 cmH2O",
         "Theo dõi monitor, chảy máu, suy hô hấp, xẹp phổi, X-quang sau 24 giờ; xử trí dò phế quản, nhiễm trùng vết mổ"
-      ]
+      ],
+      "performers": "Một phẫu thuật viên chính, 2 bác sĩ phụ mổ, bác sĩ gây mê hồi sức được đào tạo chuyên khoa"
     },
     {
       "no": 11,
@@ -61,7 +63,8 @@
         "Vào khoang màng phổi, gỡ dính, phẫu tích cô lập sát vỏ kén, tôn trọng tối đa màng phổi tạng; dính nhiều thì cắt cả màng phổi tạng hoặc một phần nhu mô, khâu kín nhu mô; tổn thương không phức tạp có thể bóc qua nội soi",
         "Lau rửa khoang màng phổi bằng NaCl 0,9%, đặt dẫn lưu silicon 32F; kiểm tra phổi nở tốt rồi đóng ngực, hút dẫn lưu áp lực -20 cmH2O",
         "Theo dõi monitor, dẫn lưu, X-quang sau 24 giờ; tai biến: chảy máu, xẹp phổi, tràn dịch/tràn khí màng phổi, nhiễm trùng, rò"
-      ]
+      ],
+      "performers": "Phẫu thuật viên được đào tạo chuyên khoa về phẫu thuật lồng ngực; bác sĩ gây mê hồi sức được đào tạo chuyên khoa"
     },
     {
       "no": 13,
@@ -81,7 +84,8 @@
         "Phẫu tích bộc lộ, cô lập khối u, thắt hoặc đốt mạch nuôi, lấy bỏ toàn bộ khối u; u lành có thể bóc trong hoặc ngoài vỏ, u ác tính cắt rộng bảo đảm diện cắt R0",
         "Cầm máu, lau rửa, khâu phục hồi lấy kín đáy; tổn thương rộng đặt dẫn lưu; rách màng phổi thì dẫn lưu hút liên tục -20 cmH2O",
         "Theo dõi monitor, dịch dẫn lưu, X-quang ngực sau 24 giờ; tai biến chảy máu, hematom (mổ lại), nhiễm trùng vết mổ"
-      ]
+      ],
+      "performers": "Phẫu thuật viên chuyên khoa lồng ngực: 1 phẫu thuật viên chính và 2 bác sĩ phụ mổ; bác sĩ gây mê hồi sức được đào tạo chuyên khoa"
     },
     {
       "no": 14,
@@ -101,7 +105,8 @@
         "Bộc lộ đoạn xương sườn định cắt, róc màng xương trên và dưới khối u, luồn Deschamp dưới xương sườn, cắt 2 đầu bằng kìm Liston lấy bỏ đoạn xương tổn thương; thao tác nhẹ tránh rách màng phổi",
         "Cầm máu, lau rửa NaCl 0,9% hoặc oxy già, đặt dẫn lưu, đóng vết mổ; rách màng phổi thì dẫn lưu khoang màng phổi silicon 30F, hút -20 cmH2O (xương sườn số 1 đường mổ từ hố thượng đòn, phức tạp hơn)",
         "Theo dõi monitor và dẫn lưu; tai biến: chảy máu, máu tụ (mổ lại), tràn khí, tràn dịch, tràn máu màng phổi, nhiễm trùng vết mổ"
-      ]
+      ],
+      "performers": "Phẫu thuật viên chuyên khoa lồng ngực: 1 phẫu thuật viên chính và 2 bác sĩ phụ mổ; bác sĩ gây mê hồi sức"
     },
     {
       "no": 22,
@@ -145,7 +150,8 @@
         "Cắt dạ dày cách bờ khối u tối thiểu 5 cm; lập lại lưu thông tiêu hóa kiểu Billroth II hoặc Billroth I",
         "Kiểm tra miệng nối, lau rửa, dẫn lưu dưới gan khi cần, đóng bụng; ghi chi tiết bệnh phẩm và các nhóm hạch gửi giải phẫu bệnh",
         "Theo dõi 48 giờ đầu mạch, huyết áp, nước tiểu, dẫn lưu; biến chứng: chảy máu, tổn thương lách, đường mật, tĩnh mạch cửa, viêm phúc mạc do rò, áp xe tồn dư, tắc ruột sớm"
-      ]
+      ],
+      "performers": "Phẫu thuật viên chuyên khoa tiêu hóa"
     },
     {
       "no": 24,
@@ -166,7 +172,8 @@
         "Vét hạch nhóm 8, 9, 12, 10, 11; nếu nhóm 9, 10 có di căn thì cắt toàn bộ dạ dày mở rộng kèm đuôi tụy, lách",
         "Lập lại lưu thông: nối thực quản hỗng tràng kiểu Roux en Y (hoặc Omega); treo miệng nối lên lỗ hoành, dẫn lưu cạnh miệng nối, đóng bụng; ghi chi tiết bệnh phẩm, nhóm hạch gửi giải phẫu bệnh",
         "Sau mổ: theo dõi 48 giờ, kháng sinh phổ rộng kết hợp Metronidazol, nuôi dưỡng tĩnh mạch 5-7 ngày; xử trí chảy máu, viêm phúc mạc do rò, áp xe tồn dư, tắc ruột sớm"
-      ]
+      ],
+      "performers": "Phẫu thuật viên chuyên khoa tiêu hóa"
     },
     {
       "no": 25,
@@ -189,7 +196,8 @@
         "Đưa dẫn lưu ra ngoài bằng lỗ đối chiếu trên thành dạ dày, cố định ống dẫn lưu vào thành bụng, khâu lại thành bụng và da",
         "Theo dõi: thay băng hàng ngày; bắt đầu bơm cho ăn qua ống thông sau 24 giờ, sau ăn rửa ống bằng 20 ml nước; từ ngày thứ 10 có thể thay ống thông mới nếu cần",
         "Xử trí tai biến: rơi ống dẫn lưu quá sớm thì phẫu thuật đặt lại; viêm phúc mạc do dò dịch dạ dày vào ổ bụng thì phẫu thuật lại"
-      ]
+      ],
+      "performers": "Phẫu thuật viên ngoại chung"
     },
     {
       "no": 26,
@@ -210,7 +218,8 @@
         "Cắt hang vị dạ dày (1/3 dưới), cắt đầu tụy ở mức eo tụy theo trục tĩnh mạch cửa - mạc treo tràng (sinh thiết tức thì diện cắt), cắt ống mật chủ đoạn thấp",
         "Lập lại lưu thông: nối mỏm tụy, ống gan, mỏm dạ dày với quai hỗng tràng đầu tiên (phương pháp Child) hoặc nối mỏm tụy vào mặt sau dạ dày; dẫn lưu silicon cạnh miệng nối tụy và ống gan, đóng bụng",
         "Theo dõi 48 giờ đầu, kháng sinh (có Metronidazol), thuốc dự phòng viêm tụy cấp, dinh dưỡng tĩnh mạch; xử trí chảy máu, rách tĩnh mạch cửa, viêm phúc mạc do rò miệng nối, áp xe tồn dư, tắc ruột"
-      ]
+      ],
+      "performers": "Phẫu thuật viên chuyên khoa tiêu hóa có kinh nghiệm, có kỹ năng về phẫu thuật mạch máu"
     },
     {
       "no": 35,
@@ -231,7 +240,8 @@
         "Mổ nội soi: đặt trocart 10 dưới rốn, bơm hơi, đưa camera kiểm tra ổ bụng; đặt 2 trocart 5; nâng buồng trứng, đốt 2 cuống mạch bằng dao lưỡng cực rồi cắt, cầm máu kỹ; làm tương tự bên đối diện",
         "Cho 2 buồng trứng vào túi lấy bệnh phẩm, rút qua lỗ trocart 10 (kiểm tra túi không thủng, bệnh phẩm lấy đủ); khâu phúc mạc, cân, da các lỗ trocart",
         "Theo dõi chảy máu, dẫn lưu; xử trí tai biến bơm khí (rối loạn nhịp tim, tụt huyết áp), tai biến chọc trocart (chảy máu, tổn thương ruột), chảy máu sau mổ (mổ lại)"
-      ]
+      ],
+      "performers": "1 phẫu thuật viên, 2 phụ mổ, 1 điều dưỡng"
     },
     {
       "no": 36,
@@ -252,7 +262,8 @@
         "Chất liệu thay thế: đưa implant vào vị trí nhận, hiệu chỉnh cân xứng với bên đối diện, đặt dẫn lưu, khâu da",
         "Tạo hình hai thì: sau khi hoàn tất điều trị bổ trợ, ổn định (tốt nhất tối thiểu sau 2 năm); có thể đặt túi giãn da, bơm dần 2-3 tuần rồi lấy bỏ và tạo hình như một thì",
         "Theo dõi chảy máu, tụ máu, hoại tử vạt (sát trong 24-48 giờ đầu); chỉnh sửa nếu chưa đạt thẩm mỹ"
-      ]
+      ],
+      "performers": "Phẫu thuật viên: 1 phẫu thuật viên ung thư và 1 phẫu thuật viên tạo hình; 02 phụ mổ; điều dưỡng phụ trách dụng cụ"
     },
     {
       "no": 37,
@@ -274,7 +285,8 @@
         "Cắt tuyến vú (kỹ thuật Patey cải biên): bóc tách hai vạt da bằng dao điện (dưới da khoảng 5 mm), bóc tuyến vú tới cân cơ ngực lớn (u dính sâu thì lấy một phần cơ ngực lớn), lật bỏ tuyến vú từ trong ra ngoài tới đuôi nách",
         "Vét hạch nách: bộc lộ bờ ngoài cơ lưng to, tĩnh mạch nách, bảo tồn thần kinh ngực dài, ngực lưng và bó mạch thần kinh cơ ngực bé; lấy tổ chức hạch từ ngoài vào trong, hạn chế vét lên trên tránh tổn thương đám rối thần kinh cánh tay",
         "Rửa vết mổ, cầm máu kỹ, đặt dẫn lưu (hố nách và thành ngực), đóng vết mổ"
-      ]
+      ],
+      "performers": "1 phẫu thuật viên ung thư, 1 đến 2 trợ thủ viên, 1 kỹ thuật viên dụng cụ"
     },
     {
       "no": 38,
@@ -293,7 +305,8 @@
         "Lấy bỏ rộng tổn thương: cắt u kèm mô lành xung quanh khoảng 2 cm thành một khối; sinh thiết tức thì các diện cắt, đặt clip đánh dấu vị trí u cho xạ trị; cầm máu, che lấp khuyết hổng bằng vạt tại chỗ",
         "Vét hạch nách như trong phẫu thuật cắt tuyến vú: bộc lộ bờ ngoài cơ lưng to, tĩnh mạch nách, bảo tồn thần kinh ngực dài, ngực lưng, lấy tổ chức hạch từ ngoài vào trong",
         "Rửa, cầm máu kỹ, đặt 1-2 dẫn lưu (hố nách, thành ngực), đóng vết mổ; theo dõi chảy máu, dịch dẫn lưu, nuôi dưỡng vạt da và nhiễm khuẩn"
-      ]
+      ],
+      "performers": "1 phẫu thuật viên ung thư, 1 đến 2 trợ thủ viên, 1 kỹ thuật viên dụng cụ"
     },
     {
       "no": 39,
@@ -317,7 +330,8 @@
         "Rạch da dọc bờ cơ ngực lớn dài 3-3,5 cm (để đường mổ cắt tuyến vú có thể bao trọn), mở lá cân đòn - quạ - nách vào hố nách, lần theo đường bạch huyết bắt màu xanh đến hạch",
         "Lấy bỏ các hạch nhuộm xanh (và hạch to chắc xung quanh), cầm máu kỹ, rửa, khâu phục hồi và khâu da",
         "Hạch cửa gửi sinh thiết tức thì, nhuộm HE; theo dõi dị ứng tại chỗ tiêm (mẩn đỏ, phản vệ), nước tiểu xanh 2 ngày đầu (bình thường), nhiễm khuẩn vết mổ"
-      ]
+      ],
+      "performers": "1 phẫu thuật viên, 2 phụ mổ, 1 điều dưỡng"
     },
     {
       "no": 42,
@@ -338,7 +352,8 @@
         "Phẫu tích bộc lộ và lấy gọn u xơ (cả vỏ); bệnh phẩm gửi giải phẫu bệnh bắt buộc",
         "Cầm máu kỹ, khâu phục hồi tuyến vú (chỉ tự tiêu 3.0 hoặc 4.0), diện bóc tách rộng thì đặt dẫn lưu; khâu da thẩm mỹ, cắt chỉ sau 1 tuần",
         "Xử trí tai biến: lo lắng hốt hoảng, chảy máu sau mổ (mở lại cầm máu, băng ép), đau choáng (giảm đau), sốc do thuốc tê (xử trí như sốc phản vệ)"
-      ]
+      ],
+      "performers": "Một bác sĩ ngoại khoa chuyên khoa, một bác sĩ phụ mổ, một điều dưỡng dụng cụ"
     },
     {
       "no": 64,
@@ -380,7 +395,8 @@
         "Bóc tách vạt da phía trên và dưới, bộc lộ và bảo vệ mạch, thần kinh quan trọng",
         "Phẫu tích lấy gọn u, tránh làm rách vỏ bao; có đường dò thì cắt theo đường dò tới họng, bảo vệ thần kinh hạ thiệt, phế vị",
         "Cầm máu, rửa sạch, đặt dẫn lưu, đóng vết mổ theo lớp giải phẫu; rút dẫn lưu thường sau 72 giờ"
-      ]
+      ],
+      "performers": "Phẫu thuật viên chuyên khoa đầu cổ, có kiến thức vững vàng về giải phẫu sinh lý chức năng vùng cổ; một phẫu thuật viên và một phụ mổ có kinh nghiệm"
     },
     {
       "no": 102,
@@ -399,7 +415,8 @@
         "Cắt 1 đoạn thân xương móng dài khoảng 1 cm, tiếp tục phẫu tích ống giáp lưỡi sâu vào đáy lưỡi (ngón tay ấn đỉnh V lưỡi từ trong miệng), lấy toàn bộ nang hay ống rò",
         "Cầm máu, khâu khít 2 mảnh xương móng, đặt dẫn lưu nhỏ, khâu cân và da",
         "Theo dõi mạch, huyết áp đến khi rút nội khí quản; tai biến: nhiễm trùng, tái phát, chảy máu sau mổ gây khó thở (khai khí đạo, gây mê cầm máu lại)"
-      ]
+      ],
+      "performers": "Bác sĩ phẫu thuật đầu - cổ"
     },
     {
       "no": 109,
@@ -422,7 +439,8 @@
         "Cắt ngang phế quản gốc đến phần lành, lấy diện cắt làm giải phẫu bệnh, khâu mỏm cắt (chỉ tiêu chậm 3-4/0); vét hạch theo nhóm (trái 2L–10L, phải 2R–10R)",
         "Thử độ kín mỏm phế quản bằng huyết thanh, đặt dẫn lưu khí màng phổi không hút áp lực (ghi rõ vào hồ sơ), đóng ngực",
         "Theo dõi mạch, huyết áp, chảy máu (dẫn lưu > 200 ml/giờ trong 2-3 giờ đầu thì mổ lại), X-quang ngay và sau 24 giờ, bục mỏm phế quản; sau mổ hóa chất bổ trợ, tia xạ khi hạch di căn hoặc diện cắt còn tế bào ung thư"
-      ]
+      ],
+      "performers": "Bác sĩ gây mê hồi sức được đào tạo gây mê phẫu thuật tim mạch và lồng ngực; phẫu thuật viên chuyên khoa lồng ngực; có sự phối hợp giữa phẫu thuật viên và bác sĩ nội khoa khi chỉ định phẫu thuật"
     },
     {
       "no": 110,
@@ -445,7 +463,8 @@
         "Cắt mảng thành ngực khi loét, phá hủy xương sau tia xạ, hoặc theo diện u xâm lấn cách rìa u 3 cm nếu ung thư; cắt tối đa 4 khoang liên sườn liên tiếp",
         "Khâu phục hồi chỗ khuyết: khâu treo nhu mô phổi vào chỗ khuyết hoặc che bằng màng prolene, khâu phủ cơ, da; cắt rộng không đủ cơ thì dùng vạt da cơ",
         "Theo dõi mạch, huyết áp, thở; chảy máu (dẫn lưu > 200 ml/giờ trong 2-3 giờ đầu thì mổ lại); X-quang ngay và sau 48 giờ; vỗ rung, tập thở sớm; ung thư thì xét tia xạ hậu phẫu"
-      ]
+      ],
+      "performers": "Bác sĩ gây mê hồi sức được đào tạo gây mê phẫu thuật tim mạch và lồng ngực; phẫu thuật viên chuyên khoa lồng ngực; có sự phối hợp giữa phẫu thuật viên và bác sĩ nội khoa khi chỉ định phẫu thuật"
     },
     {
       "no": 123,
@@ -466,7 +485,8 @@
         "Giải phóng góc His, thực quản bụng, vét hạch bờ phải và trái tâm vị, cắt thực quản",
         "Lập lại lưu thông tiêu hóa theo Roux en Y, đặt sonde qua miệng nối; cầm máu, lau bụng, dẫn lưu dưới gan, đóng bụng theo lớp (có thể mở rộng cắt gan, lách, đuôi tụy, đoạn đại tràng)",
         "Theo dõi toàn trạng, dẫn lưu, nước tiểu; xử trí chảy máu lách, tổn thương đường mật, tĩnh mạch cửa, viêm phúc mạc, rò mỏm tá tràng, áp xe dưới hoành, tắc ruột; hóa trị bổ trợ"
-      ]
+      ],
+      "performers": "Phẫu thuật viên tiêu hóa tuyến tỉnh hoặc trung ương"
     },
     {
       "no": 124,
@@ -487,7 +507,8 @@
         "Tạo hình bằng ruột non: chọn đoạn ruột non cách góc Treitz trên 40 cm tưới máu tốt, nối thực quản 1-2 lớp, đầu dưới nối với tá tràng; miệng nối kín, không căng",
         "Đặt sonde qua miệng nối thực quản ruột, cầm máu, lau bụng, dẫn lưu dưới gan, đóng bụng theo lớp",
         "Theo dõi toàn trạng, dẫn lưu, nước tiểu; xử trí chảy máu, tổn thương đường mật, tĩnh mạch cửa, viêm phúc mạc do bục miệng nối, áp xe dưới hoành, tắc ruột; hóa chất bổ trợ"
-      ]
+      ],
+      "performers": "Phẫu thuật viên tiêu hóa tuyến tỉnh hoặc trung ương"
     },
     {
       "no": 125,
@@ -509,7 +530,8 @@
         "Di động đoạn đại tràng chứa khối u, thắt các cuống mạch, cắt cách mép u tối thiểu 5 cm về hai phía",
         "Lập lại lưu thông tiêu hóa bằng miệng nối (khâu tay hoặc máy); miệng nối nguy cơ thì làm hậu môn nhân tạo bảo vệ; không bảo tồn được cơ tròn thì hậu môn nhân tạo vĩnh viễn; dẫn lưu, đóng bụng 2 lớp",
         "Xử trí tai biến: chảy máu, tổn thương niệu quản (khâu nối, đặt sonde JJ), dò miệng nối (mổ lại, hậu môn nhân tạo trên dòng), áp xe tồn dư"
-      ]
+      ],
+      "performers": "Phẫu thuật viên tiêu hóa"
     },
     {
       "no": 126,
@@ -529,7 +551,8 @@
         "Bộc lộ khoang sau phúc mạc quanh khối u, phẫu tích kiểm soát các nguồn mạch vào và ra khỏi khối u; có thể cắt một phần hoặc cắt tạng bị xâm lấn (đoạn ruột, lách, tuyến thượng thận…)",
         "Kiểm tra cầm máu kỹ, lập lại khoang phúc mạc, đặt dẫn lưu, đóng bụng theo các lớp giải phẫu",
         "Sau mổ: nuôi dưỡng tĩnh mạch, kháng sinh, giảm đau, theo dõi nước tiểu 24 giờ và dẫn lưu (rút sau 3-4 ngày); tai biến: mất máu do tổn thương mạch lớn, thủng tạng rỗng, hoại tử ruột, bục miệng nối; hóa xạ trị bổ trợ tùy mô bệnh học"
-      ]
+      ],
+      "performers": "1 phẫu thuật viên chính, 2 phụ mổ, 1 kíp gây mê hồi sức và dụng cụ viên"
     },
     {
       "no": 132,
@@ -551,7 +574,8 @@
         "Chèn gạc đẩy ruột lên cao, phẫu tích bộc lộ bó mạch buồng trứng, kẹp cắt thắt bó mạch buồng trứng hai bên",
         "Kẹp cắt thắt buồng trứng và vòi trứng khỏi tử cung, buộc cầm máu và khâu vùi mỏm cắt; kiểm tra cầm máu kỹ, lau sạch ổ bụng",
         "Đóng thành bụng theo từng lớp; theo dõi mạch, huyết áp, nhịp thở, nhiệt độ, vết mổ, trung đại tiện, chảy máu qua ống dẫn lưu"
-      ]
+      ],
+      "performers": "Kíp phẫu thuật: bác sĩ chuyên khoa gây mê - hồi sức; bác sĩ phẫu thuật chuyên khoa ung thư hoặc chuyên khoa sản phụ khoa"
     },
     {
       "no": 133,
@@ -572,7 +596,8 @@
         "Vét hạch chậu (trên chỗ chia đôi động mạch chậu gốc, theo động mạch chậu ngoài, nhóm hố bịt); hạch chủ bụng dương tính thì vét tới tĩnh mạch thận trái",
         "Thắt động mạch tử cung, cắt parametre (typ II: bóc niệu quản, cắt tại vị trí cũ niệu quản; typ III: mở hố cạnh bàng quang, cạnh trực tràng, cắt ngoài niệu quản); mở Douglas, cắt dây chằng tử cung - cùng sát xương cùng",
         "Cắt sâu âm đạo 2-3 cm tới tổ chức lành, để hở phúc mạc, dẫn lưu túi cùng Douglas ra hố chậu phải; kiểm tra, đóng bụng; theo dõi rách tĩnh mạch, tổn thương thần kinh bịt, niệu quản, chảy máu, bục miệng nối"
-      ]
+      ],
+      "performers": "Bác sĩ chuyên khoa phẫu thuật ung thư hoặc bác sĩ chuyên khoa phẫu thuật ngoại sản; bác sĩ chuyên khoa gây mê hồi sức"
     },
     {
       "no": 136,
@@ -592,7 +617,8 @@
         "U xơ cơ ở âm đạo: u nhỏ bóc tận đáy; u có cuống rạch vòng quanh cuống, cắt sâu đáy cuống, khâu thành âm đạo (không xoắn cuống u); u to thăm dò kỹ bàng quang, trực tràng, cuống u, có thể cắt u thành từng mảnh, lấy hết đáy cuống",
         "U ác tính: u ở 1/3 dưới cắt rộng âm hộ sâu vào phía trong (sinh thiết tức thì diện cắt); u ở 1/3 giữa và trên cắt toàn bộ âm đạo, cắt tử cung rộng và vét hạch chậu 2 bên như ung thư cổ tử cung",
         "Xử trí biến chứng gây tê, gây mê (dừng cuộc mổ, hồi sức); chảy máu, nhiễm khuẩn, tổn thương bàng quang, trực tràng"
-      ]
+      ],
+      "performers": "Bác sĩ chuyên khoa gây mê - hồi sức; bác sĩ phẫu thuật chuyên khoa ung thư hoặc chuyên khoa sản phụ khoa"
     },
     {
       "no": 137,
@@ -616,7 +642,8 @@
         "Kiểm tra cầm máu, phục hồi phúc mạc tiểu khung, đặt ống thông Douglas, rút hết gạc chèn (đếm đủ), đóng bụng",
         "Đường âm đạo: tư thế phụ khoa, kẹp Pozzi kéo cổ tử cung ra, rạch niêm mạc âm đạo quanh túi bịt, đẩy bàng quang ra trước, cặp thắt động mạch cổ tử cung hai bên, giải phóng phần phúc mạc dính, phục hồi Douglas, khâu khép mỏm cụt, đặt meche âm đạo rút trước 24 giờ",
         "Theo dõi chảy máu sau mổ (mổ lại), tổn thương bàng quang, niệu quản, nhiễm trùng mỏm cụt (dẫn lưu áp xe, rửa âm đạo)"
-      ]
+      ],
+      "performers": "Bác sĩ chuyên khoa gây mê - hồi sức; bác sĩ phẫu thuật chuyên khoa ung thư hoặc chuyên khoa sản phụ khoa"
     },
     {
       "no": 140,
@@ -635,7 +662,8 @@
         "Thì 1, rạch da: hai đường đối xứng khoanh hết vùng tổn thương; bờ ngoài hình bầu dục từ dưới khớp mu qua 2 bên môi lớn xuống mép sau âm hộ, bờ trong vòng khép kín từ trên lỗ niệu đạo sang 2 bên đến chỗ tiếp giáp niêm mạc âm đạo với âm hộ",
         "Thì 2, bóc tách và cắt bỏ vùng tổn thương: lấy toàn bộ da, tổ chức dưới da, mỡ giữa 2 đường rạch; cắt bỏ âm vật, cặp và khâu cầm máu kỹ các mạch nuôi",
         "Thì 3, khâu phục hồi: kéo mép đường rạch ngoài khâu vào mép đường rạch ở âm đạo bằng mũi rời chỉ không tiêu, khâu cực trên trước để tránh co kéo lỗ niệu đạo"
-      ]
+      ],
+      "performers": "Bác sĩ chuyên khoa phẫu thuật ung thư hoặc bác sĩ chuyên khoa phẫu thuật ngoại sản; bác sĩ chuyên khoa gây mê hồi sức"
     },
     {
       "no": 207,
@@ -678,7 +706,8 @@
         "Nối mật hỗng tràng kiểu Roux-en-Y: cắt đôi quai hỗng tràng thứ nhất, đưa đầu quai qua mạc treo đại tràng ngang lên cuống gan; mở dọc ống mật chủ kéo lên ống gan chung, nối hỗng tràng với ống gan 1 lớp tận bên (Vicryl 3.0); nối chân chữ Y",
         "Kiểm tra cầm máu, rửa vùng mổ dưới gan, đặt dẫn lưu khe Winslow qua hạ sườn phải",
         "Theo dõi hậu phẫu như đại phẫu, bilirubin máu sau mổ 24-72 giờ, dẫn lưu dưới gan (dò mật); dùng vitamin K sau mổ, xử trí chảy máu (mổ lại); có thể kết hợp nối vị tràng nếu khối u gây hẹp tá tràng"
-      ]
+      ],
+      "performers": "Phẫu thuật viên 01 bác sĩ, 01 phụ mổ, dụng cụ viên, 01 bác sĩ gây mê và 01 kỹ thuật viên phụ gây mê"
     },
     {
       "no": 227,
@@ -697,7 +726,8 @@
         "Gỡ dính lách khỏi thành bụng, cơ hoành; đưa lách ra ngoài, cặp cắt giây chằng tỳ đại tràng, vị tỳ, các động mạch ngắn, cắt thắt mạch lách sát rốn lách (ung thư lách thì vét hạch quanh đuôi tụy)",
         "Kiểm tra cầm máu vết mổ, đuôi tụy, đại tràng góc lách, phình vị; cắt lách do giảm tiểu cầu tự miễn cần tìm và lấy lách phụ",
         "Đóng bụng 2 lớp; theo dõi chảy máu, áp xe dư; bệnh Hodgkin, lymphoma điều trị tiếp theo chuyên khoa"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên tiêu hóa, gan mật; 01 dụng cụ viên; 01 bác sĩ gây mê hồi sức; 02 bác sĩ phụ mổ; phụ gây mê hồi sức"
     },
     {
       "no": 228,
@@ -715,7 +745,8 @@
         "Thì 1, vét hạch bẹn 2 bên: rạch 10-12 cm theo nếp lằn bẹn, lấy hết tổ chức mỡ và hạch giữa cân Camper và cân sàng (hạch bẹn nông) và quanh bó mạch đùi (hạch bẹn sâu), cố gắng bảo tồn tĩnh mạch hiển; cầm máu, đặt dẫn lưu, khâu phục hồi vạt da",
         "Thì 2, cắt toàn bộ âm hộ: rạch từ giữa trên khớp mu vòng quanh chu vi môi lớn 2 bên đến đáy chậu, phía trong vòng quanh lỗ âm đạo tới trên lỗ sáo niệu đạo; lấy xa tổn thương (lan lỗ sáo thì cắt một phần niệu đạo dưới; không lấy rộng được thì ghi hồ sơ để xạ trị phối hợp)",
         "Kiểm tra cầm máu, đặt dẫn lưu gò mu, khâu phục hồi"
-      ]
+      ],
+      "performers": "Bác sĩ chuyên khoa phẫu thuật ung thư hoặc bác sĩ chuyên khoa phẫu thuật ngoại sản; bác sĩ chuyên khoa phẫu thuật - gây mê hồi sức"
     },
     {
       "no": 229,
@@ -731,7 +762,8 @@
         "Khâu miệng túi: rạch rộng nang ở bên trong môi bé, bóc hết nang rồi khâu lại bằng chỉ tiêu; áp xe thì rạch dẫn lưu mủ, khâu viền quanh lỗ rạch bằng chỉ tiêu để tránh tái phát; không cần dẫn lưu, đặt dẫn lưu tiểu 24 giờ",
         "Cắt bỏ tuyến: khi khâu miệng túi thất bại, bệnh thành mạn tính (có nguy cơ chảy máu khó kiểm soát, khối máu tụ sau mổ)",
         "Sau thủ thuật cho kháng sinh phòng nhiễm khuẩn; chảy máu thì băng ép hoặc khâu lại; bóc chưa hết vỏ nang có thể tái phát, phải mổ lại bóc hết nang"
-      ]
+      ],
+      "performers": "Bác sĩ chuyên khoa phụ sản đã được đào tạo"
     },
     {
       "no": 251,
@@ -754,7 +786,8 @@
         "Bơm hóa chất động mạch (Cisplatin, Mitomycin C, 5FU, Doxorubicin tùy loại bệnh) theo thời gian và số ngày bác sĩ chỉ định; dùng 5000 đơn vị heparin hàng ngày bơm vào catheter để chống đông vón tiểu cầu",
         "Theo dõi sát các chỉ số, sự lưu thông của thuốc, tốc độ truyền và tác dụng phụ (nôn, buồn nôn, đau bụng) trong và sau khi truyền",
         "Xử trí thoát hóa chất ra mô xung quanh: ngừng truyền, đánh dấu vùng tổn thương, rút 3-5 ml máu, rửa bằng bicarbonat 8,4%, tiêm dexamethason dưới da quanh vùng tổn thương, chườm nóng hoặc lạnh tùy thuốc; hoại tử thì rửa ổ bằng dung dịch sát trùng pha loãng"
-      ]
+      ],
+      "performers": "Bác sĩ chuyên khoa; điều dưỡng trang bị bảo hộ (đội mũ, đeo khẩu trang, rửa tay, đi găng)"
     },
     {
       "no": 252,
@@ -778,7 +811,8 @@
         "Truyền hóa chất: tiêm thuốc hỗ trợ (chống nôn, kháng histamine, corticoid) theo y lệnh; chuyển sang các chai có hóa chất theo thứ tự y lệnh; sau đó truyền dịch đẳng trương tráng ven",
         "Kết thúc truyền: khóa dây truyền, rút kim; dọn dẹp dụng cụ; ghi hồ sơ giờ bắt đầu, giờ kết thúc, phản ứng của người bệnh",
         "Theo dõi người bệnh và đường truyền 15 phút một lần; nếu phản ứng với thuốc phải ngừng truyền và báo bác sĩ; nếu thoát mạch phải khóa đường truyền và báo bác sĩ"
-      ]
+      ],
+      "performers": "Bác sĩ điều trị nội khoa ung thư; điều dưỡng (đội mũ, mặc áo choàng, đeo kính, đeo khẩu trang bảo hộ và rửa tay)"
     },
     {
       "no": 253,
@@ -800,7 +834,8 @@
         "Truyền Cisplatin 50-100 mg pha trong 1 lít nước muối đẳng trương ấm (37°C) vào khoang màng bụng, sau đó truyền tiếp 1 lít nước muối đẳng trương để thuốc phân bố đều; dừng nếu người bệnh quá khó chịu",
         "Kết thúc: tráng ống thông và túi cổng với 10 ml heparin 100 UI/ml rồi rút kim; sau truyền người bệnh đổi tư thế nghiêng bên này sang bên kia mỗi bên 15 phút trong vòng 1 giờ",
         "Theo dõi và xử trí: đau bụng (dừng lít nước muối thứ hai, giảm đau; độ 3 chuyển hóa chất tĩnh mạch), nhiễm trùng (kháng sinh, ngừng truyền màng bụng), tổn thương ruột, rò dịch qua vết mổ, tắc ống thông, nôn muộn"
-      ]
+      ],
+      "performers": "Bác sĩ nội khoa điều trị ung thư; điều dưỡng"
     },
     {
       "no": 266,

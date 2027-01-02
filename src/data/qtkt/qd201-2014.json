@@ -21,7 +21,9 @@
     "Xác định tổn thương, chọn vị trí nối",
     "Làm miệng nối hồi – đại tràng (hoặc với đại tràng sigma, trực tràng), khâu tay hoặc máy",
     "Lau ổ bụng, dẫn lưu tùy tình huống, đóng bụng"
-   ]
+   ],
+   "performers": "Người thực hiện ngoại chung hoặc người thực hiện chuyên khoa tiêu hóa",
+   "page": 6
   },
   {
    "no": 2,
@@ -39,7 +41,8 @@
     "Mở bụng đường giữa dưới rốn",
     "Bộc lộ, phẫu tích trực tràng, kéo lên 8–10 cm",
     "Cố định trực tràng vào cân trước xương cùng – ụ nhô"
-   ]
+   ],
+   "performers": "Người thực hiện tiêu hóa"
   },
   {
    "no": 3,
@@ -59,7 +62,8 @@
     "Rạch và cắt niêm mạc",
     "Khâu gấp nếp lớp cơ",
     "Khâu nối lại niêm mạc"
-   ]
+   ],
+   "performers": "Người thực hiện tiêu hóa"
   },
   {
    "no": 4,
@@ -78,7 +82,9 @@
     "Soi hậu môn, chọn búi trĩ",
     "Kéo búi trĩ, bật vòng cao su vào gốc (1–3 búi mỗi lần), trên đường lược ít nhất 5 mm",
     "Các lần thắt cách nhau ít nhất 3 tuần"
-   ]
+   ],
+   "performers": "Người thực hiện tiêu hóa hay hậu môn – trực tràng",
+   "page": 14
   },
   {
    "no": 5,
@@ -227,7 +233,8 @@
     "Phong bế ổ nứt kẽ",
     "Nong hậu môn nhẹ nhàng",
     "Cắt mở cơ tròn trong phía bên (Parks, Notara) hoặc phía sau kèm tạo hình (Arnous)"
-   ]
+   ],
+   "page": 35
   },
   {
    "no": 13,
@@ -249,7 +256,8 @@
     "Phẫu tích các khối cơ tròn",
     "Khâu nối cơ tròn mũi chữ U, kiểm tra không hẹp",
     "Khâu niêm mạc, dưới da và da"
-   ]
+   ],
+   "page": 38
   },
   {
    "no": 14,
@@ -267,7 +275,8 @@
     "Bóc tách vách trực tràng – âm đạo, bộc lộ cơ thắt ngoài và bó mu – trực tràng",
     "Khâu niêm mạc trực tràng, khâu khép bó mu – trực tràng, nối cơ thắt ngoài",
     "Khâu niêm mạc âm đạo, dưới da và da"
-   ]
+   ],
+   "page": 40
   },
   {
    "no": 15,
@@ -293,7 +302,8 @@
     "Cắt đại tràng, cắt hồi tràng và đại tràng xích ma",
     "Nối hồi – trực tràng ngay hoặc mở thông hồi tràng bảo vệ miệng nối",
     "Dẫn lưu, đóng bụng"
-   ]
+   ],
+   "performers": "Người thực hiện tiêu hóa và gây mê hồi sức có kinh nghiệm"
   },
   {
    "no": 16,
@@ -318,7 +328,8 @@
     "Cắt hồi tràng và đại tràng ngang",
     "Nối hồi – đại tràng ngang",
     "Dẫn lưu, đóng bụng"
-   ]
+   ],
+   "performers": "Người thực hiện tiêu hóa và bác sĩ gây mê hồi sức có kinh nghiệm"
   },
   {
    "no": 17,
@@ -342,7 +353,9 @@
     "Giải phóng đại tràng ngang, cắt mạc treo, lấy hạch",
     "Nối đại tràng – đại tràng",
     "Dẫn lưu, đóng bụng"
-   ]
+   ],
+   "performers": "Người thực hiện tiêu hóa và bác sĩ gây mê hồi sức có kinh nghiệm",
+   "page": 49
   },
   {
    "no": 18,
@@ -366,7 +379,8 @@
     "Giải phóng đại tràng trái, cắt mạc treo, lấy hạch",
     "Nối đại tràng – trực tràng",
     "Dẫn lưu, đóng bụng"
-   ]
+   ],
+   "performers": "Người thực hiện tiêu hóa và bác sĩ gây mê hồi sức có kinh nghiệm"
   },
   {
    "no": 19,
@@ -389,7 +403,9 @@
     "Giải phóng đại tràng xích ma, cắt mạc treo, lấy hạch",
     "Nối đại tràng – trực tràng",
     "Dẫn lưu, đóng bụng"
-   ]
+   ],
+   "performers": "Người thực hiện tiêu hóa và bác sĩ gây mê hồi sức có kinh nghiệm",
+   "page": 53
   },
   {
    "no": 20,
@@ -411,7 +427,8 @@
     "Cắt đoạn xích ma – trực tràng, cắt mạc treo",
     "Nối đại tràng – trực tràng (tay hoặc máy), có thể làm hậu môn nhân tạo bảo vệ",
     "Dẫn lưu Douglas, đóng bụng"
-   ]
+   ],
+   "performers": "Người thực hiện tiêu hóa và bác sĩ gây mê hồi sức có kinh nghiệm"
   },
   {
    "no": 21,
@@ -433,7 +450,8 @@
     "Thì bụng: giải phóng xích ma – trực tràng, cắt mạc treo, chọn đoạn làm hậu môn nhân tạo",
     "Thì tầng sinh môn: giải phóng ống hậu môn, kéo trực tràng ra ngoài, dẫn lưu, khâu",
     "Đóng bụng, làm hậu môn nhân tạo đại tràng xích ma"
-   ]
+   ],
+   "performers": "Người thực hiện tiêu hóa và bác sĩ gây mê hồi sức có kinh nghiệm"
   },
   {
    "no": 22,
@@ -455,7 +473,8 @@
     "Làm sạch ổ áp xe, rửa, hút, dẫn lưu",
     "Cắt ruột thừa và mạc treo, xử lý gốc",
     "Đóng bụng"
-   ]
+   ],
+   "performers": "Bác sĩ chuyên khoa ngoại tổng hợp, kíp mổ có người phụ mổ, dụng cụ viên phẫu thuật; bác sĩ gây mê hồi sức và kíp phụ gây mê"
   },
   {
    "no": 23,
@@ -476,7 +495,9 @@
     "Cắt lọc bờ, khâu lỗ thủng",
     "Kiểm tra không gây hẹp, lưu ống thông dạ dày",
     "Rửa ổ bụng, đặt dẫn lưu"
-   ]
+   ],
+   "performers": "Người thực hiện tiêu hóa và bác sĩ gây mê hồi sức",
+   "page": 66
   },
   {
    "no": 24,
@@ -498,7 +519,9 @@
     "Đánh giá tổn thương",
     "Làm miệng nối dạ dày – hỗng tràng (quai đầu tiên cách góc Treitz 6–8 cm), khâu 2 lớp",
     "Rửa, dẫn lưu nếu ổ bụng bẩn"
-   ]
+   ],
+   "performers": "Người thực hiện tiêu hóa và bác sĩ gây mê hồi sức",
+   "page": 70
   },
   {
    "no": 25,
@@ -517,7 +540,9 @@
     "Vô cảm: gây mê nội khí quản",
     "Mở bụng đường trắng giữa",
     "Tạo hình kiểu Heineke–Mikulicz, Finney hoặc Jaboulay tùy tổn thương"
-   ]
+   ],
+   "performers": "Người thực hiện tiêu hóa và bác sĩ gây mê hồi sức",
+   "page": 74
   },
   {
    "no": 26,
@@ -536,7 +561,8 @@
     "Giải phóng thực quản, mở cơ tâm vị – thực quản, giữ niêm mạc",
     "Tạo van chống trào ngược (Dor hoặc Nissen)",
     "Cầm máu, dẫn lưu, đóng bụng"
-   ]
+   ],
+   "performers": "Người thực hiện chuyên khoa tiêu hóa; bác sĩ gây mê có kinh nghiệm"
   },
   {
    "no": 27,
@@ -558,7 +584,9 @@
     "Cắt dạ dày, mạc nối lớn, nạo vét hạch, đóng mỏm tá tràng",
     "Nối thực quản – hỗng tràng trên quai Y",
     "Dẫn lưu, đóng bụng"
-   ]
+   ],
+   "performers": "Người thực hiện chuyên khoa tiêu hóa và bác sĩ gây mê có kinh nghiệm",
+   "page": 81
   },
   {
    "no": 28,
@@ -577,7 +605,8 @@
     "Vô cảm: ưu tiên gây mê toàn thân; gây tê tại chỗ khi có chống chỉ định gây mê",
     "Mở bụng đường trắng giữa trên rốn",
     "Mở thông kiểu Witzel hoặc Fontan, đưa ống thông ra thành bụng, cố định"
-   ]
+   ],
+   "performers": "Người mổ là người thực hiện chuyên khoa tiêu hóa"
   },
   {
    "no": 29,
@@ -595,7 +624,9 @@
     "Tìm nguyên nhân, lấy mủ xét nghiệm vi khuẩn",
     "Bơm rửa, đặt tối thiểu 2 dẫn lưu, để da hở",
     "Mở thông dạ dày nếu lan rộng, người bệnh suy kiệt"
-   ]
+   ],
+   "performers": "Người thực hiện đã có kinh nghiệm, nhất là phẫu thuật tiêu hóa, và gây mê hồi sức có kinh nghiệm",
+   "page": 91
   },
   {
    "no": 30,
@@ -612,7 +643,9 @@
     "Đường cổ: rạch trước cơ ức đòn chũm, đi về phía thực quản",
     "Đánh giá thực quản, vị trí ổ áp xe, dị vật; chọc thăm dò trước khi rạch (chú ý bó mạch cảnh)",
     "Vào ổ áp xe, phá rộng xuống dưới theo đường lan của mủ, dẫn lưu"
-   ]
+   ],
+   "performers": "Phẫu thuật viên tiêu hóa đã có kinh nghiệm phẫu thuật thực quản, hoặc người thực hiện tim mạch, và gây mê hồi sức có kinh nghiệm",
+   "page": 95
   },
   {
    "no": 31,
@@ -633,7 +666,9 @@
     "Tắc do hẹp: cắt đoạn nối (2 lớp chỉ tiêu chậm); hẹp nhiều chỗ thì tạo hình ruột hẹp; người bệnh yếu thì mở thông ruột",
     "Tắc do thể u: cắt ruột theo tổn thương (không cần nạo vét hạch), chú ý mạch máu, niệu quản; gửi giải phẫu bệnh",
     "Dẫn lưu rãnh đại tràng hai bên và Douglas, đóng bụng 2 lớp"
-   ]
+   ],
+   "performers": "Người thực hiện đã có kinh nghiệm phẫu thuật, đặc biệt là phẫu thuật tiêu hóa, và gây mê hồi sức có kinh nghiệm",
+   "page": 99
   },
   {
    "no": 32,
@@ -651,7 +686,9 @@
     "Lấy mủ xét nghiệm vi khuẩn, kháng sinh đồ; phá rộng hố ngồi trực tràng nếu mủ lan; tìm nguồn gốc (rò cạnh hậu môn, rò nước tiểu)",
     "Bơm rửa nhiều lần, đặt dẫn lưu hố ngồi trực tràng, để da hở hoàn toàn",
     "Lan rộng: kết hợp làm hậu môn nhân tạo và/hoặc mở thông bàng quang"
-   ]
+   ],
+   "performers": "Người thực hiện đã có kinh nghiệm phẫu thuật, đặc biệt là phẫu thuật tiêu hóa, và gây mê hồi sức có kinh nghiệm",
+   "page": 103
   },
   {
    "no": 33,
@@ -670,7 +707,9 @@
     "Lấy mủ xét nghiệm vi khuẩn (soi tươi, nuôi cấy)",
     "Rửa bụng nhiều bằng huyết thanh mặn ấm pha Betadine",
     "Đặt dẫn lưu rãnh đại tràng hai bên và Douglas (và vị trí tổn thương); đóng bụng một lớp toàn thể"
-   ]
+   ],
+   "performers": "Người thực hiện đã có kinh nghiệm phẫu thuật, đặc biệt là phẫu thuật tiêu hóa, và gây mê hồi sức có kinh nghiệm",
+   "page": 106
   },
   {
    "no": 34,
@@ -691,7 +730,8 @@
     "Cắt trực tràng dưới u ít nhất 4 cm bằng máy cắt qua trocar",
     "Mở nhỏ hố chậu trái, đưa đoạn đại trực tràng ra, cắt đại tràng xích ma, đặt đầu máy nối; đóng bụng",
     "Nối đại tràng – trực tràng bằng máy qua hậu môn dưới nội soi; kiểm tra miệng nối, khâu lại phúc mạc tiểu khung, dẫn lưu, đóng các lỗ trocar"
-   ]
+   ],
+   "performers": "Người thực hiện tiêu hóa và bác sĩ gây mê hồi sức có kinh nghiệm"
   },
   {
    "no": 35,
@@ -711,7 +751,8 @@
     "Mở nhỏ mạng sườn trái, đưa đoạn đại trực tràng ra, cắt đại tràng xích ma, làm hậu môn nhân tạo ở hố chậu trái; đóng bụng",
     "Thì tầng sinh môn: rạch vòng quanh hậu môn ngoài cơ thắt, phẫu tích lấy toàn bộ cơ vòng hậu môn, lấy bỏ đoạn trực tràng qua tầng sinh môn",
     "Cầm máu, dẫn lưu, khâu vết mổ tầng sinh môn (u to thâm nhiễm thì đặt mèche cầm máu)"
-   ]
+   ],
+   "performers": "Người thực hiện tiêu hóa và bác sĩ gây mê hồi sức có kinh nghiệm"
   },
   {
    "no": 36,
@@ -794,7 +835,9 @@
     "Giải phóng trực tràng: mở phúc mạc bờ phải, phẫu tích mặt sau đến cơ nâng (tránh niệu quản, tĩnh mạch trước xương cùng), bờ trái, mặt trước",
     "Cố định trực tràng vào ụ nhô, cân trước xương cùng (4 mũi prolene) hoặc dùng miếng Ivalon, Teflon; kiểm tra từ phía hậu môn",
     "Dẫn lưu tiểu khung nếu cần, rút và đóng các lỗ trocar"
-   ]
+   ],
+   "performers": "Người thực hiện tiêu hóa",
+   "page": 129
   },
   {
    "no": 40,
@@ -818,7 +861,8 @@
     "Thì V: cặp clip, cắt động mạch vành vị; cắt phần dạ dày bằng máy cắt",
     "Thì VI: nối dạ dày – hỗng tràng kiểu Finsterer bằng máy hoặc khâu tay qua nội soi",
     "Thì VII: kiểm tra, lấy bệnh phẩm, đóng các lỗ trocar"
-   ]
+   ],
+   "page": 132
   },
   {
    "no": 41,
@@ -846,7 +890,8 @@
     "Cắt đại tràng trái: 4–5 trocar, Trendelenburg nghiêng phải; thắt tĩnh mạch mạc treo tràng dưới, động mạch mạc treo tràng dưới; giải phóng mạc Told trái, hạ góc lách",
     "Phẫu tích 1/3 trên trực tràng, cắt ngang trực tràng bằng endoGIA; rạch nhỏ trên xương mu đưa đại tràng ra cắt, đặt đầu máy nối",
     "Nối đại tràng – trực tràng bằng máy qua hậu môn dưới nội soi, kiểm tra miệng nối (test xanh hoặc khí)"
-   ]
+   ],
+   "performers": "Người thực hiện chuyên khoa tiêu hóa cũng như phẫu thuật nội soi tiêu hóa, ổ bụng; bác sĩ gây mê hồi sức có kinh nghiệm"
   },
   {
    "no": 42,
@@ -868,7 +913,9 @@
     "Bộc lộ chỗ vỡ cơ hoành, đưa tạng thoát vị về ổ bụng, cắt lọc mép vỡ",
     "Dẫn lưu màng phổi 1 hoặc 2 bên, khâu cơ hoành chỉ không tiêu (mũi rời hoặc khâu liền)",
     "Kiểm tra, lau sạch ổ bụng, đóng các lỗ trocar"
-   ]
+   ],
+   "performers": "Người thực hiện tiêu hóa, nội soi và gây mê hồi sức có kinh nghiệm",
+   "page": 143
   },
   {
    "no": 43,
@@ -889,7 +936,9 @@
     "Phẫu tích tĩnh mạch tinh riêng khỏi động mạch và tổ chức xung quanh",
     "Cặp clip (hoặc buộc) tĩnh mạch phía trên, rạch mở bán phần xả máu, cặp clip đầu dưới rồi cắt đôi",
     "Cầm máu, rút trocar, khâu phục hồi lỗ trocar"
-   ]
+   ],
+   "performers": "Bác sĩ chuyên khoa Tiết niệu, bác sĩ phẫu thuật chuyên khoa phẫu thuật nội soi thành thục",
+   "page": 146
   },
   {
    "no": 44,
@@ -908,7 +957,9 @@
     "Bước 3: dùng kẹp ruột không chấn thương bóp nhẹ, đẩy khối bã dần qua van hồi manh tràng xuống đại tràng; khối bã chắc có thể rạch nhỏ hố chậu phải hoặc trên xương mu để đưa ra ngoài hoặc luồn tay hỗ trợ",
     "Bước 4: kiểm tra toàn bộ ống tiêu hóa từ dạ dày, tá tràng không còn khối bã khác",
     "Bước 5: rút dụng cụ, đóng các lỗ"
-   ]
+   ],
+   "performers": "Phẫu thuật viên ngoại khoa có trình độ mổ nội soi cơ bản; bác sĩ gây mê",
+   "page": 149
   },
   {
    "no": 45,
@@ -931,7 +982,8 @@
     "Khâu khép hai cột trụ hoành (chỉ không tiêu)",
     "Tạo van: Nissen – Rossetti (van toàn bộ 360°, 3–4 mũi, dài 3–4 cm, ống thông 22 Fr làm chuẩn) hoặc Toupet (van 270°); cố định van vào cột trụ hoành",
     "Kiểm tra chảy máu, hút sạch, tháo trocar, tháo hơi, đóng các lỗ"
-   ]
+   ],
+   "performers": "Người thực hiện tiêu hóa, nội soi và gây mê hồi sức có kinh nghiệm"
   },
   {
    "no": 46,
@@ -952,7 +1004,9 @@
     "Thì II (Nissen – Rossetti): mở mạc nối nhỏ, tạo khoảng trống sau thực quản, khâu khép 2 cột trụ hoành",
     "Tạo van: kéo phình vị lớn ra sau thực quản, khâu 3–4 mũi bọc quanh thực quản 3–4 cm (ống thông 26 Fr làm chuẩn)",
     "Kiểm tra ổ bụng, hút sạch, tháo hơi, rút trocar, đóng các lỗ"
-   ]
+   ],
+   "performers": "Người thực hiện tiêu hóa, nội soi và gây mê hồi sức có kinh nghiệm",
+   "page": 158
   },
   {
    "no": 47,
@@ -973,7 +1027,9 @@
     "Bộc lộ và khâu khép 2 cột trụ hoành (chỉ không tiêu), có ống thông 24–26 Fr trong thực quản để tránh hẹp",
     "Tạo van chống trào ngược kiểu Rossetti (hoặc Toupet, Dor)",
     "Kiểm tra ổ bụng, hút sạch, tháo hơi, rút trocar, đóng các lỗ"
-   ]
+   ],
+   "performers": "Người thực hiện tiêu hóa, nội soi và gây mê hồi sức có kinh nghiệm",
+   "page": 163
   },
   {
    "no": 48,
@@ -994,7 +1050,9 @@
     "Cắt ruột thừa, đóng gốc bằng buộc chỉ, clip hoặc stapler; cầm máu mạc treo bằng dao điện nội soi hoặc năng lượng khác",
     "Rửa, hút ổ phúc mạc nếu có viêm phúc mạc; có thể chuyển mổ nội soi hỗ trợ bàn tay",
     "Lấy bệnh phẩm, dẫn lưu nếu viêm phúc mạc, đóng các lỗ trocar"
-   ]
+   ],
+   "performers": "Phẫu thuật viên ngoại khoa có trình độ mổ nội soi cơ bản; bác sĩ gây mê",
+   "page": 167
   },
   {
    "no": 49,
@@ -1016,7 +1074,9 @@
     "Thì II: khâu lỗ thủng (chữ X hoặc 2–3 mũi rời theo trục ống tiêu hóa), có thể khâu kèm miếng vá mạc nối; lỗ thủng dạ dày cần xén mép làm sinh thiết",
     "Thì III: rửa sạch khoang phúc mạc, dẫn lưu khi cần",
     "Thì IV: rút trocar, tháo hơi, đóng các lỗ"
-   ]
+   ],
+   "performers": "Người thực hiện chuyên khoa tiêu hóa và nội soi và gây mê hồi sức có kinh nghiệm",
+   "page": 170
   },
   {
    "no": 50,
@@ -1040,7 +1100,9 @@
     "Tìm và cắt ruột thừa viêm, cầm máu mạc treo (dao lưỡng cực, siêu âm hoặc clip), buộc và cắt sát gốc (có thể dùng stapler)",
     "Hút rửa ổ áp xe, kiểm tra các quai ruột và toàn ổ bụng",
     "Đặt dẫn lưu ổ áp xe và túi cùng Douglas, khâu các lỗ trocar"
-   ]
+   ],
+   "performers": "Bác sĩ ngoại tổng quát được đào tạo về kỹ thuật mổ nội soi (có chứng chỉ hợp lệ)",
+   "page": 175
   },
   {
    "no": 51,
@@ -1064,7 +1126,8 @@
     "Giải phóng mạc treo đoạn ruột cần cắt (clip, dao siêu âm hoặc stapler mạch)",
     "Đưa đoạn ruột bệnh ra ngoài qua đường rạch nhỏ (khoảng 3–4 cm) trên hoặc dưới rốn",
     "Cắt đoạn ruột như mổ mở, nối ruột một hoặc hai lớp (tận tận hoặc bên bên), khâu lại mạc treo"
-   ]
+   ],
+   "performers": "Người thực hiện tiêu hóa có kinh nghiệm mổ nội soi thành thạo, bác sĩ gây mê hồi sức có kinh nghiệm trong mổ nội soi"
   },
   {
    "no": 52,
@@ -1087,7 +1150,9 @@
     "Cặp clip, cắt động mạch và ống cổ túi mật (nhìn rõ ống gan chung); giải phóng túi mật khỏi giường, cầm máu",
     "Cho túi mật vào túi nylon, lau ổ bụng; dẫn lưu dưới gan nếu viêm nhiễm, thủng túi mật",
     "Lấy túi mật qua lỗ trocar rốn, đóng các lỗ trocar"
-   ]
+   ],
+   "performers": "Người thực hiện chuyên khoa tiêu hóa đã được đào tạo phẫu thuật nội soi cơ bản",
+   "page": 182
   },
   {
    "no": 53,
@@ -1109,7 +1174,9 @@
     "Đặt Kehr hoặc khâu kín ống mật chủ (Vicryl 3.0, 2–3 mũi rời)",
     "Cắt túi mật nếu có chỉ định; lau rửa ổ bụng, dẫn lưu dưới gan",
     "Lấy túi mật hoặc sỏi trong túi nylon qua lỗ trocar rốn, đóng các lỗ trocar"
-   ]
+   ],
+   "performers": "Người thực hiện chuyên khoa tiêu hóa đã được đào tạo phẫu thuật nội soi cơ bản",
+   "page": 185
   }
  ]
 }

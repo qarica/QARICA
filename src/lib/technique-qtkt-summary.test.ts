@@ -271,6 +271,57 @@ describe("Tóm tắt QTKT QĐ 5728/QĐ-BYT (Chấn thương chỉnh hình) gắn
     expect(pick("10.962")).toEqual([["5728/QĐ-BYT", 62, 119]]); // vá da > 10 cm2
   });
 
+  it("có người thực hiện theo mục Chuẩn bị của bản gốc, quy trình bản gốc không ghi thì để trống", () => {
+    const [bot] = qtktSummariesFor("10.1008"); // nắn bó bột Pouteau - Colles
+    expect(bot.performers).toBe("04 người: 01 bác sĩ, 03 kỹ thuật viên");
+    const khongGhi = qd5728.procedures.filter((p) => !("performers" in p)).map((p) => p.no);
+    expect(khongGhi).toEqual([3, 4, 16, 18]);
+  });
+  it("QĐ 7708 có người thực hiện cho mọi quy trình đã gắn, trừ quy trình 132 bản gốc chỉ dẫn chiếu quy trình khác", () => {
+    const thieu = qd7708.procedures.filter((p) => !("performers" in p)).map((p) => p.no);
+    expect(thieu).toEqual([132]);
+    const qt29 = qd7708.procedures.find((p) => p.no === 29);
+    expect(qt29?.performers).toBe("Phẫu thuật viên là bác sĩ chuyên khoa chấn thương chỉnh hình");
+  });
+
+  it("QĐ 3338 có người thực hiện cho mọi quy trình đã gắn, trừ 4 quy trình bản gốc không có mục Người thực hiện", () => {
+    const thieu = qd3338.procedures.filter((p) => !("performers" in p)).map((p) => p.no).sort((a, b) => a - b);
+    expect(thieu).toEqual([22, 64, 207, 266]);
+    const qt39 = qd3338.procedures.find((p) => p.no === 39);
+    expect(qt39?.performers).toBe("1 phẫu thuật viên, 2 phụ mổ, 1 điều dưỡng");
+  });
+
+  it("QĐ 201 có người thực hiện và số trang cho mọi quy trình, trừ các quy trình bản gốc chỉ dẫn chiếu bài khác", () => {
+    const thieu = qd201.procedures.filter((p) => !("performers" in p)).map((p) => p.no).sort((a, b) => a - b);
+    expect(thieu).toEqual([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 36, 37, 38, 40]);
+    expect(qd201.procedures.every((p) => typeof p.page === "number" && p.page > 0)).toBe(true);
+    const qt52 = qd201.procedures.find((p) => p.no === 52);
+    expect(qt52?.page).toBe(182);
+    expect(qt52?.performers).toBe("Người thực hiện chuyên khoa tiêu hóa đã được đào tạo phẫu thuật nội soi cơ bản");
+  });
+
+  it("QĐ 4484 có người thực hiện cho đủ 88 quy trình theo mục Chuẩn bị của bản gốc", () => {
+    const thieu = qd4484.procedures.filter((p) => !("performers" in p)).map((p) => p.no);
+    expect(thieu).toEqual([]);
+    const qt5 = qd4484.procedures.find((p) => p.no === 5);
+    expect(qt5?.page).toBe(12);
+    expect(qt5?.performers).toBe("Phẫu thuật viên là bác sĩ chuyên khoa chấn thương chỉnh hình");
+    const qt84 = qd4484.procedures.find((p) => p.no === 84);
+    expect(qt84?.performers).toBe("Phẫu thuật viên chuyên khoa chấn thương chỉnh hình đã được đào tạo về thay khớp; 2 phẫu thuật viên phụ mổ");
+  });
+
+  it("QĐ 3978 có người thực hiện theo bản gốc, chỉ QT 61 bản gốc không ghi", () => {
+    const thieu = qd3978.procedures.filter((p) => !("performers" in p)).map((p) => p.no);
+    expect(thieu).toEqual([61]); // Cắt polyp mũi: mục Chuẩn bị chỉ có phương tiện và người bệnh
+    const qt13 = qd3978.procedures.find((p) => p.no === 13);
+    expect(qt13?.performers).toContain("cấp II");
+    const qt71 = qd3978.procedures.find((p) => p.no === 71);
+    expect(qt71?.page).toBe(203); // trang in của bài Tịt lỗ mũi sau bẩm sinh
+    expect(qt71?.performers).toBe("Bác sĩ chuyên khoa Tai Mũi Họng");
+    expect(qd3978.procedures.find((p) => p.no === 85)?.page).toBe(242);
+    expect(qd3978.procedures.find((p) => p.no === 112)?.page).toBe(318);
+  });
+
   it("không gắn khi QĐ 5728 không có quy trình cùng tên", () => {
     expect(qtktSummariesFor("10.892")).toEqual([]); // bàn chân khoèo Ponseti
     expect(qtktSummariesFor("10.913")).toEqual([]); // kết hợp xương gãy Monteggia

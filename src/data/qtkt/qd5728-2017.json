@@ -21,7 +21,8 @@
         "Nếu mất hết bao gân bánh chè có thể dùng kỹ thuật V-plasty gân tứ đầu của Shorbe và Dobson để khâu",
         "Bơm hút, cầm máu kỹ, khâu vết mổ theo lớp giải phẫu, băng vô khuẩn; nẹp gối giữ khoảng 4 tuần và hướng dẫn tập phục hồi chức năng",
         "Theo dõi và xử trí: tụ máu, phù nề sau mổ; nhiễm khuẩn sau mổ; hạn chế hoặc mất duỗi gối"
-      ]
+      ],
+      "performers": "Phẫu thuật viên là bác sĩ chuyên khoa chấn thương chỉnh hình"
     },
     {
       "no": 3,
@@ -80,7 +81,8 @@
         "Thì 3: kiểm tra dây chằng, cố định khớp quay trụ dưới: cố định tạm thời đầu dưới xương trụ vào xương quay bằng Kwire hoặc dùng gân gan tay dài tái tạo các dây chằng quay trụ dưới",
         "Thì 4: kiểm tra lại tư thế trên lâm sàng và trên C-arm; cầm máu, làm sạch và đóng theo các lớp giải phẫu",
         "Sau mổ bất động bột cẳng bàn tay 3-4 tuần; theo dõi phù nề, nhiễm trùng, tưới máu ngoại vi (nới bột khi cần), tập phục hồi chức năng theo giai đoạn"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 người phụ"
     },
     {
       "no": 9,
@@ -101,7 +103,8 @@
         "Thì 3: cắt đoạn xương trụ: cố định tạm thời đầu dưới xương trụ vào xương quay bằng Kwire, cắt bỏ 1 đoạn xương trụ khoảng 15 mm cùng màng gian cốt tương ứng, để lại đầu dưới xương trụ và bảo tồn hệ thống dây chằng cổ tay",
         "Thì 4: cố định đầu dưới xương trụ vào đầu dưới xương quay bằng vis xốp 3.5 mm",
         "Thì 5: kiểm tra lại tư thế trên lâm sàng và trên C-arm; cầm máu, làm sạch và đóng theo các lớp giải phẫu"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 người phụ"
     },
     {
       "no": 10,
@@ -121,7 +124,8 @@
         "Nắn chỉnh lấy lại chiều dài xương thuyền (kéo ngón cái duỗi và dạng, dùng móc xương), đo phần xương khuyết; có thể cố định tạm bằng kim Kirschner nhỏ",
         "Phẫu tích vạt xương quay có cuống mạch là nhánh gan cổ tay của động mạch quay, đục mảnh xương có kích thước bằng phần khuyết",
         "Ghép xương vào diện khuyết, kết hợp xương thuyền bằng vít hoặc kim Kirschner; cầm máu, khâu phục hồi phần mềm; bất động bột cẳng bàn tay tư thế cơ năng; theo dõi nhiễm trùng và tổn thương động mạch quay"
-      ]
+      ],
+      "performers": "Phẫu thuật viên chấn thương chỉnh hình hoặc phẫu thuật viên phẫu thuật bàn tay; 02 người phụ"
     },
     {
       "no": 11,
@@ -141,7 +145,8 @@
         "Tìm và giải quyết nguyên nhân gây chèn ép; phẫu tích nhẹ nhàng để không tổn thương các nhánh mạch nuôi thần kinh và phần mềm",
         "Cầm máu kỹ, khâu đóng phần mềm theo giải phẫu; bất động bằng nẹp bột cánh cẳng bàn tay tư thế cơ năng, treo tay",
         "Theo dõi nhiễm trùng sau mổ và tổn thương thần kinh quay (nếu liệt không hồi phục có thể phải chuyển gân)"
-      ]
+      ],
+      "performers": "Phẫu thuật viên chấn thương chỉnh hình được đào tạo cơ bản; 02 người phụ"
     },
     {
       "no": 13,
@@ -162,7 +167,8 @@
         "Thả garo kiểm tra lưu thông cấp máu ngón và vạt da; khâu da bằng chỉ tiêu nhanh (vicryl rapid)",
         "Băng vô khuẩn bảo đảm tách ngón và lộ đầu ngón để theo dõi; đặt nẹp trợ đỡ khoảng 2 tuần, hướng dẫn tập luyện",
         "Theo dõi và xử trí: tụ máu, phù nề; nhiễm khuẩn; hoại tử vạt da hay ngón do tổn thương mạch máu hoặc băng chặt"
-      ]
+      ],
+      "performers": "Phẫu thuật viên là bác sĩ chuyên khoa chấn thương chỉnh hình bàn tay"
     },
     {
       "no": 14,
@@ -183,7 +189,8 @@
         "Thì 3: mở bao khớp cổ tay, giải phóng hoàn toàn đầu xa xương trụ và bộc lộ khối xương tụ cốt",
         "Thì 4: chỉnh trục: tạo mộng xương giữa đầu xa xương trụ và trung tâm khối tụ cốt, chỉnh thẳng trục cổ tay, cố định bằng kim Kirschner từ xương bàn ngón 3 qua khối tụ cốt vào xương trụ; có thể đục sửa trục xương trụ nếu lệch trên 30 độ",
         "Thì 5: kiểm tra tư thế cẳng bàn tay, cầm máu, đóng theo lớp; bất động bột 6 tuần rồi thay nẹp chỉnh hình tới khi xương trưởng thành, rút Kirschner sau 6-12 tuần"
-      ]
+      ],
+      "performers": "01 phẫu thuật viên chính, 02 người phụ"
     },
     {
       "no": 16,
@@ -223,7 +230,9 @@
         "Kỹ thuật Bunnell Carroll và Hill (khi cơ tam đầu còn vận động): chuyển gân cơ tam đầu ra trước khâu đính vào gân cơ nhị đầu",
         "Cầm máu, bơm rửa, đóng vết mổ, băng và treo tay cố định",
         "Theo dõi tri giác, mạch, huyết áp, mạch quay bên tổn thương; phát hiện chảy máu, tổn thương mạch dưới đòn, mạch cánh tay, tràn khí màng phổi, nhiễm trùng và xử trí"
-      ]
+      ],
+      "performers": "03 phẫu thuật viên, 01 điều dưỡng dụng cụ, 01 điều dưỡng chạy ngoài, 01 bác sĩ gây mê, 01 phụ mê",
+      "duration": "khoảng 2 giờ"
     },
     {
       "no": 18,
@@ -261,7 +270,8 @@
         "Trẻ nhỏ không cần kết hợp xương bên trong; trẻ lớn có thể cố định bằng đinh, nẹp vít",
         "Thả garo, cầm máu, đặt 1 dẫn lưu; kháng sinh, giảm đau, chống phù nề 5-7 ngày, rút dẫn lưu sau 48 giờ; không kết hợp xương hoặc không đủ vững thì bất động bột đùi cẳng bàn chân 1-2 tháng, tập tỳ đè tăng dần",
         "Biến chứng: cứng khớp gối, ngắn chi, biến dạng trục chi tiếp tục"
-      ]
+      ],
+      "performers": "Phẫu thuật viên là bác sĩ chuyên khoa chấn thương chỉnh hình đã được đào tạo"
     },
     {
       "no": 20,
@@ -280,7 +290,8 @@
         "Đục xương hình chữ V ở mặt trong đầu dưới xương đùi, đưa phần dưới cẳng chân vào phía trong để nắn thẳng trục; một số trường hợp đục xương phía ngoài đầu dưới xương đùi và ghép thêm mảnh xương hình chữ V vào vị trí đục",
         "Trẻ nhỏ không cần kết hợp xương bên trong; trẻ lớn có thể cố định bằng đinh, nẹp vít",
         "Thả garo, cầm máu, đặt 1 dẫn lưu; kháng sinh, giảm đau, chống phù nề 5-7 ngày, rút dẫn lưu sau 48 giờ"
-      ]
+      ],
+      "performers": "Phẫu thuật viên là bác sĩ chuyên khoa chấn thương chỉnh hình đã được đào tạo"
     },
     {
       "no": 21,
@@ -301,7 +312,8 @@
         "Cố định các thành phần bằng vis hoặc kim Kirschner; cầm máu, đặt 1 dẫn lưu, khâu vết mổ, bó ống bột rạch dọc",
         "Kết hợp xương vững thì tập vận động sớm các khớp lân cận; kháng sinh, giảm đau, chống phù nề 5-7 ngày, rút dẫn lưu sau 48 giờ; tháo phương tiện kết hợp xương sau 18 tháng nếu xương liền tốt",
         "Nhiễm khuẩn vết mổ: thay băng, kháng sinh theo kháng sinh đồ; nhiễm khuẩn nặng vào ổ gãy phải tháo phương tiện kết hợp xương"
-      ]
+      ],
+      "performers": "Phẫu thuật viên là bác sĩ chuyên khoa chấn thương chỉnh hình đã được đào tạo"
     },
     {
       "no": 22,
@@ -322,7 +334,8 @@
         "Cố định các thành phần bằng vis hoặc kim Kirschner; cầm máu, đặt 1 dẫn lưu, khâu vết mổ, bó ống bột rạch dọc",
         "Kết hợp xương vững thì tập vận động sớm các khớp lân cận; kháng sinh, giảm đau, chống phù nề 5-7 ngày, rút dẫn lưu sau 48 giờ; tháo phương tiện kết hợp xương sau 18 tháng nếu xương liền tốt",
         "Nhiễm khuẩn vết mổ: thay băng, kháng sinh theo kháng sinh đồ; nhiễm khuẩn nặng vào ổ gãy phải tháo phương tiện kết hợp xương"
-      ]
+      ],
+      "performers": "Phẫu thuật viên là bác sĩ chuyên khoa chấn thương chỉnh hình đã được đào tạo"
     },
     {
       "no": 23,
@@ -343,7 +356,8 @@
         "Đặt 1 dẫn lưu diện bóc tách",
         "Giảm đau tốt, kháng sinh, chống phù nề 5-7 ngày, rút dẫn lưu sau 48 giờ, tập phục hồi chức năng",
         "Tai biến: nhiễm khuẩn vết mổ (thay băng, kháng sinh theo kháng sinh đồ), chảy máu (băng ép), hoại tử da bánh chè (chuyển cơ che xương)"
-      ]
+      ],
+      "performers": "Phẫu thuật viên là bác sĩ chuyên khoa chấn thương chỉnh hình đã được đào tạo"
     },
     {
       "no": 24,
@@ -368,7 +382,8 @@
         "Phẫu thuật Boyes trong liệt thần kinh quay: bộc lộ các gân, khâu gân cơ sấp tròn vào cơ duỗi cổ tay quay ngắn, khâu xuyên gân gấp nông ngón 4 qua gân duỗi dài ngón 1 và duỗi riêng ngón 2, gấp nông ngón 3 qua gân duỗi chung, gân gấp cổ tay quay qua gân dạng dài, duỗi ngắn ngón 1",
         "Kiểm tra biên độ vận động khớp, khâu da, cố định tư thế cổ tay và các ngón",
         "Kháng sinh, giảm đau, chống phù nề 5-7 ngày, rút dẫn lưu sau 48 giờ; tai biến: nhiễm khuẩn vết mổ (thay băng, kháng sinh theo kháng sinh đồ), chảy máu (băng ép)"
-      ]
+      ],
+      "performers": "Phẫu thuật viên là bác sĩ chuyên khoa chấn thương chỉnh hình đã được đào tạo"
     },
     {
       "no": 25,
@@ -388,7 +403,8 @@
         "Khâu lại màng xương, khâu cơ che xương, khâu da thưa",
         "Thay băng hằng ngày; kháng sinh, giảm đau, chống phù nề 5-7 ngày; rút dẫn lưu sau 48 giờ",
         "Biến chứng: nhiễm khuẩn vết mổ (thay băng, kháng sinh theo kháng sinh đồ), chảy máu (băng ép)"
-      ]
+      ],
+      "performers": "Phẫu thuật viên là bác sĩ chuyên khoa chấn thương chỉnh hình đã được đào tạo"
     },
     {
       "no": 26,
@@ -411,7 +427,8 @@
         "Nắn chỉnh đặt lại xương theo giải phẫu; cầm máu, bơm rửa làm sạch và đặt dẫn lưu",
         "Đóng cân và phần mềm theo lớp; đóng da hai lớp với gãy xương kín, một lớp da thưa với gãy xương hở; cố định bột tùy thương tổn (nẹp bột hoặc bột rạch dọc)",
         "Theo dõi toàn thân, thiếu máu, màu sắc da, vận động, cảm giác, mạch đầu chi; kháng sinh tiêm 3-5 ngày, giảm đau, gác chân cao, chườm lạnh 24 giờ đầu; xử trí chảy máu, nhiễm trùng vết mổ, hội chứng khoang (nới phương tiện cố định, gác chi cao, có thể mở cân)"
-      ]
+      ],
+      "performers": "03 phẫu thuật viên chuyên khoa chấn thương chỉnh hình"
     },
     {
       "no": 27,
@@ -434,7 +451,8 @@
         "Vạt da, cơ có cuống mạch rời: phẫu tích bó mạch nuôi vạt và bó mạch ở vùng khuyết hổng, cắt rời vạt chuyển đến vùng khuyết hổng, nối mạch vi phẫu",
         "Khâu trực tiếp hoặc vá da vùng lấy vạt; thời gian phẫu thuật khoảng 120 phút",
         "Theo dõi mạch, huyết áp, nhiệt độ, vận động, cảm giác, màu sắc vạt; kháng sinh tiêm 5-7 ngày; xử trí chảy máu, nhiễm trùng, hoại tử vạt (mổ cắt bỏ), tắc mạch nuôi vạt (mổ nối lại mạch)"
-      ]
+      ],
+      "performers": "04 người; phẫu thuật viên chuyên khoa chấn thương chỉnh hình và tạo hình"
     },
     {
       "no": 28,
@@ -455,7 +473,8 @@
         "Phẫu tích, tách bao dây thần kinh ra khỏi tổ chức xơ dính, cắt bỏ tổ chức xơ dính; chuyển dây thần kinh sang vị trí lành kế cận không có xơ dính, che phủ bằng cân cơ",
         "Bơm rửa, đặt 1 dẫn lưu áp lực âm, đóng vết mổ theo lớp; thời gian 60-90 phút",
         "Theo dõi mạch, nhiệt độ, huyết áp 24 giờ, thay băng 2 ngày 1 lần, rút dẫn lưu khi dịch < 50 ml/24 giờ, kháng sinh, giảm đau, tập phục hồi chức năng từ ngày thứ 2; xử trí chảy máu, nhiễm khuẩn"
-      ]
+      ],
+      "performers": "04 người: 01 phẫu thuật viên chính, 02 phụ phẫu thuật, 01 dụng cụ viên; phẫu thuật viên chính là bác sĩ chuyên khoa chấn thương chỉnh hình và tạo hình hoặc phẫu thuật thần kinh, trình độ thạc sĩ trở lên"
     },
     {
       "no": 29,
@@ -475,7 +494,8 @@
         "Phẫu tích, tách bao dây thần kinh ra khỏi tổ chức xơ dính, cắt bỏ tổ chức xơ dính",
         "Chuyển dây thần kinh ra phía trước lồi cầu trong, có thể đặt phía trước cơ hoặc phủ cơ che; bơm rửa, đặt 1 dẫn lưu áp lực âm, đóng vết mổ theo lớp; thời gian 60-90 phút",
         "Theo dõi như sau mổ phần mềm (rút dẫn lưu khi dịch < 50 ml/24 giờ, tập phục hồi chức năng từ ngày thứ 2); xử trí chảy máu, nhiễm khuẩn, tổn thương dây thần kinh (khâu nối bao thần kinh hoặc vi phẫu nối sợi thần kinh)"
-      ]
+      ],
+      "performers": "04 người: 01 phẫu thuật viên chính, 02 phụ phẫu thuật, 01 dụng cụ viên; phẫu thuật viên chính là bác sĩ chuyên khoa chấn thương chỉnh hình và tạo hình hoặc phẫu thuật thần kinh, trình độ thạc sĩ trở lên"
     },
     {
       "no": 30,
@@ -494,7 +514,8 @@
         "Bơm rửa, làm sạch khớp bằng dung dịch huyết thanh vô khuẩn; cầm máu, đặt dẫn lưu ngoài khớp",
         "Đóng cân và phần mềm theo lớp, đóng da một lớp da thưa; cố định bột tùy thương tổn (nẹp bột hoặc bột rạch dọc)",
         "Theo dõi toàn thân, thiếu máu, tình trạng chi thể; kháng sinh tiêm 3-5 ngày, giảm đau, gác chân cao, chườm lạnh 24 giờ đầu, tập phục hồi chức năng sớm; xử trí chảy máu, nhiễm trùng vết mổ"
-      ]
+      ],
+      "performers": "03 phẫu thuật viên chuyên khoa chấn thương chỉnh hình"
     },
     {
       "no": 31,
@@ -517,7 +538,8 @@
         "Kỹ thuật viên 1 đứng sau, đầu gối tỳ vào giữa hai bả vai, hai tay cầm chắc vùng vai kéo nắn từ từ dạng ra sau tối đa",
         "Kỹ thuật viên 2 bó bột số 8 hoặc bột Desault",
         "Kiểm tra mạch và thần kinh ngay sau bó, khám lại sau 24 giờ; có dấu hiệu chèn ép thì nới bột ngay; rối loạn mạch, thần kinh hoặc khó thở phải theo dõi 15 phút 1 lần hoặc chuyển mổ cấp cứu"
-      ]
+      ],
+      "performers": "03 người: 01 bác sĩ, 02 kỹ thuật viên"
     },
     {
       "no": 33,
@@ -539,7 +561,8 @@
         "Kỹ thuật viên 2 dùng lực hai ngón tay cái đối lực ngược chiều với các ngón tay phía dưới vuốt mạnh dọc từ trên ổ gãy xuống, gấp cổ tay tối đa để nắn đầu dưới xương quay ra trước, sau đó nắn di lệch bên nghiêng trụ, giữ nhẹ cổ tay duỗi chờ lại",
         "Kỹ thuật viên 3 kiểm tra trên máy C-arm và bó bột cẳng bàn tay",
         "Kiểm tra mạch và thần kinh ngay sau bó, chụp XQ kiểm tra, khám lại sau 24 giờ; có dấu hiệu chèn ép thì nới bột ngay"
-      ]
+      ],
+      "performers": "04 người: 01 bác sĩ, 03 kỹ thuật viên"
     },
     {
       "no": 34,
@@ -560,7 +583,8 @@
         "Kỹ thuật viên 2 đứng vuông góc, nắn đầu dưới xương chày ra ngoài, đẩy mắt cá trong lên trên, đưa bàn chân vẹo vào trong",
         "Kỹ thuật viên 3 kiểm tra trên máy C-arm và bó bột cẳng bàn chân",
         "Kiểm tra cảm giác và màu sắc các ngón chân, chụp XQ kiểm tra, khám lại sau 24 giờ; có dấu hiệu chèn ép thì nới bột ngay"
-      ]
+      ],
+      "performers": "04 người: 01 bác sĩ, 03 kỹ thuật viên"
     },
     {
       "no": 50,
@@ -585,7 +609,8 @@
         "Cố định khớp bằng kim Kirschner hoặc nẹp tư thế duỗi ra sau 15-20 độ, đốt bàn 2, 3 thẳng hàng theo trục xương quay, cổ tay nghiêng trụ 5-7 độ; để bột tư thế 12 tuần",
         "Thay băng, kê cao tay, kháng sinh 5-7 ngày, tập phục hồi chức năng các ngón tay",
         "Tai biến: sưng nề, tụ máu (thay băng nặn dịch, gác tay cao); khớp giả 5-20% (hàn lại khớp); nhiễm trùng (kháng sinh, tách chỉ thay băng)"
-      ]
+      ],
+      "performers": "Phẫu thuật viên chấn thương chỉnh hình và người phụ"
     },
     {
       "no": 51,
@@ -604,7 +629,8 @@
         "Bơm rửa sạch, lấy dịch cấy vi khuẩn, làm kháng sinh đồ; dẫn lưu, băng ép, nẹp bột, khâu muộn sau 48 giờ",
         "Sau mổ thay băng, kháng sinh phối hợp hai loại (tốt nhất theo kháng sinh đồ), nẹp bột bất động bàn tay",
         "Tai biến: nhiễm trùng nặng viêm tấy bàn tay, nhiễm khuẩn huyết (điều trị tích cực); dính gân gấp bàn tay (phẫu thuật gỡ dính)"
-      ]
+      ],
+      "performers": "Bác sĩ chuyên khoa chấn thương chỉnh hình"
     },
     {
       "no": 54,
@@ -624,7 +650,8 @@
         "Nếu sấp cẳng tay trên 45 độ (một hay hai bên) chỉ định đục xương xoay trục, găm kim hoặc làm nẹp vít đầu trên xương trụ; cẳng tay phải để sấp 20 độ, cẳng tay trái để 0 độ",
         "Theo dõi mạch, huyết áp, nhiệt độ, tưới máu và vận động đầu ngón; kháng sinh tiêm 5-7 ngày, tập phục hồi chức năng",
         "Tai biến: chảy máu vết mổ (băng ép hoặc mổ cầm máu), nhiễm trùng (cắt chỉ tách vết mổ, thay băng, thay kháng sinh theo kháng sinh đồ)"
-      ]
+      ],
+      "performers": "Phẫu thuật viên chấn thương chỉnh hình, người phụ, kíp gây mê"
     },
     {
       "no": 56,
@@ -646,7 +673,8 @@
         "Làm sạch khớp, dẫn lưu; đóng bao khớp, lớp cân ngoài trong tư thế gấp tối đa, đóng da, tháo garo; nẹp bột tư thế gấp tối đa, tập luyện sớm",
         "Theo dõi sinh tồn, tưới máu đầu chi, thấm dịch băng, vận động và cảm giác; hướng dẫn vận động ngay, kháng sinh tiêm 3-5 ngày",
         "Tai biến: chảy máu (băng ép, khâu tăng cường), nhiễm trùng (tách chỉ, thay băng, kháng sinh theo kháng sinh đồ), cứng khớp tư thế duỗi hoặc gấp (tập tích cực hoặc gây mê vận động sớm)"
-      ]
+      ],
+      "performers": "Phẫu thuật viên chuyên ngành chấn thương chỉnh hình"
     },
     {
       "no": 57,
@@ -666,7 +694,8 @@
         "Cầm máu bằng mũi chỉ chữ X với chỉ tiêu chậm; vết thương sạch có thể khâu da 2 lớp; băng vết thương",
         "Theo dõi dấu hiệu sinh tồn, điểm Glasgow, tình trạng vết thương; không có tổn thương phối hợp có thể cho về nhà theo dõi, hẹn khám lại",
         "Tai biến: chảy máu (băng ép hoặc khâu tăng cường mép vết mổ), nhiễm trùng (thay băng hằng ngày, tách chỉ thoát dịch, kháng sinh)"
-      ]
+      ],
+      "performers": "Phẫu thuật viên ngoại khoa chung"
     },
     {
       "no": 58,
@@ -685,7 +714,8 @@
         "Cắt lọc mép da tiết kiệm ở vị trí nguy cơ khuyết da nhiều; cắt lọc tổ chức dập nát hoại tử (dưới da, cơ) dựa vào màu sắc, trương lực, tuần hoàn, đáp ứng kích thích",
         "Lập lại cấu trúc giải phẫu nếu điều kiện cho phép (khâu nối gân, nối mạch máu, khâu bao thần kinh); đóng da thưa; dụng cụ trợ đỡ, bất động; kháng sinh liều cao, phổ rộng",
         "Theo dõi 3 ngày đầu sinh tồn, băng, đầu chi, tập vận động sớm; những ngày sau theo dõi vết mổ, nhiễm khuẩn, hoại tử tiếp; xử trí chảy máu (băng ép), nhiễm trùng (kháng sinh theo kháng sinh đồ), hoại tử (cắt lọc tiếp)"
-      ]
+      ],
+      "performers": "Phẫu thuật viên chuyên ngành chấn thương chỉnh hình"
     },
     {
       "no": 59,
@@ -705,7 +735,8 @@
         "Cầm máu kỹ, rửa sạch nhiều lần bằng nước; dẫn lưu nếu là viêm mủ khớp; đóng da, tháo garo",
         "Theo dõi toàn trạng, sinh tồn, vết mổ; kháng sinh liều cao phổ rộng khi chưa có kháng sinh đồ; khâu da thì 2 khi hết nhiễm trùng",
         "Tai biến: nhiễm trùng nông (thay băng, nặn dịch), nhiễm trùng sâu (tách chỉ, nuôi cấy dịch, thay kháng sinh theo kháng sinh đồ)"
-      ]
+      ],
+      "performers": "Phẫu thuật viên chuyên ngành chấn thương chỉnh hình"
     },
     {
       "no": 61,
@@ -726,7 +757,8 @@
         "Làm sạch mảnh ghép (da dày: làm sạch tổ chức mỡ, dưới da; da mỏng: làm sạch tổ chức máu, fibrin mặt trong); làm sạch vùng khuyết da bằng nước muối sinh lý, thấm khô",
         "Vá da dày: đặt mảnh ghép vào vùng khuyết da, khâu mép mảnh ghép với mép vết thương, đặt gạc dày ép cố định bằng khâu hoặc băng chun; vá da mỏng: trải đều mảnh ghép, tránh nhầm mặt trong và mặt ngoài, cố định bằng gạc mỡ, băng chun; thay băng sau 3-5 ngày",
         "Theo dõi băng và mảnh ghép; mảnh ghép hoại tử (đánh giá lại tổ chức hạt, thay băng kích thích mọc hạt), nhiễm trùng (loại bỏ mảnh ghép nếu cần, ổn định mới ghép lại)"
-      ]
+      ],
+      "performers": "Phẫu thuật viên ngoại khoa chung đã được đào tạo vá da"
     },
     {
       "no": 62,
@@ -747,7 +779,8 @@
         "Làm sạch mảnh ghép (da dày: làm sạch tổ chức mỡ, dưới da; da mỏng: làm sạch tổ chức máu, fibrin mặt trong); làm sạch vùng khuyết da bằng nước muối sinh lý, thấm khô",
         "Vá da dày: đặt mảnh ghép, khâu mép mảnh ghép với mép vết thương, gạc dày ép cố định bằng khâu hoặc băng chun; vá da mỏng: trải đều mảnh ghép, tránh nhầm mặt, cố định bằng gạc mỡ, băng chun; thay băng sau 3-5 ngày",
         "Theo dõi băng và mảnh ghép; mảnh ghép hoại tử (đánh giá lại tổ chức hạt, thay băng kích thích mọc hạt), nhiễm trùng (loại bỏ mảnh ghép nếu cần, ổn định mới ghép lại)"
-      ]
+      ],
+      "performers": "Phẫu thuật viên chuyên ngành chấn thương chỉnh hình"
     }
   ]
 }
