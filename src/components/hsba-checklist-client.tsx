@@ -427,7 +427,7 @@ export function HsbaChecklistClient({ auditType, canManage }: { auditType: Inter
                     {declaring ? "Đang lưu..." : "+ Thêm tiêu chí"}
                   </button>
                 </form>
-                {auditType === "QTKT_NOI_TRU" && activeVersion ? <QtktCriteriaDraft versionId={activeVersion.id} onAdded={async () => { await loadItems(activeVersion.id, { silent: true }); await loadTemplates({ silent: true, keepSelection: true }); }} /> : null}
+                {auditType === "QTKT_NOI_TRU" && activeVersion ? <QtktCriteriaDraft versionId={activeVersion.id} groups={groups} onAdded={async () => { await loadItems(activeVersion.id, { silent: true }); await loadTemplates({ silent: true, keepSelection: true }); }} /> : null}
                 </>
               ) : !canManage ? (
                 <div className="alert" style={{ marginBottom: 10 }}>
@@ -542,7 +542,7 @@ export function HsbaChecklistClient({ auditType, canManage }: { auditType: Inter
 
 /** Soạn nhanh tiêu chí bảng kiểm từ tóm tắt QTKT của Bộ Y tế: tìm theo mã DVKT hoặc tên, xem trước, thêm vào phiên bản nháp.
  * Tiêu chí thêm vào vẫn sửa, tắt, xoá được như tiêu chí nhập tay trước khi phát hành. */
-function QtktCriteriaDraft({ versionId, onAdded }: { versionId: string; onAdded: () => Promise<void> }) {
+function QtktCriteriaDraft({ versionId, groups, onAdded }: { versionId: string; groups: Group[]; onAdded: () => Promise<void> }) {
   const [q, setQ] = useState("");
   const [found, setFound] = useState<QtktSummary[] | null>(null);
   const [pick, setPick] = useState<QtktSummary | null>(null);
@@ -561,8 +561,17 @@ function QtktCriteriaDraft({ versionId, onAdded }: { versionId: string; onAdded:
     setBusy(true); setNote("");
     let done = 0;
     try {
+      // Xếp tiêu chí vào nhóm như bảng kiểm đang dùng: dùng lại nhóm cùng tên trong phiên bản nháp, thiếu thì tạo.
+      const groupId = new Map(groups.filter((g) => g.is_active).map((g) => [g.name.trim().toLowerCase(), g.id]));
+      for (const name of Array.from(new Set(rows.map((r) => r.group)))) {
+        if (groupId.has(name.toLowerCase())) continue;
+        const res = await fetch("/api/hsba-audit/checklist-groups", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ checklist_version_id: versionId, name }) });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.ok) throw new Error(json.error || "Không tạo được nhóm.");
+        groupId.set(name.toLowerCase(), json.group.id);
+      }
       for (const r of rows) {
-        const res = await fetch("/api/hsba-audit/checklist-items", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: r.content, category: r.category, group_id: null, create_finding_on_partial: false, checklist_version_id: versionId }) });
+        const res = await fetch("/api/hsba-audit/checklist-items", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: r.content, category: r.category, group_id: groupId.get(r.group.toLowerCase()) ?? null, create_finding_on_partial: false, checklist_version_id: versionId }) });
         const json = await res.json().catch(() => ({}));
         if (!res.ok || !json.ok) throw new Error(json.error || "Không thêm được tiêu chí.");
         done++;
@@ -591,8 +600,10 @@ function QtktCriteriaDraft({ versionId, onAdded }: { versionId: string; onAdded:
       ) : null}
       {pick ? (
         <>
-          <span className="subline">QT {pick.no}, QĐ {pick.qd}: {pick.title}. Sẽ thêm {rows.length} tiêu chí vào phiên bản nháp:</span>
-          <ol style={{ margin: "4px 0 8px" }}>{rows.map((r, i) => <li key={i}>{r.content}</li>)}</ol>
+          <span className="subline">QT {pick.no}, QĐ {pick.qd}: {pick.title}. Sẽ thêm {rows.length} tiêu chí vào phiên bản nháp, chia theo nhóm:</span>
+          {Array.from(new Set(rows.map((r) => r.group))).map((g) => (
+            <div key={g}><strong style={{ fontSize: 12 }}>{g}</strong><ol style={{ margin: "2px 0 6px" }}>{rows.filter((r) => r.group === g).map((r, i) => <li key={i}>{r.content}</li>)}</ol></div>
+          ))}
           <button type="button" className="button primary small" disabled={busy} onClick={() => void add()}>{busy ? "Đang thêm..." : `Thêm ${rows.length} tiêu chí`}</button>
         </>
       ) : null}

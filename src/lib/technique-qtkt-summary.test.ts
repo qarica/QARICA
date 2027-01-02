@@ -8,7 +8,7 @@ import qd3978 from "@/data/qtkt/qd3978-2012.json";
 import qd5728 from "@/data/qtkt/qd5728-2017.json";
 import qd1296 from "@/data/qtkt/qd1296-2026.json";
 import { QTKT_LINKS, QTKT_LINKS_3338, QTKT_LINKS_3978, QTKT_LINKS_4484, QTKT_LINKS_1296, QTKT_LINKS_5728, QTKT_LINKS_7708, qtktKey, qtktSearch, qtktSummariesFor } from "./technique-qtkt-summary";
-import { qtktCriteria } from "./qtkt-criteria";
+import { qtktCriteria, QTKT_CRITERIA_GROUPS } from "./qtkt-criteria";
 import { buildPaySheet } from "./bhyt-pay-sheet";
 
 describe("Tóm tắt QTKT QĐ 201/QĐ-BYT gắn vào DVKT trong Tra cứu", () => {
@@ -330,11 +330,19 @@ describe("Tìm quy trình và dựng tiêu chí bảng kiểm tuân thủ QTKT (
   it("tiêu chí gồm chỉ định, chống chỉ định, ê kíp, nơi làm, thời gian và từng bước", () => {
     const [p] = qtktSummariesFor("13.7");
     const rows = qtktCriteria(p);
-    expect(rows[0].content.startsWith("Có chỉ định phù hợp")).toBe(true);
-    expect(rows.some((r) => r.content.startsWith("Đủ người thực hiện"))).toBe(true);
+    expect(rows[0].content.startsWith("Có một trong các chỉ định")).toBe(true);
+    expect(rows[0].group).toBe("Chỉ định phù hợp");
+    expect(rows.find((r) => r.content.startsWith("Đủ người thực hiện"))?.group).toBe("Nhân sự, nơi thực hiện, thời gian");
     expect(rows.some((r) => r.content === "Thực hiện đúng nơi: Phòng phẫu thuật")).toBe(true);
-    expect(rows.filter((r) => r.content.startsWith("Bước")).length).toBe(p.steps.length);
+    expect(rows.filter((r) => r.group === "Trình tự kỹ thuật").length).toBe(p.steps.filter((x) => x.startsWith("Bước")).length);
+    expect(rows.filter((r) => r.group === "Theo dõi, xử trí tai biến").length).toBe(1);
     expect(rows.every((r) => r.category === "QĐ 1296 · QT 190")).toBe(true);
+    expect(rows.every((r) => (QTKT_CRITERIA_GROUPS as readonly string[]).includes(r.group))).toBe(true);
+    // mỗi chống chỉ định là một tiêu chí riêng để chấm
+    const withCci = qd201.procedures.find((x) => x.contraindications.filter((c) => !/^(Quy trình gốc|Thận trọng)/i.test(c)).length > 1)!;
+    const cciRows = qtktCriteria({ ...withCci, qd: qd201.qd, qd_year: "2014", qd_title: qd201.title, note: qd201.note }).filter((r) => r.group === "Đã loại trừ chống chỉ định");
+    expect(cciRows.length).toBe(withCci.contraindications.filter((c) => !/^(Quy trình gốc|Thận trọng)/i.test(c)).length);
+    expect(cciRows.every((r) => r.content.startsWith("Không có: "))).toBe(true);
     // quy trình không có mục chống chỉ định: không sinh tiêu chí rỗng
     expect(qtktCriteria(qtktSummariesFor("13.7")[0]).some((r) => r.content.includes("Quy trình gốc"))).toBe(false);
   });
