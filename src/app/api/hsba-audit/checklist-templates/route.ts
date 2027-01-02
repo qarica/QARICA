@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { bytQtktRefs } from "@/lib/qtkt-criteria";
 import { callerOrganizationId, requireApiPermission } from "@/lib/api-auth";
 import { normalizeInternalAuditType } from "@/lib/internal-audit-types";
 import type { ChecklistTemplateSummary, ChecklistVersionSummary } from "@/lib/hsba-checklist-template-types";
@@ -35,14 +36,16 @@ export async function GET(request: Request) {
     templateIds.length
       ? auth.supabase.from("hsba_checklist_versions").select("id,checklist_template_id,version_no,status,published_at").in("checklist_template_id", templateIds)
       : Promise.resolve({ data: [] as any[], error: null }),
-    templateIds.length ? auth.supabase.from("hsba_checklist_items").select("id,checklist_version_id").eq("is_active", true) : Promise.resolve({ data: [] as any[], error: null }),
+    templateIds.length ? auth.supabase.from("hsba_checklist_items").select("id,checklist_version_id,category").eq("is_active", true) : Promise.resolve({ data: [] as any[], error: null }),
   ]);
   if (versionsRes.error) return NextResponse.json({ error: versionsRes.error.message }, { status: 400 });
 
   const itemCountByVersion = new Map<string, number>();
+  const categoriesByVersion = new Map<string, Array<string | null>>();
   for (const item of itemsRes.data ?? []) {
     if (!item.checklist_version_id) continue;
     itemCountByVersion.set(item.checklist_version_id, (itemCountByVersion.get(item.checklist_version_id) || 0) + 1);
+    categoriesByVersion.set(item.checklist_version_id, [...(categoriesByVersion.get(item.checklist_version_id) || []), item.category ?? null]);
   }
 
   const versionsByTemplate = new Map<string, any[]>();
@@ -58,6 +61,7 @@ export async function GET(request: Request) {
     status: v.status,
     published_at: v.published_at,
     item_count: itemCountByVersion.get(v.id) || 0,
+    byt_refs: bytQtktRefs(categoriesByVersion.get(v.id) || []),
   });
 
   const result: ChecklistTemplateSummary[] = (templates ?? []).map((t) => {

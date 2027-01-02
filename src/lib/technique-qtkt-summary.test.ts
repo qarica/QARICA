@@ -8,7 +8,7 @@ import qd3978 from "@/data/qtkt/qd3978-2012.json";
 import qd5728 from "@/data/qtkt/qd5728-2017.json";
 import qd1296 from "@/data/qtkt/qd1296-2026.json";
 import { QTKT_LINKS, QTKT_LINKS_3338, QTKT_LINKS_3978, QTKT_LINKS_4484, QTKT_LINKS_1296, QTKT_LINKS_5728, QTKT_LINKS_7708, qtktKey, qtktSearch, qtktSummariesFor } from "./technique-qtkt-summary";
-import { qtktCriteria, QTKT_CRITERIA_GROUPS } from "./qtkt-criteria";
+import { bytQtktRefs, qtktCriteria, QTKT_CRITERIA_GROUPS } from "./qtkt-criteria";
 import { buildPaySheet } from "./bhyt-pay-sheet";
 
 describe("Tóm tắt QTKT QĐ 201/QĐ-BYT gắn vào DVKT trong Tra cứu", () => {
@@ -345,5 +345,14 @@ describe("Tìm quy trình và dựng tiêu chí bảng kiểm tuân thủ QTKT (
     expect(cciRows.every((r) => r.content.startsWith("Không có: "))).toBe(true);
     // quy trình không có mục chống chỉ định: không sinh tiêu chí rỗng
     expect(qtktCriteria(qtktSummariesFor("13.7")[0]).some((r) => r.content.includes("Quy trình gốc"))).toBe(false);
+  });
+});
+
+describe("Dấu mẫu bảng kiểm xây từ QTKT Bộ Y tế", () => {
+  it("nhận ra tiêu chí lấy từ Bộ Y tế qua căn cứ ghi ở phân loại, bỏ qua phân loại bệnh viện tự đặt", () => {
+    const cats = qtktCriteria(qtktSummariesFor("13.7")[0]).map((r) => r.category);
+    expect(bytQtktRefs([...cats, null, "A. NHẬN DIỆN", "QĐ nội bộ"])).toEqual(["QĐ 1296 · QT 190"]);
+    expect(bytQtktRefs(["A. NHẬN DIỆN ĐÚNG NGƯỜI BỆNH", null])).toEqual([]);
+    for (const f of ["src/components/hsba-checklist-client.tsx", "src/components/hsba-record-audit-client.tsx"]) expect(readFileSync(f, "utf8")).toContain("BYT_QTKT_BADGE");
   });
 });

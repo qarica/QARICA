@@ -23,3 +23,11 @@ export function qtktCriteria(p: QtktSummary): { content: string; category: strin
   ];
   return rows.map((r) => ({ ...r, category }));
 }
+
+/** Căn cứ mà tiêu chí lấy từ QTKT Bộ Y tế ghi ở cột phân loại ("QĐ 1296 · QT 190"). Mẫu bảng kiểm có tiêu chí như vậy là mẫu
+ * xây từ QTKT Bộ Y tế; dùng để gắn dấu phân biệt với mẫu bệnh viện tự soạn (anh Vinh 2/1). */
+const BYT_REF = /^QĐ \d+ · QT \d+$/;
+export function bytQtktRefs(categories: Array<string | null | undefined>): string[] {
+  return Array.from(new Set(categories.map((c) => String(c || "").trim()).filter((c) => BYT_REF.test(c))));
+}
+export const BYT_QTKT_BADGE = "Theo QTKT Bộ Y tế";

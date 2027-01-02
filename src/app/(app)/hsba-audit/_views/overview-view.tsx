@@ -4,6 +4,7 @@ import { HsbaAuditOverviewClient } from "@/components/hsba-audit-overview-client
 import { normalizeInternalAuditType, type InternalAuditType } from "@/lib/internal-audit-types";
 import { hasPermission, requireUserContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { bytQtktRefs } from "@/lib/qtkt-criteria";
 
 export async function HsbaAuditOverviewView({ type, searchParams }: { type: InternalAuditType; searchParams: Promise<{ attention?: string }> }) {
   const { user } = await requireUserContext();
@@ -59,6 +60,10 @@ export async function HsbaAuditOverviewView({ type, searchParams }: { type: Inte
   const documentIds = Array.from(new Set(((templatesRes.data ?? []) as any[]).map((t) => t.document_publication_id).filter(Boolean)));
   const documentsRes = documentIds.length ? await supabase.from("document_publications").select("id,title,document_code,version_label").in("id", documentIds) : { data: [] as any[] };
   const documentById = new Map(((documentsRes.data ?? []) as any[]).map((d) => [d.id, d]));
+  // Mẫu xây từ QTKT Bộ Y tế: phiên bản đã phát hành có tiêu chí ghi căn cứ "QĐ … · QT …" (gắn dấu ở ô chọn bảng kiểm).
+  const publishedIds = ((templatesRes.data ?? []) as any[]).map((t) => (t.hsba_checklist_versions ?? []).find((v: any) => v.status === "PUBLISHED")?.id).filter(Boolean);
+  const bytRes = publishedIds.length ? await supabase.from("hsba_checklist_items").select("checklist_version_id,category").in("checklist_version_id", publishedIds).eq("is_active", true).like("category", "QĐ %") : { data: [] as any[] };
+  const bytVersionIds = new Set(((bytRes.data ?? []) as any[]).filter((r) => bytQtktRefs([r.category]).length).map((r) => r.checklist_version_id));
   const templates: RecordTemplateOption[] = ((templatesRes.data ?? []) as any[])
     .map((t) => {
       const published = (t.hsba_checklist_versions ?? []).find((v: any) => v.status === "PUBLISHED");
@@ -72,6 +77,7 @@ export async function HsbaAuditOverviewView({ type, searchParams }: { type: Inte
         auditType: normalizeInternalAuditType(t.audit_type),
         document: doc ? { id: doc.id, title: doc.title, document_code: doc.document_code } : null,
         documentReviewNeeded: !!doc && !!t.linked_document_version_label && (doc.version_label ?? null) !== t.linked_document_version_label,
+        fromByt: bytVersionIds.has(published.id),
       } as RecordTemplateOption;
     })
     .filter((t): t is RecordTemplateOption => t !== null);

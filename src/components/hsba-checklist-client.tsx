@@ -4,7 +4,7 @@ import type { InternalAuditType } from "@/lib/internal-audit-types";
 import { HsbaChecklistImportClient } from "@/components/hsba-checklist-import-client";
 import { HsbaDocumentPicker } from "@/components/hsba-document-picker";
 import { auditTypeUsesDocument } from "@/lib/hsba-document-link";
-import { qtktCriteria } from "@/lib/qtkt-criteria";
+import { BYT_QTKT_BADGE, qtktCriteria } from "@/lib/qtkt-criteria";
 import type { QtktSummary } from "@/lib/technique-qtkt-summary";
 import { CHECKLIST_VERSION_STATUS_LABEL, type ChecklistLinkedDocument, type ChecklistTemplateSummary } from "@/lib/hsba-checklist-template-types";
 
@@ -328,9 +328,11 @@ export function HsbaChecklistClient({ auditType, canManage }: { auditType: Inter
             <span className="hsba-tpl-info">
               <strong>{t.name}</strong>
               {t.document ? <span className="muted">Văn bản: {t.document.title}</span> : null}
+              {bytRefsOf(t).length ? <span className="muted">Căn cứ: {bytRefsOf(t).join("; ")}</span> : null}
             </span>
             <span className="hsba-tpl-meta">
               <span className={`status-badge ${t.published_version ? "success" : "muted"}`}>{t.published_version ? `Đã phát hành v${t.published_version.version_no}` : "Chưa phát hành"}</span>
+              {bytRefsOf(t).length ? <span className="status-badge info" title="Tiêu chí lấy từ quy trình kỹ thuật của Bộ Y tế">{BYT_QTKT_BADGE}</span> : null}
               {t.draft_version && t.published_version ? <span className="status-badge muted">Có bản nháp</span> : null}
               {!t.is_active ? <span className="status-badge muted">Ngừng dùng</span> : null}
               {t.document_review_needed ? <span className="status-badge warning">Cần rà lại</span> : null}
@@ -610,4 +612,9 @@ function QtktCriteriaDraft({ versionId, groups, onAdded }: { versionId: string; 
       {note ? <div className="subline" role="status">{note}</div> : null}
     </details>
   );
+}
+
+/** Mẫu xây từ QTKT Bộ Y tế: phiên bản đang soạn hoặc đã phát hành có tiêu chí lấy từ Bộ Y tế. */
+function bytRefsOf(t: ChecklistTemplateSummary): string[] {
+  return Array.from(new Set([...(t.draft_version?.byt_refs ?? []), ...(t.published_version?.byt_refs ?? [])]));
 }
