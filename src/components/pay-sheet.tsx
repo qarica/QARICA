@@ -102,6 +102,7 @@ function QtktBlock({ items }: { items: NonNullable<PaySheet["qtkt"]> }) {
         <details key={`${p.qd}-${p.no}`} className="pay-sheet-more">
           <summary>Quy trình kỹ thuật số {p.no} (QĐ {p.qd.split("/")[0]}): {p.title}</summary>
           <span className="subline">Căn cứ: QĐ {p.qd} năm {p.qd_year} ({p.qd_title}){p.page ? `, quy trình số ${p.no}, trang ${p.page}` : ""}. {p.note}</span>
+          {p.performers || p.duration || p.place ? <span className="subline">{[p.performers && `Người thực hiện: ${p.performers}`, p.duration && `Thời gian: ${p.duration}`, p.place && `Nơi làm: ${p.place}`].filter(Boolean).join(" · ")}</span> : null}
           <strong>Chỉ định</strong>
           <ul>{p.indications.map((x, i) => <li key={i}>{x}</li>)}</ul>
           <strong>Chống chỉ định</strong>

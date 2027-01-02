@@ -6,7 +6,8 @@ import qd4484 from "@/data/qtkt/qd4484-2016.json";
 import qd3338 from "@/data/qtkt/qd3338-2013.json";
 import qd3978 from "@/data/qtkt/qd3978-2012.json";
 import qd5728 from "@/data/qtkt/qd5728-2017.json";
-import { QTKT_LINKS, QTKT_LINKS_3338, QTKT_LINKS_3978, QTKT_LINKS_4484, QTKT_LINKS_5728, QTKT_LINKS_7708, qtktKey, qtktSummariesFor } from "./technique-qtkt-summary";
+import qd1296 from "@/data/qtkt/qd1296-2026.json";
+import { QTKT_LINKS, QTKT_LINKS_3338, QTKT_LINKS_3978, QTKT_LINKS_4484, QTKT_LINKS_1296, QTKT_LINKS_5728, QTKT_LINKS_7708, qtktKey, qtktSummariesFor } from "./technique-qtkt-summary";
 import { buildPaySheet } from "./bhyt-pay-sheet";
 
 describe("Tóm tắt QTKT QĐ 201/QĐ-BYT gắn vào DVKT trong Tra cứu", () => {
@@ -270,6 +271,48 @@ describe("Tóm tắt QTKT QĐ 5728/QĐ-BYT (Chấn thương chỉnh hình) gắn
   it("không gắn khi QĐ 5728 không có quy trình cùng tên", () => {
     expect(qtktSummariesFor("10.892")).toEqual([]); // bàn chân khoèo Ponseti
     expect(qtktSummariesFor("10.913")).toEqual([]); // kết hợp xương gãy Monteggia
-    expect(qtktSummariesFor("13.151")).toEqual([]); // chích áp xe Bartholin ghi nhầm QĐ 5728
+    expect(qtktSummariesFor("13.151").map((x) => x.qd)).toEqual(["1296/QĐ-BYT"]); // chích áp xe Bartholin ghi nhầm QĐ 5728: lấy quy trình Sản
+  });
+});
+
+describe("Tóm tắt QTKT QĐ 1296/QĐ-BYT (Sản phụ khoa - Tập 1) gắn vào DVKT trong Tra cứu", () => {
+  it("mỗi quy trình có số trang, chỉ định, chống chỉ định và các bước", () => {
+    expect(qd1296.procedures.length).toBe(82);
+    for (const p of qd1296.procedures) {
+      expect(p.page, `quy trình ${p.no}`).toBeGreaterThan(1);
+      expect(p.indications.length, `quy trình ${p.no}`).toBeGreaterThan(0);
+      expect(p.contraindications.length, `quy trình ${p.no}`).toBeGreaterThan(0);
+      expect(p.steps.length, `quy trình ${p.no}`).toBeGreaterThan(2);
+    }
+  });
+
+  it("mọi số quy trình trong bảng liên kết 1296 đều có trong tài liệu, không trùng mã với QĐ khác", () => {
+    const nos = new Set(qd1296.procedures.map((p) => p.no));
+    for (const l of Object.values(QTKT_LINKS_1296)) {
+      expect(l.qd).toBe("1296/QĐ-BYT");
+      for (const n of l.nos) expect(nos.has(n), `quy trình ${n}`).toBe(true);
+    }
+    for (const code of Object.keys(QTKT_LINKS_1296)) expect(qtktSummariesFor(code).every((x) => x.qd === "1296/QĐ-BYT"), code).toBe(true);
+  });
+
+  it("lấy đúng quy trình và trang in của bản gốc", () => {
+    const pick = (c: string) => qtktSummariesFor(c).map((x) => [x.qd, x.no, x.page]);
+    expect(pick("13.7")).toEqual([["1296/QĐ-BYT", 190, 670]]); // mổ lấy thai lần đầu
+    expect(pick("13.0002.0672_GT")).toEqual([["1296/QĐ-BYT", 191, 673]]); // mã tương đương, hậu tố _GT
+    expect(pick("13.144")).toEqual([["1296/QĐ-BYT", 104, 385]]); // xoắn polyp cổ tử cung
+    expect(pick("13.30")).toEqual([["1296/QĐ-BYT", 171, 615], ["1296/QĐ-BYT", 172, 617]]); // khâu rách cổ tử cung, âm đạo
+    expect(pick("3.2256")).toEqual([["1296/QĐ-BYT", 99, 372]]); // làm lại tầng sinh môn và cơ vòng
+  });
+
+  it("có người thực hiện, thời gian và nơi làm để kiểm tuân thủ", () => {
+    const [mo] = qtktSummariesFor("13.7");
+    expect(mo.performers).toContain("phẫu thuật viên chính");
+    expect(mo.duration).toBe("khoảng 1-3 giờ");
+    expect(mo.place).toBe("Phòng phẫu thuật");
+  });
+
+  it("không gắn khi QĐ 1296 không có quy trình cùng tên", () => {
+    expect(qtktSummariesFor("13.128")).toEqual([]); // nội soi buồng tử cung can thiệp
+    expect(qtktSummariesFor("13.77")).toEqual([]); // nội soi bóc u lạc nội mạc tử cung
   });
 });
