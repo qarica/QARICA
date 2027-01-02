@@ -310,6 +310,18 @@ describe("Tóm tắt QTKT QĐ 5728/QĐ-BYT (Chấn thương chỉnh hình) gắn
     expect(qt84?.performers).toBe("Phẫu thuật viên chuyên khoa chấn thương chỉnh hình đã được đào tạo về thay khớp; 2 phẫu thuật viên phụ mổ");
   });
 
+  it("QĐ 3978 có người thực hiện theo bản gốc, chỉ QT 61 bản gốc không ghi", () => {
+    const thieu = qd3978.procedures.filter((p) => !("performers" in p)).map((p) => p.no);
+    expect(thieu).toEqual([61]); // Cắt polyp mũi: mục Chuẩn bị chỉ có phương tiện và người bệnh
+    const qt13 = qd3978.procedures.find((p) => p.no === 13);
+    expect(qt13?.performers).toContain("cấp II");
+    const qt71 = qd3978.procedures.find((p) => p.no === 71);
+    expect(qt71?.page).toBe(203); // trang in của bài Tịt lỗ mũi sau bẩm sinh
+    expect(qt71?.performers).toBe("Bác sĩ chuyên khoa Tai Mũi Họng");
+    expect(qd3978.procedures.find((p) => p.no === 85)?.page).toBe(242);
+    expect(qd3978.procedures.find((p) => p.no === 112)?.page).toBe(318);
+  });
+
   it("không gắn khi QĐ 5728 không có quy trình cùng tên", () => {
     expect(qtktSummariesFor("10.892")).toEqual([]); // bàn chân khoèo Ponseti
     expect(qtktSummariesFor("10.913")).toEqual([]); // kết hợp xương gãy Monteggia
