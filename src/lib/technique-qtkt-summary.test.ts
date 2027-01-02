@@ -7,7 +7,8 @@ import qd3338 from "@/data/qtkt/qd3338-2013.json";
 import qd3978 from "@/data/qtkt/qd3978-2012.json";
 import qd5728 from "@/data/qtkt/qd5728-2017.json";
 import qd1296 from "@/data/qtkt/qd1296-2026.json";
-import { QTKT_LINKS, QTKT_LINKS_3338, QTKT_LINKS_3978, QTKT_LINKS_4484, QTKT_LINKS_1296, QTKT_LINKS_5728, QTKT_LINKS_7708, qtktKey, qtktSummariesFor } from "./technique-qtkt-summary";
+import { QTKT_LINKS, QTKT_LINKS_3338, QTKT_LINKS_3978, QTKT_LINKS_4484, QTKT_LINKS_1296, QTKT_LINKS_5728, QTKT_LINKS_7708, qtktKey, qtktSearch, qtktSummariesFor } from "./technique-qtkt-summary";
+import { qtktCriteria } from "./qtkt-criteria";
 import { buildPaySheet } from "./bhyt-pay-sheet";
 
 describe("Tóm tắt QTKT QĐ 201/QĐ-BYT gắn vào DVKT trong Tra cứu", () => {
@@ -51,7 +52,9 @@ describe("Tóm tắt QTKT QĐ 201/QĐ-BYT gắn vào DVKT trong Tra cứu", () =
   it("Tra cứu trả quy trình cho từng DVKT và thẻ phiếu hiện chỉ định, chống chỉ định, các bước", () => {
     const route = readFileSync("src/app/api/bhyt-review/lookup/route.ts", "utf8");
     expect(route).toContain("qtkt: qtktSummariesFor(String(t.code))");
-    const card = readFileSync("src/components/pay-sheet.tsx", "utf8");
+    expect(readFileSync("src/components/pay-sheet.tsx", "utf8")).toContain("<QtktSummaryList items={sheet.qtkt} />");
+    expect(readFileSync("src/components/technique-catalog-client.tsx", "utf8")).toContain("<TechniqueQtkt code={it.code} />");
+    const card = readFileSync("src/components/qtkt-summary-list.tsx", "utf8");
     for (const t of ["Chỉ định", "Chống chỉ định", "Các bước tiến hành", "Quy trình kỹ thuật số"]) expect(card).toContain(t);
   });
   it("mọi quy trình đang gắn vào DVKT đều có số trang bản gốc đã đối chiếu, và thẻ hiện số trang", () => {
@@ -59,7 +62,7 @@ describe("Tóm tắt QTKT QĐ 201/QĐ-BYT gắn vào DVKT trong Tra cứu", () =
     for (const l of Object.values(QTKT_LINKS)) for (const n of l.nos) expect(byNo.get(n)?.page, `quy trình ${n}`).toBeGreaterThan(5);
     expect(qtktSummariesFor("10.536")[0].page).toBe(12);
     expect(qtktSummariesFor("10.555")[0].title).toBe("Phẫu thuật áp xe cạnh hậu môn");
-    expect(readFileSync("src/components/pay-sheet.tsx", "utf8")).toContain("trang ${p.page}");
+    expect(readFileSync("src/components/qtkt-summary-list.tsx", "utf8")).toContain("trang ${p.page}");
   });
 });
 
@@ -119,7 +122,7 @@ describe("Tóm tắt QTKT QĐ 7708/QĐ-BYT (Phẫu thuật nội soi) gắn vào
     expect(nos).toEqual([88, 89, 87, 90]);
   });
   it("thẻ ghi rõ quyết định cạnh số quy trình", () => {
-    expect(readFileSync("src/components/pay-sheet.tsx", "utf8")).toContain('Quy trình kỹ thuật số {p.no} (QĐ {p.qd.split("/")[0]})');
+    expect(readFileSync("src/components/qtkt-summary-list.tsx", "utf8")).toContain('Quy trình kỹ thuật số {p.no} (QĐ {p.qd.split("/")[0]})');
   });
 });
 
@@ -314,5 +317,25 @@ describe("Tóm tắt QTKT QĐ 1296/QĐ-BYT (Sản phụ khoa - Tập 1) gắn v�
   it("không gắn khi QĐ 1296 không có quy trình cùng tên", () => {
     expect(qtktSummariesFor("13.128")).toEqual([]); // nội soi buồng tử cung can thiệp
     expect(qtktSummariesFor("13.77")).toEqual([]); // nội soi bóc u lạc nội mạc tử cung
+  });
+});
+
+describe("Tìm quy trình và dựng tiêu chí bảng kiểm tuân thủ QTKT (Danh mục kỹ thuật, Audit lâm sàng)", () => {
+  it("tìm theo mã DVKT hoặc theo tên không dấu", () => {
+    expect(qtktSearch("13.0007.0671").map((x) => x.no)).toEqual([190]);
+    expect(qtktSearch("lay thai lan dau").map((x) => [x.qd, x.no])).toEqual([["1296/QĐ-BYT", 190]]);
+    expect(qtktSearch("x")).toEqual([]);
+  });
+
+  it("tiêu chí gồm chỉ định, chống chỉ định, ê kíp, nơi làm, thời gian và từng bước", () => {
+    const [p] = qtktSummariesFor("13.7");
+    const rows = qtktCriteria(p);
+    expect(rows[0].content.startsWith("Có chỉ định phù hợp")).toBe(true);
+    expect(rows.some((r) => r.content.startsWith("Đủ người thực hiện"))).toBe(true);
+    expect(rows.some((r) => r.content === "Thực hiện đúng nơi: Phòng phẫu thuật")).toBe(true);
+    expect(rows.filter((r) => r.content.startsWith("Bước")).length).toBe(p.steps.length);
+    expect(rows.every((r) => r.category === "QĐ 1296 · QT 190")).toBe(true);
+    // quy trình không có mục chống chỉ định: không sinh tiêu chí rỗng
+    expect(qtktCriteria(qtktSummariesFor("13.7")[0]).some((r) => r.content.includes("Quy trình gốc"))).toBe(false);
   });
 });

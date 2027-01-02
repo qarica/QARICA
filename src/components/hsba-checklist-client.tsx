@@ -4,6 +4,8 @@ import type { InternalAuditType } from "@/lib/internal-audit-types";
 import { HsbaChecklistImportClient } from "@/components/hsba-checklist-import-client";
 import { HsbaDocumentPicker } from "@/components/hsba-document-picker";
 import { auditTypeUsesDocument } from "@/lib/hsba-document-link";
+import { qtktCriteria } from "@/lib/qtkt-criteria";
+import type { QtktSummary } from "@/lib/technique-qtkt-summary";
 import { CHECKLIST_VERSION_STATUS_LABEL, type ChecklistLinkedDocument, type ChecklistTemplateSummary } from "@/lib/hsba-checklist-template-types";
 
 type Item = { id: string; content: string; category: string | null; sort_order: number; is_active: boolean; group_id: string | null; create_finding_on_partial: boolean };
@@ -417,6 +419,7 @@ export function HsbaChecklistClient({ auditType, canManage }: { auditType: Inter
               ) : null}
 
               {canEditItems ? (
+                <>
                 <form className="toolbar" onSubmit={declare} style={{ padding: "0 0 8px", flexWrap: "wrap", gap: 8 }}>
                   <input value={newContent} onChange={(e) => setNewContent(e.target.value)} placeholder="Nội dung tiêu chí mới..." style={{ minWidth: 240 }} />
                   <input value={newCategory} onChange={(e) => setNewCategory(e.target.value)} placeholder="Phân loại phụ (tùy chọn)" style={{ minWidth: 140 }} />
@@ -424,6 +427,8 @@ export function HsbaChecklistClient({ auditType, canManage }: { auditType: Inter
                     {declaring ? "Đang lưu..." : "+ Thêm tiêu chí"}
                   </button>
                 </form>
+                {auditType === "QTKT_NOI_TRU" && activeVersion ? <QtktCriteriaDraft versionId={activeVersion.id} onAdded={async () => { await loadItems(activeVersion.id, { silent: true }); await loadTemplates({ silent: true, keepSelection: true }); }} /> : null}
+                </>
               ) : !canManage ? (
                 <div className="alert" style={{ marginBottom: 10 }}>
                   Tài khoản của bạn chưa có quyền &quot;Quản lý kiểm tra chất lượng HSBA&quot; nên không thể khai báo/sửa tiêu chí bảng kiểm. Liên hệ quản trị viên để được cấp quyền này trong Cấu hình hệ thống → Vai trò &amp; Phân quyền.
@@ -532,5 +537,66 @@ export function HsbaChecklistClient({ auditType, canManage }: { auditType: Inter
         .bieu-mau-groups-actions{display:flex;gap:6px;flex-wrap:wrap}
       `}</style>
     </div>
+  );
+}
+
+/** Soạn nhanh tiêu chí bảng kiểm từ tóm tắt QTKT của Bộ Y tế: tìm theo mã DVKT hoặc tên, xem trước, thêm vào phiên bản nháp.
+ * Tiêu chí thêm vào vẫn sửa, tắt, xoá được như tiêu chí nhập tay trước khi phát hành. */
+function QtktCriteriaDraft({ versionId, onAdded }: { versionId: string; onAdded: () => Promise<void> }) {
+  const [q, setQ] = useState("");
+  const [found, setFound] = useState<QtktSummary[] | null>(null);
+  const [pick, setPick] = useState<QtktSummary | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  async function search(e: React.FormEvent) {
+    e.preventDefault();
+    setPick(null); setNote("");
+    const j = await fetch(`/api/qtkt-summary?q=${encodeURIComponent(q.trim())}`).then((r) => r.json()).catch(() => ({ items: [] }));
+    setFound(j.items || []);
+    if (j.items?.length === 1) setPick(j.items[0]);
+  }
+  const rows = pick ? qtktCriteria(pick) : [];
+  async function add() {
+    if (!rows.length) return;
+    setBusy(true); setNote("");
+    let done = 0;
+    try {
+      for (const r of rows) {
+        const res = await fetch("/api/hsba-audit/checklist-items", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: r.content, category: r.category, group_id: null, create_finding_on_partial: false, checklist_version_id: versionId }) });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.ok) throw new Error(json.error || "Không thêm được tiêu chí.");
+        done++;
+      }
+      setNote(`Đã thêm ${done} tiêu chí. Sửa lại câu chữ nếu cần trước khi phát hành.`);
+      setPick(null); setFound(null); setQ("");
+    } catch (e) {
+      setNote(`Đã thêm ${done}/${rows.length} tiêu chí, dừng vì: ${e instanceof Error ? e.message : "có lỗi"}.`);
+    } finally {
+      setBusy(false);
+      await onAdded();
+    }
+  }
+  return (
+    <details className="pay-sheet-more" style={{ marginBottom: 10 }}>
+      <summary>Lấy tiêu chí từ quy trình kỹ thuật của Bộ Y tế</summary>
+      <form className="toolbar" onSubmit={search} style={{ padding: "6px 0", flexWrap: "wrap", gap: 8 }}>
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Mã DVKT hoặc tên kỹ thuật, ví dụ 13.7 hoặc lấy thai" style={{ minWidth: 260 }} />
+        <button type="submit" className="button secondary small" disabled={q.trim().length < 2}>Tìm</button>
+      </form>
+      {found && !found.length ? <span className="subline">Chưa có tóm tắt quy trình của Bộ Y tế khớp với từ tìm.</span> : null}
+      {found && found.length > 1 ? (
+        <div className="chip-row" style={{ marginBottom: 6 }}>
+          {found.map((p) => <button key={`${p.qd}-${p.no}`} type="button" className={`button small ${pick === p ? "primary" : "tertiary"}`} onClick={() => setPick(p)}>QT {p.no} (QĐ {p.qd.split("/")[0]}): {p.title}</button>)}
+        </div>
+      ) : null}
+      {pick ? (
+        <>
+          <span className="subline">QT {pick.no}, QĐ {pick.qd}: {pick.title}. Sẽ thêm {rows.length} tiêu chí vào phiên bản nháp:</span>
+          <ol style={{ margin: "4px 0 8px" }}>{rows.map((r, i) => <li key={i}>{r.content}</li>)}</ol>
+          <button type="button" className="button primary small" disabled={busy} onClick={() => void add()}>{busy ? "Đang thêm..." : `Thêm ${rows.length} tiêu chí`}</button>
+        </>
+      ) : null}
+      {note ? <div className="subline" role="status">{note}</div> : null}
+    </details>
   );
 }
