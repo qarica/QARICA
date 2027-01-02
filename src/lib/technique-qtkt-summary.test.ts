@@ -314,6 +314,17 @@ describe("Tóm tắt QTKT QĐ 1296/QĐ-BYT (Sản phụ khoa - Tập 1) gắn v�
     expect(mo.place).toBe("Phòng phẫu thuật");
   });
 
+  it("mọi quy trình QĐ 1296 đã gắn đều có đủ người thực hiện, thời gian và nơi làm", () => {
+    const thieu = Object.keys(QTKT_LINKS_1296)
+      .flatMap((c) => qtktSummariesFor(c))
+      .filter((x) => !x.performers || !x.duration || !x.place)
+      .map((x) => x.no);
+    expect(thieu).toEqual([]);
+    const [polyp] = qtktSummariesFor("13.144"); // quy trình 104, trang 385-386
+    expect(polyp.duration).toBe("khoảng 0,5-1 giờ");
+    expect(polyp.place).toBe("Phòng thủ thuật hoặc phòng phẫu thuật");
+  });
+
   it("không gắn khi QĐ 1296 không có quy trình cùng tên", () => {
     expect(qtktSummariesFor("13.128")).toEqual([]); // nội soi buồng tử cung can thiệp
     expect(qtktSummariesFor("13.77")).toEqual([]); // nội soi bóc u lạc nội mạc tử cung
