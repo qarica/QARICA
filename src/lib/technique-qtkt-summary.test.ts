@@ -277,6 +277,12 @@ describe("Tóm tắt QTKT QĐ 5728/QĐ-BYT (Chấn thương chỉnh hình) gắn
     const khongGhi = qd5728.procedures.filter((p) => !("performers" in p)).map((p) => p.no);
     expect(khongGhi).toEqual([3, 4, 16, 18]);
   });
+  it("QĐ 7708 có người thực hiện cho mọi quy trình đã gắn, trừ quy trình 132 bản gốc chỉ dẫn chiếu quy trình khác", () => {
+    const thieu = qd7708.procedures.filter((p) => !("performers" in p)).map((p) => p.no);
+    expect(thieu).toEqual([132]);
+    const qt29 = qd7708.procedures.find((p) => p.no === 29);
+    expect(qt29?.performers).toBe("Phẫu thuật viên là bác sĩ chuyên khoa chấn thương chỉnh hình");
+  });
 
   it("không gắn khi QĐ 5728 không có quy trình cùng tên", () => {
     expect(qtktSummariesFor("10.892")).toEqual([]); // bàn chân khoèo Ponseti
